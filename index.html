@@ -1,4 +1,4 @@
-<!-- SURUM-V182-KARGO-FIYAT --><!DOCTYPE html>
+<!-- SURUM-V183-ISCILIKSIZ-KIRMIZI --><!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -6948,6 +6948,9 @@ function gbTipRenkle(sel) {
   sel.style.color = r.clr;
   sel.style.fontWeight = '600';
 }
+// V183: "İşçiliksiz" yazan tip her çıktıda (JPG, baskı, kart) kırmızı-kalın
+function gbIscilikliMi(t) { return /[iİ][şŞsS][çÇcC][iİ]l[iİ]ks[iİ]z/i.test(String(t || '')); }
+function gbTipHtml(t) { const e = gbEsc(t); return gbIscilikliMi(t) ? `<span class="gb-isciliksiz" style="color:#DC2626 !important;font-weight:800 !important">${e}</span>` : e; }
 function gbNotlarRenk(notlar) {
   const base = (notlar||'').replace(/\|?TAŞ:[\d.]+/, '').trim();
   const key  = Object.keys(GRUPB_TIPLER).find(k => GRUPB_TIPLER[k].ad === base);
@@ -8252,7 +8255,7 @@ async function gbJpgIndir() {
         <td style="${imp(`background:${bg};color:#1A1A18;padding:7px 10px;border-bottom:0.5px solid #E5E0D0;`)}">${s.tarih || '-'}</td>
         <td style="${imp(`background:${bg};color:#1A1A18;padding:7px 10px;border-bottom:0.5px solid #E5E0D0;font-weight:500;`)}">${s.urun_adi || '-'}</td>
         <td style="${imp(`background:${bg};color:#1A1A18;padding:7px 10px;border-bottom:0.5px solid #E5E0D0;`)}">${parseFloat(s.gram).toString()}</td>
-        <td style="${imp(`background:${bg};color:#1A1A18;padding:7px 10px;border-bottom:0.5px solid #E5E0D0;`)}">${tipAd}</td>
+        <td style="${imp(`background:${bg};color:${gbIscilikliMi(tipAd) ? '#DC2626' : '#1A1A18'};padding:7px 10px;border-bottom:0.5px solid #E5E0D0;${gbIscilikliMi(tipAd) ? 'font-weight:800;' : ''}`)}">${gbEsc(tipAd)}</td>
         <td style="${imp(`background:${bg};color:#1A1A18;padding:7px 10px;border-bottom:0.5px solid #E5E0D0;`)}">${parseFloat(s.milyem || 0).toString()}</td>
         <td style="${imp(`background:${bg};padding:7px 10px;border-bottom:0.5px solid #E5E0D0;font-weight:600;color:#8B6508;`)}">${Number(s.has).toFixed(2)}</td>
       </tr>`;
@@ -17007,7 +17010,7 @@ function gbSiparisKartHtml(s, kartId, baski) {
             ${satir('Uzunluk', gbEsc(d.uzunluk || ''))}
             ${oz.filter(([k]) => !/length|uzunluk/.test(k) || !d.uzunluk).filter(([k]) => !/colou?r|renk|metal|material/.test(k) || !d.renk).map(([k, v]) => satir(ozBaslik[k] || k.replace(/\b\w/g, c => c.toUpperCase()), gbEsc(v))).join('')}
             ${satir('Gram', parseFloat(s.gram) ? gbEsc(String(parseFloat(s.gram))) + ' gr' : '')}
-            ${satir('Tip', gbEsc(tip))}
+            ${satir('Tip', gbTipHtml(tip))}
             ${satir('Taş', tas && parseFloat(tas) ? gbEsc(tas) + ' gr' : '')}
             ${satir('SKU', gbEsc(d.sku || ''))}
             ${satir('Fişteki gram', d.fis_gram ? String(d.fis_gram).replace('.', ',') + ' gr' : '')}
