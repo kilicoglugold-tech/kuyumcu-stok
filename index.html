@@ -1,4 +1,4 @@
-<!-- SURUM-V179-RAPOR-SIRALA --><!DOCTYPE html>
+<!-- SURUM-V180-PAYLAS-DUZELT --><!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -8220,7 +8220,15 @@ async function gbJpgIndir() {
       const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.95));
       const file = new File([blob], dosyaAdi, { type: 'image/jpeg' });
       if (navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: `${platAdi} ${ay}` });
+        try { await navigator.share({ files: [file], title: `${platAdi} ${ay}` }); }
+        catch (e) {
+          // Görsel hazırlanırken tıklama "süresi" doldu: tarayıcı paylaşımı reddetti → hazır görseli yeni bir tıklamayla paylaş
+          if (e.name !== 'NotAllowedError') throw e;
+          gbPaylasHazir = { file, canvas, dosyaAdi, baslik: `${platAdi} ${ay}` };
+          gbModal(`<div class="ds-ust"><div class="ds-baslik">📤 Görsel hazır</div><button class="ds-x" onclick="gbModalKapat()">✕</button></div>
+            <div class="ds-aciklama">${gbEsc(platAdi)} · ${gbEsc(ay)} listesi görsel olarak hazırlandı.</div>
+            <div class="ds-butonlar"><button class="btn" onclick="gbPaylasHazirIndir()">⬇ JPG indir</button><button class="btn btn-primary" onclick="gbPaylasHazirGonder()">📤 Paylaş</button></div>`);
+        }
       } else {
         // Dosya paylaşımı desteklenmiyor — JPG indir
         _gbJpgDownload(canvas, dosyaAdi);
@@ -8235,6 +8243,13 @@ async function gbJpgIndir() {
     document.body.removeChild(wrapper);
   }
 }
+let gbPaylasHazir = null;
+async function gbPaylasHazirGonder() {
+  const d = gbPaylasHazir; if (!d) return;
+  try { await navigator.share({ files: [d.file], title: d.baslik }); gbModalKapat(); }
+  catch (e) { if (e.name !== 'AbortError') { alert('Paylaşılamadı: ' + e.message + '\nGörsel indiriliyor.'); gbPaylasHazirIndir(); } }
+}
+function gbPaylasHazirIndir() { const d = gbPaylasHazir; if (!d) return; _gbJpgDownload(d.canvas, d.dosyaAdi); gbModalKapat(); }
 function _gbJpgDownload(canvas, dosyaAdi) {
   const link = document.createElement('a');
   link.download = dosyaAdi;
