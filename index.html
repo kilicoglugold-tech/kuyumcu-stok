@@ -1,4 +1,4 @@
-<!-- SURUM-V183-ISCILIKSIZ-KIRMIZI --><!DOCTYPE html>
+<!-- SURUM-V184-KARGO-SATIRI --><!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -8218,6 +8218,17 @@ async function deleteGrupBOdeme(id) {
     showToast('Silinemedi: ' + e.message);
   }
 }
+// V184: Bailey's JPG'sinin en üstünde "13 kargo × 30 USD = 390 USD" (fiyatı farklı gönderiler ayrı gruplanır)
+function gbKargoOzetSatiri() {
+  if (aktifPlatformB !== 'baileys') return '';
+  const gon = (gbGonderilerAy || []).filter(g => (parseFloat(g.musteri_usd) || 0) > 0);
+  if (!gon.length) return '';
+  const grup = {}; gon.forEach(g => { const f = Math.round((parseFloat(g.musteri_usd) || 0) * 100) / 100; grup[f] = (grup[f] || 0) + 1; });
+  const usd = v => (Number(v) || 0).toLocaleString('tr-TR', { maximumFractionDigits: 2 });
+  const parca = Object.entries(grup).sort((a, b) => b[1] - a[1]).map(([f, n]) => `${n} × ${usd(f)} USD`);
+  const toplam = gon.reduce((t, g) => t + (parseFloat(g.musteri_usd) || 0), 0);
+  return `<div style="font-size:16px;font-weight:800;color:#1A1A18;background:#F3F0E8;border:1.5px solid #D4C99A;border-radius:6px;padding:6px 10px;margin:6px 0 8px;display:inline-block;">📦 Kargo: ${parca.join(' + ')} = ${usd(toplam)} USD</div>`;
+}
 async function gbJpgIndir() {
   if (!grupbSiparisler.length) { alert('Gösterilecek sipariş yok.'); return; }
   const ay = document.getElementById('gbAy').value;
@@ -8234,6 +8245,7 @@ async function gbJpgIndir() {
   baslik.style.cssText = 'margin-bottom:6px;';
   baslik.innerHTML = `
     <div style="font-size:18px;font-weight:700;color:#1A1A18;margin-bottom:2px;">${platAdi} — ${ayAdi}</div>
+    ${gbKargoOzetSatiri()}
     ${surekli
       ? `<div style="font-size:14px;font-weight:600;color:#1A1A18;">Bu ay: ${toplamHas.toFixed(2)} has · ${grupbSiparisler.length} sipariş</div>
          <div style="font-size:15px;font-weight:700;color:#B8860B;margin-top:3px;">Güncel borç: ${gbBakiyeVeri.hasBorc.toFixed(2)} has${Math.abs(gbBakiyeVeri.usdBorc) > 0.004 ? ' · Dolar: $' + gbBakiyeVeri.usdBorc.toFixed(2) : ''}</div>`
