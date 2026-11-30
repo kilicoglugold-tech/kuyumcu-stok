@@ -1,4 +1,4 @@
-<!-- SURUM-V180-PAYLAS-DUZELT --><!DOCTYPE html>
+<!-- SURUM-V181-GONDERI-DUZENLE --><!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -1378,6 +1378,11 @@ body.gizli-mod .gizle-rakam { filter: blur(7px); user-select: none; transition: 
 .rs-th:hover { color:var(--gold); }
 .rs-th.rs-aktif { color:var(--gold); }
 .rs-ok { font-size:10px; }
+
+/* V181 */
+.gbd-izgara { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:10px 0; }
+.gbd-izgara label { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--text2); }
+@media (max-width:560px) { .gbd-izgara { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -8806,8 +8811,35 @@ async function gbGonderiDetay(id) {
       <div class="ds-aciklama">${gbEsc(g.tarih)} · ${gbEsc(g.firma || 'Firma yok')}${g.takip_no ? ' · Takip: <b>' + gbEsc(g.takip_no) + '</b>' : ''}</div>
       <div class="ds-aciklama">Maliyet <b>${gbUsd(g.maliyet_usd)}</b> · Müşteriye <b>${gbUsd(g.musteri_usd)}</b> · Kargo kârı <b>${gbUsd(k)}</b>${g.notlar ? '<br>Not: ' + gbEsc(g.notlar) : ''}</div>
       <div class="gb-kargo-liste">${(sip || []).map(s => `<div><span>${gbEsc(s.musteri_adi ? s.musteri_adi + '.' : '')} ${gbEsc(s.urun_adi || '-')}</span><span>${gbEsc(s.tarih || '')} · ${parseFloat(s.gram) || 0} gr · ${gbHas(s.has)} has</span></div>`).join('') || '<div>Sipariş bulunamadı</div>'}</div>
-      <div class="ds-butonlar">${g.takip_no ? `<button class="btn" onclick="navigator.clipboard.writeText('${gbEsc(g.takip_no)}');showToast('Takip no kopyalandı')">📋 Takip no kopyala</button>` : ''}<button class="btn" onclick="gbModalKapat()">Kapat</button></div>`);
+      <div class="ds-butonlar">${g.takip_no ? `<button class="btn" onclick="navigator.clipboard.writeText('${gbEsc(g.takip_no)}');showToast('Takip no kopyalandı')">📋 Takip no kopyala</button>` : ''}<button class="btn" onclick="gbGonderiDuzenle(${g.id})">✏ Kargo fiyatını düzenle</button><button class="btn" onclick="gbModalKapat()">Kapat</button></div>`);
   } catch (e) { alert('Gönderi açılamadı: ' + e.message); }
+}
+// V181: kaydedilmiş gönderinin kargo fiyatlarını (maliyet / müşteriye yazılan), firma ve takip no'sunu düzelt
+async function gbGonderiDuzenle(id) {
+  let g;
+  try { [g] = await api('grupb_gonderiler?id=eq.' + id); } catch (e) { alert('Gönderi okunamadı: ' + e.message); return; }
+  if (!g) return;
+  const ucretli = gbKargoUcretli(g.platform || aktifPlatformB);
+  gbModal(`<div class="ds-ust"><div class="ds-baslik">✏ Gönderi #${g.id} — kargo fiyatı</div><button class="ds-x" onclick="gbModalKapat()">✕</button></div>
+    <div class="ds-aciklama">${gbEsc(g.tarih)} · ${g.siparis_sayisi || 0} sipariş</div>
+    <div class="gbd-izgara">
+      <label>Kargo maliyeti (bize) $<input id="gbdMaliyet" class="form-control" type="text" inputmode="decimal" value="${parseFloat(g.maliyet_usd) || 0}"></label>
+      <label>Müşteriye yazılan $<input id="gbdMusteri" class="form-control" type="text" inputmode="decimal" value="${parseFloat(g.musteri_usd) || 0}"></label>
+      <label>Kargo firması<input id="gbdFirma" class="form-control" value="${gbEsc(g.firma || '')}"></label>
+      <label>Takip no<input id="gbdTakip" class="form-control" value="${gbEsc(g.takip_no || '')}"></label>
+      <label style="grid-column:1/-1">Not<input id="gbdNot" class="form-control" value="${gbEsc(g.notlar || '')}"></label>
+    </div>
+    <div class="ds-aciklama" style="font-size:12px">${ucretli ? '"Müşteriye yazılan" tutar bayinin dolar borcuna yansır; değiştirince borç da kendiliğinden güncellenir.' : 'Bu bayiden kargo ücreti alınmıyor; "Müşteriye yazılan" normalde 0 kalır.'}</div>
+    <div class="ds-butonlar"><button class="btn" onclick="gbGonderiDetay(${g.id})">Vazgeç</button><button class="btn btn-primary" onclick="gbGonderiDuzenleKaydet(${g.id})">Kaydet</button></div>`);
+}
+async function gbGonderiDuzenleKaydet(id) {
+  const sayi = x => { const n = parseFloat(String(document.getElementById(x).value).replace(',', '.')); return isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : 0; };
+  const veri = { maliyet_usd: sayi('gbdMaliyet'), musteri_usd: sayi('gbdMusteri'), firma: document.getElementById('gbdFirma').value.trim() || null,
+    takip_no: document.getElementById('gbdTakip').value.trim() || null, notlar: document.getElementById('gbdNot').value.trim() || null };
+  try {
+    await api('grupb_gonderiler?id=eq.' + id, 'PATCH', veri);
+    gbOnbellekTemizle(); showToast('✓ Gönderi #' + id + ' güncellendi'); await loadGrupBData(); gbGonderiDetay(id);
+  } catch (e) { alert('Kaydedilemedi: ' + e.message); }
 }
 async function gbGonderiGeriAl(id) {
   if (!confirm('Gönderi #' + id + ' silinsin mi?\nİçindeki siparişler tekrar "Bekliyor" olur; kargo ücreti ve müşteri borcundaki kargo tutarı geri alınır.')) return;
