@@ -1,4 +1,4 @@
-<!-- SURUM-V181-GONDERI-DUZENLE --><!DOCTYPE html>
+<!-- SURUM-V182-KARGO-FIYAT --><!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -1976,6 +1976,7 @@ body.gizli-mod .gizle-rakam { filter: blur(7px); user-select: none; transition: 
         </div>
         <div style="display:flex;gap:8px;">
           <button class="btn btn-sm gb-ku-btn" id="gbKargoUcretBtn" onclick="gbKargoUcretDegistir()" style="display:none" title="Bu bayiden kargo ücreti alınıyor mu? Değiştirmek için tıklayın"></button>
+          <button class="btn btn-sm" id="gbKargoFiyatBtn" onclick="gbKargoFiyatAc()" style="display:none" title="Her gönderide otomatik yazılacak kargo maliyeti ve satış fiyatı">🏷 Kargo fiyatı</button>
           <button class="btn btn-sm" id="gbLinkBtn" onclick="bayiLinkModalAc()" style="display:none">🔗 Bayi Linki</button>
           <button class="btn btn-sm" onclick="gbJpgIndir()">📤 WhatsApp Gönder</button>
           <button class="btn btn-sm" id="gbKargoUcretEkleBtn" onclick="gbKargoUcretAc()" style="display:none" title="Bu bayiye kargo ücreti yaz (dolar borcuna eklenir)">📦 Kargo Ücreti</button>
@@ -6986,6 +6987,7 @@ PLATFORM_ROZET.essos_etsy.isim = 'Essos Etsy';
 //   tur 'kendi' → Essos/Alfred sistemi (Grup A: kargo, adres, komisyon…); fatura: '' | 'furkan' | 'burak'
 //                 (fatura seçiliyse Essos gibi: reklam ₺, fatura kuru, 🧾 fatura kes)
 //   tur 'bayi'  → Bailey's sistemi (Grup B: has borcu, toplu kargo, ödemeler)
+let BAYI_KARGO_FIYAT = {};   // V182: { platform: { maliyet, musteri } } — gönderi başına varsayılan kargo fiyatı ($)
 let BAYI_KARGO_UCRET = {};   // yerleşik bayiler (Bailey's, Bella, Buse) için: { platform: true/false }; özel mağazalarda kayıttaki kargoUcret
 let MAGAZA_SIRA = [], OZEL_MAGAZALAR = [], ozelMagazaYuklendi = false, ozelMagazaTablo = true, mgDuzenlenen = null, mgTaslak = null;
 function ozelMagazaBul(k) { return OZEL_MAGAZALAR.find(m => m.kod === k) || null; }
@@ -7000,10 +7002,11 @@ function mgEsc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, c => (
 function mgHarf(ad) { return String(ad || '').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toLocaleUpperCase('tr-TR') || '?'; }
 async function ozelMagazalarYukle() {
   try {
-    const r = await api('genel_ayarlar?anahtar=in.(ozel_magazalar,magaza_sirasi,bayi_kargo_ucret)&select=anahtar,deger') || [];
+    const r = await api('genel_ayarlar?anahtar=in.(ozel_magazalar,magaza_sirasi,bayi_kargo_ucret,bayi_kargo_fiyat)&select=anahtar,deger') || [];
     const bul = k => (r.find(x => x.anahtar === k) || {}).deger;
     OZEL_MAGAZALAR = (bul('ozel_magazalar') || {}).liste || []; MAGAZA_SIRA = (bul('magaza_sirasi') || {}).sira || []; ozelMagazaTablo = true;
     BAYI_KARGO_UCRET = bul('bayi_kargo_ucret') || {};
+    BAYI_KARGO_FIYAT = bul('bayi_kargo_fiyat') || {};
   } catch (e) { ozelMagazaTablo = false; }
   ozelMagazaYuklendi = true;
   ozelMagazaUygula();
@@ -8048,6 +8051,51 @@ function gbKargoUcretDugmeleri() {
   }
   // takip kapalı mağazalarda kargo ücreti ayrı düğmeyle yazılır (takip açıksa "Kargoya Ver" ekranında)
   if (e) e.style.display = u && !gbKargoTakip() ? '' : 'none';
+  const f = document.getElementById('gbKargoFiyatBtn');
+  if (f) { f.style.display = menuAdminMi() ? '' : 'none'; const k = gbKargoFiyat(); f.textContent = k ? '🏷 Kargo: ' + gbUsd(k.maliyet) + (u ? ' → ' + gbUsd(k.musteri) : '') : '🏷 Kargo fiyatı'; }
+}
+// V182: bayi başına sabit kargo fiyatı — Kargoya Ver ekranı bununla dolu açılır
+function gbKargoFiyat(p) { const k = BAYI_KARGO_FIYAT[p || aktifPlatformB]; return k && (k.maliyet || k.musteri) ? k : null; }
+async function gbKargoFiyatAc() {
+  if (!menuAdminMi()) return;
+  const p = aktifPlatformB, ad = PLATFORM_LABELS[p] || p, k = gbKargoFiyat(p) || {}, u = gbKargoUcretli(p);
+  const ay = (document.getElementById('gbAy') || {}).value || bugunTarihStr().slice(0, 7);
+  const ayAd = (document.getElementById('gbAy')?.selectedOptions?.[0]?.textContent) || ay;
+  let n = 0; try { n = ((await api(`grupb_gonderiler?platform=eq.${p}&ay=eq.${ay}&select=id`)) || []).length; } catch (_) {}
+  gbModal(`<div class="ds-ust"><div class="ds-baslik">🏷 Kargo fiyatı — ${gbEsc(ad)}</div><button class="ds-x" onclick="gbModalKapat()">✕</button></div>
+    <div class="ds-aciklama">Her gönderi (koli) için geçerli. Kaydettikten sonra "Kargoya Ver" ekranı bu rakamlarla dolu açılır; gerekirse o gönderide elle değiştirebilirsiniz.</div>
+    <div class="gbd-izgara">
+      <label>Kargo maliyeti $ <small>— firmaya ödediğiniz</small><input id="kfMaliyet" class="form-control" type="text" inputmode="decimal" value="${k.maliyet || ''}" placeholder="40"></label>
+      <label>Kargo satışı $ <small>— bayiye yazılan</small><input id="kfMusteri" class="form-control" type="text" inputmode="decimal" value="${k.musteri || ''}" placeholder="45" ${u ? '' : 'disabled title="Bu bayiden kargo ücreti alınmıyor"'}></label>
+    </div>
+    ${u ? '' : '<div class="ds-aciklama" style="font-size:12px">Bu bayiden kargo ücreti alınmıyor (🚚 Kargo bizden) — sadece maliyet yazılır.</div>'}
+    <label style="display:flex;gap:8px;align-items:center;margin:6px 0 4px;font-size:13px"><input type="checkbox" id="kfAyUygula" ${n ? 'checked' : 'disabled'}> ${gbEsc(ayAd)} ayındaki <b>${n}</b> gönderiye de uygula</label>
+    <div class="ds-aciklama" style="font-size:12px">İşaretliyse bu ayın kayıtlı gönderilerinin fiyatları da değişir ve bayinin dolar borcu yeni fiyata göre yeniden hesaplanır.</div>
+    <div class="ds-butonlar"><button class="btn" onclick="gbModalKapat()">Vazgeç</button><button class="btn btn-primary" id="kfKaydet" onclick="gbKargoFiyatKaydet('${ay}')">💾 Kaydet</button></div>`);
+}
+async function gbKargoFiyatKaydet(ay) {
+  const p = aktifPlatformB, u = gbKargoUcretli(p);
+  const sayi = id => { const n = parseFloat(String(document.getElementById(id).value).trim().replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : 0; };
+  const maliyet = sayi('kfMaliyet'), musteri = u ? sayi('kfMusteri') : ((BAYI_KARGO_FIYAT[p] || {}).musteri || 0);
+  const ayUygula = document.getElementById('kfAyUygula').checked;
+  if (ayUygula && !confirm(`${PLATFORM_LABELS[p] || p}: ${ay} ayındaki tüm gönderiler\nMaliyet ${gbUsd(maliyet)}${u ? ' · Bayiye ' + gbUsd(musteri) : ''} olarak değiştirilecek.\n\nOnaylıyor musunuz?`)) return;
+  const btn = document.getElementById('kfKaydet'); btn.disabled = true;
+  try {
+    const deger = Object.assign({}, BAYI_KARGO_FIYAT, { [p]: { maliyet, musteri } });
+    const r = await api('genel_ayarlar?anahtar=eq.bayi_kargo_fiyat&select=anahtar');
+    if (r && r.length) await api('genel_ayarlar?anahtar=eq.bayi_kargo_fiyat', 'PATCH', { deger, guncelleme: new Date().toISOString() });
+    else await api('genel_ayarlar', 'POST', { anahtar: 'bayi_kargo_fiyat', deger });
+    BAYI_KARGO_FIYAT = deger;
+    let n = 0;
+    if (ayUygula) {
+      const ids = await api(`grupb_gonderiler?platform=eq.${p}&ay=eq.${ay}&select=id`) || [];
+      if (ids.length) await api(`grupb_gonderiler?platform=eq.${p}&ay=eq.${ay}`, 'PATCH', u ? { maliyet_usd: maliyet, musteri_usd: musteri } : { maliyet_usd: maliyet });
+      n = ids.length;
+    }
+    gbModalKapat(); gbOnbellekTemizle(); gbKargoUcretDugmeleri();
+    showToast('🏷 Kargo fiyatı kaydedildi' + (ayUygula ? ' · ' + n + ' gönderi güncellendi' : ''));
+    if (ayUygula) await loadGrupBData();
+  } catch (e) { alert('Kaydedilemedi: ' + e.message); btn.disabled = false; }
 }
 async function gbKargoUcretDegistir() {
   if (!menuAdminMi()) return;
@@ -8083,8 +8131,8 @@ function gbKargoUcretAc() {
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <label class="mg-lbl">Tarih<input type="date" id="kuTarih" class="form-control" value="${bugunTarihStr()}"></label>
       <label class="mg-lbl">Kargo firması<input id="kuFirma" class="form-control" list="kuFirmalar" value="${gbEsc(sonFirma)}" placeholder="UPS, DHL…"><datalist id="kuFirmalar">${(typeof GB_KARGO_FIRMALARI !== 'undefined' ? GB_KARGO_FIRMALARI : []).map(f => `<option value="${f}">`).join('')}</datalist></label>
-      <label class="mg-lbl">Bayiye yazılan ($) *<input type="number" step="0.01" min="0" id="kuTutar" class="form-control" placeholder="45"></label>
-      <label class="mg-lbl">Firmaya ödediğim ($)<input type="number" step="0.01" min="0" id="kuMaliyet" class="form-control" placeholder="0"></label>
+      <label class="mg-lbl">Bayiye yazılan ($) *<input type="number" step="0.01" min="0" id="kuTutar" class="form-control" placeholder="45" value="${(gbKargoFiyat() || {}).musteri || ''}"></label>
+      <label class="mg-lbl">Firmaya ödediğim ($)<input type="number" step="0.01" min="0" id="kuMaliyet" class="form-control" placeholder="0" value="${(gbKargoFiyat() || {}).maliyet || ''}"></label>
     </div>
     <label class="mg-lbl">Takip no / not — isteğe bağlı<input id="kuNot" class="form-control" placeholder="1Z999…"></label>
     <div class="mg-butonlar"><button class="btn" onclick="document.getElementById('gbEkBorcModal').style.display='none'">Vazgeç</button><button class="btn btn-primary" id="kuKaydet" onclick="gbKargoUcretKaydet()">💾 Borca ekle</button></div></div>`;
@@ -8751,8 +8799,8 @@ function gbKargoModalAc() {
       <label>Gönderi tarihi<input type="date" id="gbkTarih" class="form-control" value="${bugunTarihStr()}"></label>
       <label>Kargo firması<input id="gbkFirma" class="form-control" list="gbkFirmalar" value="${gbEsc(sonFirma)}" placeholder="UPS, DHL…"><datalist id="gbkFirmalar">${GB_KARGO_FIRMALARI.map(f => `<option value="${f}">`).join('')}</datalist></label>
       <label>Takip no (isteğe bağlı)<input id="gbkTakip" class="form-control"></label>
-      <label>Kargo maliyeti ($) <small>— firmaya ödediğiniz</small><input type="number" step="0.01" min="0" id="gbkMaliyet" class="form-control" oninput="gbKargoKarGoster()"></label>
-      ${gbKargoUcretli() ? `<label>Müşteriye yazılan ($) <small>— borcuna eklenir</small><input type="number" step="0.01" min="0" id="gbkMusteri" class="form-control" oninput="gbKargoKarGoster()"></label>` : ''}
+      <label>Kargo maliyeti ($) <small>— firmaya ödediğiniz</small><input type="number" step="0.01" min="0" id="gbkMaliyet" class="form-control" value="${(gbKargoFiyat() || {}).maliyet || ''}" oninput="gbKargoKarGoster()"></label>
+      ${gbKargoUcretli() ? `<label>Müşteriye yazılan ($) <small>— borcuna eklenir</small><input type="number" step="0.01" min="0" id="gbkMusteri" class="form-control" value="${(gbKargoFiyat() || {}).musteri || ''}" oninput="gbKargoKarGoster()"></label>` : ''}
       <label>Not<input id="gbkNot" class="form-control"></label>
     </div>
     <div id="gbkKar" class="gb-kargo-kar"></div>
