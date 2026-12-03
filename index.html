@@ -1,4 +1,4 @@
-<!-- SURUM-V184-KARGO-SATIRI --><!DOCTYPE html>
+<!-- SURUM-V185-KURAL-BRUT --><!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -462,6 +462,8 @@ td .btn:hover { background:rgba(212,175,55,.14) !important; }
 .nk-etiket { font-size:12.5px; font-weight:800; letter-spacing:2.5px; color:var(--ac); text-transform:uppercase; }
 .net-kar-hero .metric-value { font-size:46px !important; font-weight:800 !important; color:#fff !important; letter-spacing:-1px; line-height:1.15; margin:4px 0 2px; text-shadow:0 0 28px color-mix(in srgb, var(--ac) 55%, transparent); white-space:nowrap; }
 .nk-alt { font-size:12.5px; color:rgba(255,255,255,.6); }
+.nk-brut { font-size:14px; font-weight:600; color:rgba(255,255,255,.78); margin:0 0 4px; white-space:nowrap; }
+body.gizli-mod .nk-brut { filter:blur(6px); user-select:none; }
 .nk-rozet { position:relative; font-size:13px; font-weight:800; letter-spacing:1px; padding:9px 18px; border-radius:30px; color:#08130D; background:var(--ac); box-shadow:0 8px 22px -8px var(--ac); white-space:nowrap; }
 @media (max-width:760px) { .net-kar-hero { flex-wrap:wrap; padding:20px; } .net-kar-hero .metric-value { font-size:32px !important; } .net-kar-hero::after { display:none; } }
 
@@ -1833,6 +1835,7 @@ body.gizli-mod .gizle-rakam { filter: blur(7px); user-select: none; transition: 
     <div class="nk-orta">
       <div class="nk-etiket">Net Kâr · Ayın Sonucu</div>
       <div class="metric-value green" id="mKarBirlesik">-</div>
+      <div class="nk-brut" id="mBrutKar">Brüt kâr: -</div>
       <div class="nk-alt">Satış kârı − reklam giderleri − aylık giderler</div>
     </div>
     <div class="nk-rozet" id="nkRozet">▲ KÂRDA</div>
@@ -3222,6 +3225,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .kp-satir input{font:inherit;font-size:14px;border-radius:10px;border:1px solid var(--cizgi);background:#0E0D0C;color:var(--metin);padding:8px 10px;min-height:40px;width:170px}
 .kp-satir input.kp-not{flex:1;min-width:220px}
 .kp-bos{color:var(--soluk);font-size:13px;margin-bottom:8px}
+.kural-ozet{margin:0 20px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--soluk)}
+.kural-ozet .ko-bas{font-weight:700;color:var(--altin)}
+.kural-ozet .ko-kural{border:1px solid #7A2E2E;background:rgba(220,38,38,.10);color:var(--metin);border-radius:999px;padding:4px 11px;cursor:pointer}
+.kural-ozet .ko-kural b{color:#F87171}
+.kural-ozet .ko-uyari{color:#FBBF24;font-weight:600}
 .kp-alt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#kpDurum{font-size:13px;color:#6EE7B7}
 #durum{margin:0 20px;color:var(--soluk);font-size:13px;min-height:20px}
 #sayfalar{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;padding:10px 20px 60px}
@@ -3242,7 +3250,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .olcek{display:inline-block}
 @page{size:A4 portrait;margin:0}
 @media print{
-  body{background:#fff}header,.birak,#durum,.kural-panel{display:none!important}
+  body{background:#fff}header,.birak,#durum,.kural-panel,.kural-ozet{display:none!important}
   #sayfalar{display:block;padding:0}
   .olcek{display:block!important;width:auto!important;height:auto!important}
   .sayfa{box-shadow:none;transform:none!important;break-after:page;page-break-after:always;margin:0}
@@ -3277,6 +3285,7 @@ body.yatay .sayfa{width:297mm;height:209mm}
   &lt;span&gt;ya da tıklayıp seçin · birden fazla dosya olabilir · her PDF sayfası bir fiş sayılır · dosyalar bilgisayarınızdan çıkmaz&lt;/span&gt;&lt;span class=&quot;ipucu&quot;&gt;İpucu: Aşağıdaki fişleri fareyle tutup başka bir sayfaya ya da bir fişin üstüne sürükleyebilirsiniz.&lt;/span&gt;
   &lt;input type=&quot;file&quot; id=&quot;dosya&quot; accept=&quot;application/pdf,.pdf&quot; multiple hidden&gt;
 &lt;/label&gt;
+&lt;div id=&quot;kuralOzet&quot; class=&quot;kural-ozet&quot;&gt;&lt;/div&gt;
 &lt;div id=&quot;kuralPanel&quot; class=&quot;kural-panel&quot; hidden&gt;&lt;/div&gt;
 &lt;div id=&quot;durum&quot;&gt;&lt;/div&gt;
 &lt;div id=&quot;sayfalar&quot;&gt;&lt;/div&gt;
@@ -3575,24 +3584,55 @@ function notEkle(kaynak, notlar) {
 }
 // Kuralları kaydet / yükle: sistemin içindeyse herkes için (veritabanı), değilse bu bilgisayarda
 const ust = (() =&gt; { try { return window.parent !== window &amp;&amp; window.parent.api ? window.parent : null; } catch (e) { return null; } })();
+// Kurallar ortak tabloda (genel_ayarlar &#x27;yazici_kurallari&#x27;) tutulur; herkes aynı listeyi görür.
+let kuralKaynak = &#x27;yerel&#x27;;   // &#x27;ortak&#x27; = veritabanından okundu, &#x27;yerel&#x27; = sadece bu bilgisayar
+async function ortakKurallariOku() {
+  const r = await ust.api(&#x27;genel_ayarlar?anahtar=eq.yazici_kurallari&amp;select=deger&#x27;);
+  return r &amp;&amp; r[0] &amp;&amp; r[0].deger ? (r[0].deger.liste || []) : null;
+}
 async function kurallariYukle() {
-  try { if (ust) { const r = await ust.api(&#x27;genel_ayarlar?anahtar=eq.yazici_kurallari&amp;select=deger&#x27;); if (r &amp;&amp; r[0] &amp;&amp; r[0].deger) { kurallar = r[0].deger.liste || []; return; } } } catch (e) {}
+  if (ust) { try { const l = await ortakKurallariOku(); if (l) { kurallar = l; kuralKaynak = &#x27;ortak&#x27;; kuralOzetCiz(); return; } } catch (e) {} }
   try { kurallar = JSON.parse(localStorage.getItem(&#x27;yazici_kurallari&#x27;) || &#x27;[]&#x27;); } catch (e) { kurallar = []; }
+  kuralKaynak = &#x27;yerel&#x27;; kuralOzetCiz();
 }
 async function kurallariKaydet() {
   try { localStorage.setItem(&#x27;yazici_kurallari&#x27;, JSON.stringify(kurallar)); } catch (e) {}
-  if (!ust) return &#x27;Bu bilgisayara kaydedildi.&#x27;;
+  if (!ust) { kuralKaynak = &#x27;yerel&#x27;; return &#x27;⚠ Sadece bu bilgisayara kaydedildi (siteye giriş yapılmamış).&#x27;; }
+  const deger = { liste: kurallar }, zaman = new Date().toISOString();
+  let hata = &#x27;&#x27;;
+  // 1) Önce sunucu fonksiyonu (her personel kaydedebilir); yoksa doğrudan tabloya yaz
+  try { await ust.api(&#x27;rpc/yazici_kurallari_kaydet&#x27;, &#x27;POST&#x27;, { p_liste: kurallar }); }
+  catch (e) {
+    hata = e.message;
+    try {
+      const r = await ust.api(&#x27;genel_ayarlar?anahtar=eq.yazici_kurallari&amp;select=anahtar&#x27;);
+      if (r &amp;&amp; r.length) await ust.api(&#x27;genel_ayarlar?anahtar=eq.yazici_kurallari&#x27;, &#x27;PATCH&#x27;, { deger, guncelleme: zaman });
+      else await ust.api(&#x27;genel_ayarlar&#x27;, &#x27;POST&#x27;, { anahtar: &#x27;yazici_kurallari&#x27;, deger, guncelleme: zaman });
+    } catch (e2) { hata = e2.message; }
+  }
+  // 2) Gerçekten yazıldı mı? Geri okuyup karşılaştır (yetki yoksa veritabanı sessizce yazmayabiliyor)
   try {
-    const deger = { liste: kurallar }, zaman = new Date().toISOString();
-    const r = await ust.api(&#x27;genel_ayarlar?anahtar=eq.yazici_kurallari&amp;select=anahtar&#x27;);
-    if (r &amp;&amp; r.length) await ust.api(&#x27;genel_ayarlar?anahtar=eq.yazici_kurallari&#x27;, &#x27;PATCH&#x27;, { deger, guncelleme: zaman });
-    else await ust.api(&#x27;genel_ayarlar&#x27;, &#x27;POST&#x27;, { anahtar: &#x27;yazici_kurallari&#x27;, deger, guncelleme: zaman });
-    return &#x27;Kaydedildi (herkes için).&#x27;;
-  } catch (e) { return &#x27;Sadece bu bilgisayara kaydedildi (&#x27; + e.message + &#x27;).&#x27;; }
+    const l = await ortakKurallariOku();
+    const norm = a =&gt; JSON.stringify((a || []).map(k =&gt; [k.tur || &#x27;magaza&#x27;, k.ara || &#x27;&#x27;, k.not || &#x27;&#x27;]));
+    if (l &amp;&amp; norm(l) === norm(kurallar)) { kuralKaynak = &#x27;ortak&#x27;; return &#x27;✓ Kaydedildi — tüm kullanıcılarda geçerli.&#x27;; }
+  } catch (e) { hata = e.message; }
+  kuralKaynak = &#x27;yerel&#x27;;
+  return &#x27;⚠ Ortak kayıt yapılamadı, sadece bu bilgisayarda geçerli. Yetki sorunu: yazici-kurallar.sql dosyası Supabase\&#x27;de bir kez çalıştırılmalı.&#x27; + (hata ? &#x27; (&#x27; + hata.slice(0, 120) + &#x27;)&#x27; : &#x27;&#x27;);
+}
+// Her zaman görünen kısa liste — hangi kural var, herkes için mi
+function kuralOzetCiz() {
+  const el = $(&#x27;kuralOzet&#x27;); if (!el) return;
+  const aktif = kurallar.filter(k =&gt; (k.ara || &#x27;&#x27;).trim() &amp;&amp; (k.not || &#x27;&#x27;).trim());
+  $(&#x27;kurallarBtn&#x27;).textContent = &#x27;⚙ Kurallar&#x27; + (aktif.length ? &#x27; (&#x27; + aktif.length + &#x27;)&#x27; : &#x27;&#x27;);
+  if (!aktif.length) { el.innerHTML = &#x27;&#x27;; return; }
+  el.innerHTML = `&lt;span class=&quot;ko-bas&quot;&gt;Aktif kurallar:&lt;/span&gt;` +
+    aktif.map(k =&gt; `&lt;span class=&quot;ko-kural&quot; title=&quot;Düzenlemek için tıklayın&quot;&gt;${k.tur === &#x27;yazi&#x27; ? &#x27;Fişte “&#x27; + kEsc(k.ara) + &#x27;” geçerse&#x27; : kEsc(k.ara)} → &lt;b&gt;${kEsc(k.not)}&lt;/b&gt;&lt;/span&gt;`).join(&#x27;&#x27;) +
+    (kuralKaynak === &#x27;ortak&#x27; ? &#x27;&lt;span&gt;· herkes için&lt;/span&gt;&#x27; : &#x27;&lt;span class=&quot;ko-uyari&quot;&gt;· ⚠ sadece bu bilgisayarda&lt;/span&gt;&#x27;);
 }
 const kEsc = s =&gt; String(s || &#x27;&#x27;).replace(/&amp;/g, &#x27;&amp;amp;&#x27;).replace(/&quot;/g, &#x27;&amp;quot;&#x27;).replace(/&lt;/g, &#x27;&amp;lt;&#x27;);
 function kuralPanelCiz() {
-  $(&#x27;kuralPanel&#x27;).innerHTML = `&lt;div class=&quot;kp-ust&quot;&gt;&lt;b&gt;Kurallar&lt;/b&gt;&lt;span&gt;Koşula uyan fişin altına not otomatik eklenir (kırmızı, kalın, çerçeveli).&lt;/span&gt;&lt;button class=&quot;kp-x&quot; data-kapat=&quot;1&quot;&gt;✕&lt;/button&gt;&lt;/div&gt;
+  kuralOzetCiz();
+  $(&#x27;kuralPanel&#x27;).innerHTML = `&lt;div class=&quot;kp-ust&quot;&gt;&lt;b&gt;Kurallar&lt;/b&gt;&lt;span&gt;Koşula uyan fişin altına not otomatik eklenir (kırmızı, kalın, çerçeveli). ${kuralKaynak === &#x27;ortak&#x27; ? &#x27;Liste tüm kullanıcılarla ortaktır.&#x27; : &#x27;&lt;span style=&quot;color:#FBBF24&quot;&gt;Şu an sadece bu bilgisayardaki liste gösteriliyor.&lt;/span&gt;&#x27;}&lt;/span&gt;&lt;button class=&quot;kp-x&quot; data-kapat=&quot;1&quot;&gt;✕&lt;/button&gt;&lt;/div&gt;
     ${kurallar.map((k, i) =&gt; `&lt;div class=&quot;kp-satir&quot;&gt;
       &lt;select data-i=&quot;${i}&quot; data-a=&quot;tur&quot;&gt;&lt;option value=&quot;magaza&quot;${k.tur !== &#x27;yazi&#x27; ? &#x27; selected&#x27; : &#x27;&#x27;}&gt;Mağaza adı içerir&lt;/option&gt;&lt;option value=&quot;yazi&quot;${k.tur === &#x27;yazi&#x27; ? &#x27; selected&#x27; : &#x27;&#x27;}&gt;Fişte geçen yazı&lt;/option&gt;&lt;/select&gt;
       &lt;input data-i=&quot;${i}&quot; data-a=&quot;ara&quot; value=&quot;${kEsc(k.ara)}&quot; placeholder=&quot;ör. Buse&quot;&gt;
@@ -3608,8 +3648,9 @@ $(&#x27;kuralPanel&#x27;).addEventListener(&#x27;click&#x27;, async e =&gt; {
   if (b.dataset.kapat) { $(&#x27;kuralPanel&#x27;).hidden = true; }
   else if (b.dataset.sil !== undefined) { kurallar.splice(+b.dataset.sil, 1); kuralPanelCiz(); }
   else if (b.dataset.ekle) { kurallar.push({ tur: &#x27;magaza&#x27;, ara: &#x27;&#x27;, not: &#x27;&#x27; }); kuralPanelCiz(); const g = $(&#x27;kuralPanel&#x27;).querySelectorAll(&#x27;input[data-a=&quot;ara&quot;]&#x27;); if (g.length) g[g.length - 1].focus(); }
-  else if (b.dataset.kaydet) { kurallar = kurallar.filter(k =&gt; (k.ara || &#x27;&#x27;).trim() &amp;&amp; (k.not || &#x27;&#x27;).trim()); const m = await kurallariKaydet(); kuralPanelCiz(); $(&#x27;kpDurum&#x27;).textContent = &#x27;✓ &#x27; + m; await resimleriHazirla(); ciz(); }
+  else if (b.dataset.kaydet) { kurallar = kurallar.filter(k =&gt; (k.ara || &#x27;&#x27;).trim() &amp;&amp; (k.not || &#x27;&#x27;).trim()); const m = await kurallariKaydet(); kuralPanelCiz(); $(&#x27;kpDurum&#x27;).textContent = m; await resimleriHazirla(); ciz(); }
 });
+$(&#x27;kuralOzet&#x27;).addEventListener(&#x27;click&#x27;, e =&gt; { if (e.target.closest(&#x27;.ko-kural&#x27;)) { $(&#x27;kuralPanel&#x27;).hidden = false; kuralPanelCiz(); } });
 $(&#x27;kurallarBtn&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; { const p = $(&#x27;kuralPanel&#x27;); p.hidden = !p.hidden; if (!p.hidden) kuralPanelCiz(); });
 kurallariYukle().then(async () =&gt; { if (fisler.length) { await resimleriHazirla(); ciz(); } });
 window.kurallariYenile = async () =&gt; { if (!$(&#x27;kuralPanel&#x27;).hidden) return; await kurallariYukle(); if (fisler.length) { await resimleriHazirla(); ciz(); } };
@@ -6688,6 +6729,8 @@ async function loadRapor() {
     const giderlerToplamUsd = kur ? (giderlerToplamTry / kur) : 0;
     const netKarUsdSon = toplamNetKarUsd - giderlerToplamUsd;
     const netKarTrySon = toplamNetKarTry - giderlerToplamTry;
+    const bk = document.getElementById('mBrutKar');
+    if (bk) bk.textContent = 'Brüt kâr: $' + fmtTLTam(toplamBrutKar) + '  /  ' + fmtTLTam(toplamBrutKar * kur) + ' ₺';
     const kb = document.getElementById('mKarBirlesik');
     kb.textContent = '$' + fmtTLTam(netKarUsdSon) + '  /  ' + fmtTLTam(netKarTrySon) + ' ₺';
     kb.className = 'metric-value ' + (netKarUsdSon>=0?'green':'red');
