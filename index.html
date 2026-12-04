@@ -1,4 +1,4 @@
-<!-- SURUM-V185-KURAL-BRUT --><!DOCTYPE html>
+<!-- SURUM-V186-BRUT-CIRO --><!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -6730,7 +6730,9 @@ async function loadRapor() {
     const netKarUsdSon = toplamNetKarUsd - giderlerToplamUsd;
     const netKarTrySon = toplamNetKarTry - giderlerToplamTry;
     const bk = document.getElementById('mBrutKar');
-    if (bk) bk.textContent = 'Brüt kâr: $' + fmtTLTam(toplamBrutKar) + '  /  ' + fmtTLTam(toplamBrutKar * kur) + ' ₺';
+    // V186: Brüt kâr = aylık giderler (sabit + maaş + değişken) düşülmeden önceki kâr; Ciro = satış kârı (reklam öncesi)
+    if (bk) bk.textContent = 'Brüt kâr: $' + fmtTLTam(toplamNetKarUsd) + '  /  ' + fmtTLTam(toplamNetKarTry) + ' ₺'
+      + '   ·   Ciro: $' + fmtTLTam(toplamBrutKar) + '  /  ' + fmtTLTam(toplamBrutKar * kur) + ' ₺';
     const kb = document.getElementById('mKarBirlesik');
     kb.textContent = '$' + fmtTLTam(netKarUsdSon) + '  /  ' + fmtTLTam(netKarTrySon) + ' ₺';
     kb.className = 'metric-value ' + (netKarUsdSon>=0?'green':'red');
