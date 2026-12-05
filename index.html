@@ -1,4 +1,4 @@
-<!-- SURUM-V186-BRUT-CIRO --><!DOCTYPE html>
+<!-- SURUM-V188-ATOLYE-ORDERNO --><!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -3294,6 +3294,7 @@ body.yatay .sayfa{width:297mm;height:209mm}
 &lt;script&gt;
 {
 const $ = id =&gt; document.getElementById(id);
+window.fisBaskiTest = () =&gt; fisler;   // test/teşhis için
 const DUZEN = { 1: [1, 1], 2: [1, 2], 4: [2, 2], 6: [2, 3], 8: [2, 4], 9: [3, 3] };
 const DUZEN_YATAY = { 1: [1, 1], 2: [2, 1], 4: [2, 2], 6: [3, 2], 8: [4, 2], 9: [3, 3] };
 let fisler = [];          // { ad, kaynak (canvas), url (img) }
@@ -3492,7 +3493,7 @@ async function dosyalariIsle(liste) {
         const x = c.getContext(&#x27;2d&#x27;); x.fillStyle = &#x27;#fff&#x27;; x.fillRect(0, 0, c.width, c.height);
         await sayfa.render({ canvasContext: x, viewport: vp }).promise;
         // &quot;Do the green thing&quot; + Etsy logosu satırını (fişin alt kısmı) sil
-        let magaza = &#x27;&#x27;, metin = &#x27;&#x27;;
+        let magaza = &#x27;&#x27;, metin = &#x27;&#x27;, atolye = null;
         try {
           const tc = await sayfa.getTextContent();
           metin = tc.items.map(o =&gt; o.str).join(&#x27; &#x27;);
@@ -3500,6 +3501,7 @@ async function dosyalariIsle(liste) {
             if (si &gt;= 0) { const s0 = og[si], d = og.find(v =&gt; v !== s0 &amp;&amp; Math.abs(v.transform[4] - s0.transform[4]) &lt; 3 &amp;&amp; v.transform[5] &lt; s0.transform[5] &amp;&amp; s0.transform[5] - v.transform[5] &lt; 25); if (d) magaza = d.str.trim(); } }
           try { vurgula(x, vp, tc.items); } catch (e) { console.warn(&#x27;vurgu&#x27;, e); }
           try { fotoBuyut(x, vp, tc.items, await fotolariAl(sayfa)); } catch (e) { console.warn(&#x27;foto&#x27;, e); }
+          try { atolye = atolyeBilgi(tc.items, magaza); if (atolye) atolyeKutu(x, vp, tc.items, atolye); } catch (e) { console.warn(&#x27;atölye&#x27;, e); }
           const it = tc.items.find(o =&gt; /do the green thing/i.test(o.str));
           if (it) {
             const [, yTaban] = vp.convertToViewportPoint(it.transform[4], it.transform[5]);
@@ -3511,7 +3513,7 @@ async function dosyalariIsle(liste) {
         const kirpik = kirp(c);
         if (!kirpik) { bos++; continue; }
         const fotolar = [];
-        fisler.push({ ad: f.name + (pdf.numPages &gt; 1 ? &#x27; · s.&#x27; + i : &#x27;&#x27;), tam: c, kirpik, fotolar, url: null, magaza, metin });
+        fisler.push({ ad: f.name + (pdf.numPages &gt; 1 ? &#x27; · s.&#x27; + i : &#x27;&#x27;), tam: c, kirpik, fotolar, url: null, magaza, metin, atolye });
       }
     } catch (e) { $(&#x27;durum&#x27;).textContent = f.name + &#x27; okunamadı: &#x27; + e.message; }
   }
@@ -3519,6 +3521,95 @@ async function dosyalariIsle(liste) {
   isleniyor = false;
   $(&#x27;durum&#x27;).textContent = bos ? bos + &#x27; boş sayfa atlandı.&#x27; : &#x27;&#x27;;
   ciz();
+}
+// ===== Atölye kutusu: fişin sağındaki boşluğa &quot;Sipariş bilgileri&quot; — ürün kısa adı, ayar + zincir, renk, mağaza =====
+const ATOLYE_ATLA = new Set([&#x27;14k&#x27;, &#x27;10k&#x27;, &#x27;18k&#x27;, &#x27;9k&#x27;, &#x27;8k&#x27;, &#x27;22k&#x27;, &#x27;14kt&#x27;, &#x27;10kt&#x27;, &#x27;18kt&#x27;, &#x27;solid&#x27;, &#x27;real&#x27;, &#x27;gold&#x27;, &#x27;dainty&#x27;, &#x27;minimalist&#x27;, &#x27;tiny&#x27;, &#x27;genuine&#x27;, &#x27;fine&#x27;]);
+function kisaAd(baslik) {
+  let ilk = String(baslik).split(/\s*[,|•–—]\s*|\s+-\s+/)[0].trim();
+  const k = ilk.split(/\s+/); while (k.length &gt; 1 &amp;&amp; ATOLYE_ATLA.has(k[0].toLowerCase())) k.shift();
+  return k.join(&#x27; &#x27;);
+}
+function zincirYaz(v) {
+  v = String(v || &#x27;&#x27;).trim(); if (!v) return &#x27;&#x27;;
+  if (/no\s*chain|pendant\s*only|without\s*chain|charm\s*only/i.test(v)) return &#x27;No chain&#x27;;
+  const m = v.match(/(\d+(?:[.,]\d+)?)\s*(?:&quot;|&#x27;&#x27;|inch(?:es)?|in\b|”)/i); if (m) return m[1] + &#x27; inch&#x27;;
+  const c = v.match(/(\d+(?:[.,]\d+)?)\s*cm/i); if (c) return c[1] + &#x27; cm&#x27;;
+  return v.replace(/\s*\((?:standard|default)\)\s*/i, &#x27;&#x27;).trim();
+}
+function atolyeBilgi(items, magaza) {
+  const og = items.filter(o =&gt; o.str &amp;&amp; o.str.trim());
+  const bas = og.find(o =&gt; /^\d+\s+items?$/i.test(o.str.trim())); if (!bas) return null;
+  const green = og.find(o =&gt; /do the green thing/i.test(o.str)); const altY = green ? green.transform[5] + 1 : -1e9;
+  // Ürün sütunundaki satırlar (başlık kalın font, özellikler normal font), yukarıdan aşağı
+  const kol = og.filter(o =&gt; o.transform[4] &gt; bas.transform[4] + 5 &amp;&amp; o.transform[5] &lt; bas.transform[5] - 2 &amp;&amp; o.transform[5] &gt; altY)
+    .sort((a, b) =&gt; b.transform[5] - a.transform[5] || a.transform[4] - b.transform[4]);
+  if (!kol.length) return null;
+  const baslikFont = kol[0].fontName, urunler = []; let u = null, sonOzellik = null;
+  kol.forEach(o =&gt; {
+    const t = o.str.trim();
+    if (o.fontName === baslikFont &amp;&amp; !/^[A-Za-z][\w ./()-]{0,40}:\s/.test(t)) {
+      if (!u || u.ozellikVar) { u = { baslik: t, oz: {}, ozSira: [], ozellikVar: false }; urunler.push(u); } else u.baslik += &#x27; &#x27; + t;
+      sonOzellik = null; return;
+    }
+    if (!u) return;
+    const m = t.match(/^([^:]{1,40}):\s*(.*)$/);
+    if (m) { u.ozellikVar = true; sonOzellik = m[1].trim(); u.oz[sonOzellik] = m[2].trim(); u.ozSira.push(sonOzellik); }
+    else if (sonOzellik) u.oz[sonOzellik] += &#x27; &#x27; + t;   // satıra sığmayıp alta kayan özellik
+  });
+  if (!urunler.length) return null;
+  const sonuc = urunler.map(x =&gt; {
+    const bul = re =&gt; { const a = x.ozSira.find(k =&gt; re.test(k)); return a ? x.oz[a] : &#x27;&#x27;; };
+    const renkHam = bul(/colou?r|metal|material|finish/i);
+    const ayar = ((renkHam + &#x27; &#x27; + x.baslik).match(/\b(\d{1,2})\s*k(?:t|arat)?\b/i) || [])[1];
+    const renk = renkHam.replace(/\b\d{1,2}\s*k(?:t|arat)?\b/ig, &#x27;&#x27;).replace(/\s+/g, &#x27; &#x27;).trim();
+    const uzunluk = zincirYaz(bul(/length|chain|size.*chain|chain.*size/i));
+    const adet = parseInt(bul(/^quantity$/i), 10) || 1;
+    const kullanilan = new Set(x.ozSira.filter(k =&gt; /^(sku|quantity|price|item price|transaction id)$/i.test(k) || /colou?r|metal|material|finish|length|chain/i.test(k)));
+    const diger = x.ozSira.filter(k =&gt; !kullanilan.has(k)).map(k =&gt; k + &#x27;: &#x27; + x.oz[k]);
+    return { ad: kisaAd(x.baslik) + (adet &gt; 1 ? &#x27; × &#x27; + adet : &#x27;&#x27;), ayarZincir: [ayar ? ayar + &#x27;K&#x27; : &#x27;&#x27;, uzunluk].filter(Boolean).join(&#x27; &#x27;), renk, diger };
+  });
+  const sip = og.map(o =&gt; o.str.match(/order\s*#\s*(\d{6,})/i)).find(Boolean);
+  return { urunler: sonuc, magaza: magaza || &#x27;&#x27;, siparisNo: sip ? sip[1] : &#x27;&#x27; };
+}
+function atolyeKutu(ctx, vp, items, b) {
+  const og = items.filter(o =&gt; o.str &amp;&amp; o.str.trim()), S = vp.scale;
+  const bas = og.find(o =&gt; /^\d+\s+items?$/i.test(o.str.trim()));
+  const green = og.find(o =&gt; /do the green thing/i.test(o.str)); const altY = green ? green.transform[5] + 1 : -1e9;
+  const kol = og.filter(o =&gt; o.transform[4] &gt; bas.transform[4] + 5 &amp;&amp; o.transform[5] &lt; bas.transform[5] - 2 &amp;&amp; o.transform[5] &gt; altY);
+  const solX = Math.min(...kol.map(o =&gt; o.transform[4])), enAltY = Math.min(...kol.map(o =&gt; o.transform[5]));
+  const sayfaSol = Math.min(...og.map(o =&gt; o.transform[4])), sagX = Math.max(vp.width / S - sayfaSol, solX + 200);   // sağ kenar boşluğu = sol kenar boşluğu
+  // Satırlar: [metin, punto(pt), kalınlık, renk]
+  const satir = [[&#x27;SİPARİŞ BİLGİLERİ&#x27;, 6.5, 800, &#x27;#666&#x27;]];
+  if (b.siparisNo) satir.push([&#x27;Order #&#x27; + b.siparisNo, 7.5, 700, &#x27;#000&#x27;]);
+  b.urunler.forEach((u, i) =&gt; {
+    if (i) satir.push([&#x27;&#x27;, 3, 400, &#x27;#000&#x27;]);
+    satir.push([u.ad, 9, 800, &#x27;#000&#x27;]);
+    if (u.ayarZincir) satir.push([u.ayarZincir, 11.5, 900, &#x27;#000&#x27;]);
+    if (u.renk) satir.push([u.renk, 9, 700, &#x27;#000&#x27;]);
+    u.diger.forEach(d =&gt; satir.push([d, 7.5, 500, &#x27;#000&#x27;]));
+  });
+  if (b.magaza) satir.push([b.magaza, 7.5, 600, &#x27;#444&#x27;]);
+  const pad = 6 * S, gen = Math.min(230, Math.max(170, (sagX - solX) * 0.62)) * S;
+  // uzun satırları kutuya sığacak şekilde böl
+  const cizim = [];
+  satir.forEach(([t, pt, kal, renk]) =&gt; {
+    ctx.font = `${kal} ${pt * S}px Arial, sans-serif`;
+    if (!t) { cizim.push([t, pt, kal, renk]); return; }
+    let s = &#x27;&#x27;; t.split(/\s+/).forEach(k =&gt; { const d = s ? s + &#x27; &#x27; + k : k; if (ctx.measureText(d).width &gt; gen - 2 * pad &amp;&amp; s) { cizim.push([s, pt, kal, renk]); s = k; } else s = d; });
+    if (s) cizim.push([s, pt, kal, renk]);
+  });
+  const yuk = cizim.reduce((t, [, pt]) =&gt; t + pt * 1.3 * S, 0) + 2 * pad;
+  // Kutu: ürün bloğunun altındaki ayırıcı çizginin altına, sağa yaslı
+  const [, ustPx] = vp.convertToViewportPoint(0, enAltY - 22);
+  const [sagPx] = vp.convertToViewportPoint(sagX, 0);
+  const x0 = Math.round(sagPx - gen), y0 = Math.round(ustPx);
+  ctx.save();
+  ctx.fillStyle = &#x27;#fff&#x27;; ctx.fillRect(x0, y0, gen, yuk);
+  ctx.strokeStyle = &#x27;#000&#x27;; ctx.lineWidth = Math.max(2, 1.1 * S); ctx.strokeRect(x0, y0, gen, yuk);
+  ctx.textBaseline = &#x27;top&#x27;; ctx.textAlign = &#x27;left&#x27;;
+  let y = y0 + pad;
+  cizim.forEach(([t, pt, kal, renk]) =&gt; { ctx.font = `${kal} ${pt * S}px Arial, sans-serif`; ctx.fillStyle = renk; if (t) ctx.fillText(t, x0 + pad, y + pt * 0.12 * S); y += pt * 1.3 * S; });
+  ctx.restore();
 }
 // Seçili düzende bir kutunun en/boy oranı
 function kutuOrani() {
