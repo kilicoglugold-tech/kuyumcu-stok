@@ -1,4 +1,4 @@
-<!-- SURUM-V190-ATOLYE-FOTO --><!DOCTYPE html>
+<!-- SURUM-V192-ATOLYE-NOT --><!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -3538,7 +3538,7 @@ function temizle(t) { return String(t || &#x27;&#x27;).replace(/\s+/g, &#x27; &#
 function zincirYaz(v) {
   v = temizle(ayarSil(v)); if (!v) return &#x27;&#x27;;
   if (/^(pendant|charm)?\s*\(?\s*(no\s*chain|without\s*chain|pendant\s*only|charm\s*only)\s*\)?$/i.test(v) || /^pendant\s*\(no chain\)$/i.test(v)) return &#x27;No chain&#x27;;
-  v = v.replace(/\bno\s*chain\b/i, &#x27;No chain&#x27;)
+  v = v.replace(/\(?\s*\b(?:no\s*chain|without\s*chain|only\s*pendant|pendant\s*only|charm\s*only|only\s*charm)\b\s*\)?/ig, &#x27; No chain &#x27;)
        .replace(/(\d+(?:[.,]\d+)?)\s*(?:&quot;|&#x27;&#x27;|”|inches|inch|in\b)/ig, &#x27;$1 inch&#x27;)
        .replace(/\s*\((?:standard|default|most popular)\)/ig, &#x27;&#x27;);
   return temizle(v);   // &quot;18 inch - Chain #2&quot; gibi ek bilgiler ASLA atılmaz
@@ -3549,14 +3549,26 @@ function atolyeBilgi(items, magaza) {
   const bas = og.find(o =&gt; /^\d+\s+items?$/i.test(o.str.trim())); if (!bas) return null;
   const green = og.find(o =&gt; /do the green thing/i.test(o.str)); const altY = green ? green.transform[5] + 1 : -1e9;
   // Ürün sütunundaki satırlar (başlık kalın font, özellikler normal font), yukarıdan aşağı
-  const kol = og.filter(o =&gt; o.transform[4] &gt; bas.transform[4] + 5 &amp;&amp; o.transform[5] &lt; bas.transform[5] - 2 &amp;&amp; o.transform[5] &gt; altY)
+  const parca = og.filter(o =&gt; o.transform[4] &gt; bas.transform[4] + 5 &amp;&amp; o.transform[5] &lt; bas.transform[5] - 2 &amp;&amp; o.transform[5] &gt; altY)
     .sort((a, b) =&gt; b.transform[5] - a.transform[5] || a.transform[4] - b.transform[4]);
-  if (!kol.length) return null;
+  if (!parca.length) return null;
+  // Aynı satırdaki parçaları tek satıra birleştir (iki yana yaslı yazıda her kelime ayrı parça gelir).
+  // Sağdaki &quot;1 x $200.00&quot; gibi uzak fiyat sütunu ayrı satır sayılır.
+  const kol = [];
+  parca.forEach(o =&gt; {
+    const sonS = kol[kol.length - 1], y = o.transform[5], x = o.transform[4];
+    if (sonS &amp;&amp; Math.abs(sonS.transform[5] - y) &lt; 2 &amp;&amp; x - sonS.sagX &lt; 60) {
+      sonS.str += (x - sonS.sagX &gt; 0.8 || !/[\s-]$/.test(sonS.str) ? &#x27; &#x27; : &#x27;&#x27;) + o.str.trim(); sonS.sagX = x + (o.width || 0);
+      if (o.fontName !== sonS.fontName) sonS.karisik = true;
+    } else kol.push({ str: o.str.trim(), fontName: o.fontName, transform: o.transform, sagX: x + (o.width || 0) });
+  });
+  kol.forEach(o =&gt; o.str = o.str.replace(/\s+/g, &#x27; &#x27;).trim());
   const baslikFont = kol[0].fontName, urunler = []; let u = null, son = null, bitti = false;
   kol.forEach(o =&gt; {
     if (bitti) return;
     const t = o.str.trim(), y = o.transform[5], x = o.transform[4], pt = Math.abs(o.transform[3]) || 9;
-    if (TOPLAM_RE.test(t) || /^\$\s?\d/.test(t)) { bitti = true; return; }   // fiyat/toplam bölümü: ürün bilgisi bitti
+    if (TOPLAM_RE.test(t) || /^\$\s?\d/.test(t)) { bitti = true; return; }
+    if (/^\d+\s*x\s*\$\s?[\d.,]+$/i.test(t)) return;   // sağdaki &quot;1 x $200.00&quot; fiyatı   // fiyat/toplam bölümü: ürün bilgisi bitti
     const ozellik = t.match(/^([^:]{1,60}):\s*(.*)$/);
     if (o.fontName === baslikFont &amp;&amp; !ozellik) {
       if (!u || u.ozellikVar) { u = { baslik: t, oz: {}, ozSira: [], ozellikVar: false, y }; urunler.push(u); } else u.baslik += &#x27; &#x27; + t;
@@ -3564,8 +3576,8 @@ function atolyeBilgi(items, magaza) {
     }
     if (!u) return;
     if (ozellik) { u.ozellikVar = true; let k = ozellik[1].trim(); while (u.oz[k] !== undefined) k += &#x27; &#x27;; u.oz[k] = ozellik[2].trim(); u.ozSira.push(k); son = { k, y, x }; }
-    else if (son &amp;&amp; son.y - y &lt;= pt * 1.6 &amp;&amp; Math.abs(x - son.x) &lt; 4) { u.oz[son.k] += &#x27; &#x27; + t; son.y = y; }   // alta kayan devam satırı
-    else son = null;
+    else if (son &amp;&amp; son.y - y &lt;= pt * 1.6 &amp;&amp; Math.abs(x - son.x) &lt; 6) { u.oz[son.k] += &#x27; &#x27; + t; son.y = y; }   // alta kayan devam satırı
+    else { u.yetim = (u.yetim || []).concat(t); son = null; }   // tanınmayan satır: ATILMAZ, kutuya aynen yazılır
   });
   if (!urunler.length) return null;
   const sonuc = urunler.map(x =&gt; {
@@ -3585,11 +3597,23 @@ function atolyeBilgi(items, magaza) {
     const adet = parseInt(deger(anahtar(/^quantity$/i)), 10) || 1;
     const atla = new Set([renkK, ...olcuK].filter(Boolean));
     const diger = x.ozSira.filter(k =&gt; !atla.has(k) &amp;&amp; !/^(sku|quantity|price|item price|transaction id)$/i.test(k.trim()))
-      .map(k =&gt; k.trim() + &#x27;: &#x27; + x.oz[k]);
+      .map(k =&gt; k.trim() + &#x27;: &#x27; + x.oz[k]).concat((x.yetim || []).filter(t =&gt; !/^\d+\s*x\s*\$/i.test(t)));
+    // Kolye/ucu ise zincir bilgisi mutlaka olmalı — okunamadıysa kırmızı uyarı
+    if (!uzunluk &amp;&amp; /necklace|pendant|chain|choker|kolye/i.test(x.baslik)) ayarUyari = (ayarUyari ? ayarUyari + &#x27; · &#x27; : &#x27;&#x27;) + &#x27;ZİNCİR BİLGİSİ OKUNAMADI — fişe bakın&#x27;;
     return { ad: kisaAd(x.baslik) + (adet &gt; 1 ? &#x27; × &#x27; + adet : &#x27;&#x27;), ayarZincir: [ayar, uzunluk].filter(Boolean).join(&#x27; &#x27;), renk, diger, ayarUyari, adet, y: x.y };
   });
   const sip = og.map(o =&gt; o.str.match(/order\s*#\s*(\d{6,})/i)).find(Boolean);
-  return { urunler: sonuc, magaza: magaza || &#x27;&#x27;, siparisNo: sip ? sip[1] : &#x27;&#x27; };
+  // Özel not (Private notes) — üretim notu, atölyede görülmeli
+  let not = &#x27;&#x27;;
+  const pn = og.find(o =&gt; /^private notes?$/i.test(o.str.trim()));
+  if (pn) {
+    let sonY = pn.transform[5];
+    og.filter(o =&gt; Math.abs(o.transform[4] - pn.transform[4]) &lt; 6 &amp;&amp; o.transform[5] &lt; pn.transform[5] &amp;&amp; o.transform[5] &gt; altY)
+      .sort((a, b) =&gt; b.transform[5] - a.transform[5])
+      .forEach(o =&gt; { if (sonY - o.transform[5] &lt;= 16) { not += (not ? &#x27; &#x27; : &#x27;&#x27;) + o.str.trim(); sonY = o.transform[5]; } });
+  }
+  const hediye = og.some(o =&gt; /^marked as gift$|gift message|gift note/i.test(o.str.trim()));
+  return { urunler: sonuc, magaza: magaza || &#x27;&#x27;, siparisNo: sip ? sip[1] : &#x27;&#x27;, not, hediye };
 }
 function atolyeKutu(ctx, vp, items, b, fotolar = []) {
   const og = items.filter(o =&gt; o.str &amp;&amp; o.str.trim()), S = vp.scale;
@@ -3612,6 +3636,7 @@ function atolyeKutu(ctx, vp, items, b, fotolar = []) {
   // Satırlar: [metin, punto(pt), kalınlık, renk, ürünNo]
   const satir = [[&#x27;SİPARİŞ BİLGİLERİ&#x27;, 6.5, 800, &#x27;#666&#x27;, -1]];
   if (b.siparisNo) satir.push([&#x27;Order #&#x27; + b.siparisNo, 7.5, 700, &#x27;#000&#x27;, -1]);
+  if (b.hediye) satir.push([&#x27;🎁 HEDİYE&#x27;, 9, 900, &#x27;#DC2626&#x27;, -1]);
   b.urunler.forEach((u, i) =&gt; {
     if (i) satir.push([&#x27;&#x27;, 4, 400, &#x27;#000&#x27;, -1]);
     satir.push([u.ad, 9, 800, &#x27;#000&#x27;, i]);
@@ -3621,6 +3646,7 @@ function atolyeKutu(ctx, vp, items, b, fotolar = []) {
     if (u.renk) satir.push([u.renk, 9, 700, &#x27;#000&#x27;, i]);
     u.diger.forEach(d =&gt; satir.push([d, 7.5, 500, &#x27;#000&#x27;, i]));
   });
+  if (b.not) satir.push([&#x27;NOT: &#x27; + b.not, 9, 900, &#x27;#DC2626&#x27;, -1]);
   if (b.magaza) satir.push([b.magaza, 7.5, 600, &#x27;#444&#x27;, -1]);
   // uzun satırları kutuya sığacak şekilde böl (fotoğrafı olan ürünün satırları fotoğrafın solunda kalır)
   const cizim = [];
