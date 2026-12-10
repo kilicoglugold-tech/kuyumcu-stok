@@ -1,4 +1,4 @@
-<!-- SURUM-V192-ATOLYE-NOT --><!DOCTYPE html>
+<!-- SURUM-V193-DONER-YAPILACAKLAR --><!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -2902,6 +2902,34 @@ tr:last-child td{border-bottom:0}
 .rozet{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;background:#F6E3E6;color:#7A1424;margin-left:6px;white-space:nowrap}
 #oKisiTablo td:first-child{font-weight:600}
 @media(max-width:700px){.o-tablo thead{display:none}.o-tablo tr{display:grid;padding-block:10px;border-bottom:1px solid var(--cizgi)}.o-tablo td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start!important}.o-tablo td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soluk);font-size:13px}.o-tablo td:empty{display:none}.o-tablo tfoot td{padding-inline-start:0}.o-tablo tfoot td::before{display:none}}
+/* ===== Yapılacaklar ===== */
+.yap{max-width:1100px;margin:0 auto;padding:22px 20px 40px}
+.y-ust{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between}
+.y-ust h2{font-family:Archivo,Inter,sans-serif;font-size:clamp(22px,2.4vw,30px);margin:0;color:var(--koz)}
+.y-ust p{margin:4px 0 0;color:var(--soluk);font-size:15px}
+.y-ilerleme{min-width:220px;text-align:right;font-size:15px;color:var(--soluk)}.y-ilerleme b{font-family:Archivo,Inter,sans-serif;font-size:26px;color:var(--ink)}
+.y-bar{height:10px;border-radius:999px;background:var(--cizgi);overflow:hidden;margin-top:6px}.y-bar i{display:block;height:100%;background:#16A34A;border-radius:999px;transition:width .25s}
+.y-liste{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.y-mad{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:start;background:var(--kart);border:1px solid var(--cizgi);border-radius:16px;padding:14px 16px}
+.y-mad.bitti{background:#F0FDF4;border-color:#BBF7D0}
+.y-tik{width:44px;height:44px;border-radius:12px;border:2px solid var(--cizgi);background:#fff;display:grid;place-items:center;font-size:24px;font-weight:900;color:transparent;cursor:pointer;padding:0}
+.y-tik:hover{border-color:#16A34A}
+.y-mad.bitti .y-tik{background:#16A34A;border-color:#16A34A;color:#fff}
+.y-no{font-size:13px;font-weight:700;color:var(--soluk)}
+.y-bas{font-weight:700;font-size:18px;line-height:1.35}
+.y-ack{color:var(--soluk);font-size:15.5px;margin-top:2px}
+.y-mad.bitti .y-bas,.y-mad.bitti .y-ack{text-decoration:line-through;text-decoration-thickness:2px;color:#6B8F76}
+.y-tarih{font-size:12.5px;color:#15803D;font-weight:600;margin-top:4px}
+.y-islem{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.y-duz input,.y-duz textarea{font:inherit;width:100%;border:1px solid var(--cizgi);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink)}
+.y-duz textarea{min-height:64px;resize:vertical;font-size:15.5px;margin-top:6px}
+.y-duz input{font-weight:700}
+.y-ekle{margin-top:16px}
+.y-ekle form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:10px;align-items:end}
+.y-ekle .ana{background:var(--ates);color:#fff;border:0;padding:12px 18px;font-weight:700;min-height:46px}
+.y-durum{font-size:13.5px;color:var(--soluk);margin-top:10px}
+@media(max-width:700px){.y-mad{grid-template-columns:48px minmax(0,1fr)}.y-islem{grid-column:1/3;justify-content:flex-start}.y-ekle form{grid-template-columns:1fr}}
+@media print{.sekmeler,.y-islem,.y-ekle{display:none!important}}
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -2909,7 +2937,7 @@ tr:last-child td{border-bottom:0}
   &lt;div class=&quot;marka&quot;&gt;YİRMİBEŞOĞLU ET&lt;/div&gt;
   &lt;h1 id=&quot;ustBaslik&quot;&gt;Döner Fiyat Hesaplama Aracı&lt;/h1&gt;
   &lt;p id=&quot;ustAciklama&quot;&gt;Taktığınız et çeşitlerini ve marinasyon masrafını girin; toplam çiğ etten (tranç + kuzu döş + kuyruk yağı) &lt;span id=&quot;ustFire&quot;&gt;%20&lt;/span&gt; fire düşülür, 100 gramlık porsiyonun maliyeti anında çıkar.&lt;/p&gt;
-  &lt;div class=&quot;sekmeler&quot; role=&quot;tablist&quot;&gt;&lt;button data-sekme=&quot;fiyat&quot; aria-selected=&quot;true&quot;&gt;💰 Fiyat hesabı&lt;/button&gt;&lt;button data-sekme=&quot;odeme&quot; aria-selected=&quot;false&quot;&gt;📋 Ödeme listesi&lt;/button&gt;&lt;/div&gt;
+  &lt;div class=&quot;sekmeler&quot; role=&quot;tablist&quot;&gt;&lt;button data-sekme=&quot;fiyat&quot; aria-selected=&quot;true&quot;&gt;💰 Fiyat hesabı&lt;/button&gt;&lt;button data-sekme=&quot;odeme&quot; aria-selected=&quot;false&quot;&gt;📋 Ödeme listesi&lt;/button&gt;&lt;button data-sekme=&quot;yap&quot; aria-selected=&quot;false&quot;&gt;✅ Yapılacaklar&lt;/button&gt;&lt;/div&gt;
 &lt;/header&gt;
 
 &lt;main class=&quot;izgara&quot;&gt;
@@ -2963,6 +2991,22 @@ tr:last-child td{border-bottom:0}
     &lt;/div&gt;
   &lt;/aside&gt;
 &lt;/main&gt;
+&lt;section id=&quot;yapBolum&quot; class=&quot;yap&quot; hidden&gt;
+  &lt;div class=&quot;y-ust&quot;&gt;
+    &lt;div&gt;&lt;h2 id=&quot;yBaslik&quot;&gt;Yirmibeşoğlu Döner — Açılış kontrol listesi&lt;/h2&gt;&lt;p id=&quot;yAlt&quot;&gt;Tamamlanan maddeyi işaretleyin; üstü çizilir ve yeşil tik konur.&lt;/p&gt;&lt;/div&gt;
+    &lt;div class=&quot;y-ilerleme&quot;&gt;&lt;b id=&quot;ySayac&quot;&gt;0 / 0&lt;/b&gt; tamamlandı&lt;div class=&quot;y-bar&quot;&gt;&lt;i id=&quot;yBar&quot; style=&quot;width:0&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;ol class=&quot;y-liste&quot; id=&quot;yListe&quot;&gt;&lt;/ol&gt;
+  &lt;div class=&quot;kart y-ekle&quot;&gt;
+    &lt;h2&gt;Madde ekle&lt;/h2&gt;
+    &lt;form id=&quot;yForm&quot; autocomplete=&quot;off&quot;&gt;
+      &lt;div&gt;&lt;label for=&quot;yYeniBas&quot;&gt;Başlık&lt;/label&gt;&lt;div class=&quot;giris&quot;&gt;&lt;input id=&quot;yYeniBas&quot; placeholder=&quot;ör. Sigorta&quot; required&gt;&lt;/div&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;label for=&quot;yYeniAck&quot;&gt;Açıklama&lt;/label&gt;&lt;div class=&quot;giris&quot;&gt;&lt;input id=&quot;yYeniAck&quot; placeholder=&quot;Kısa açıklama (isteğe bağlı)&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+      &lt;button class=&quot;ana&quot; type=&quot;submit&quot;&gt;＋ Ekle&lt;/button&gt;
+    &lt;/form&gt;
+    &lt;div class=&quot;y-durum&quot; id=&quot;yDurum&quot;&gt;&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/section&gt;
 &lt;section id=&quot;odemeBolum&quot; class=&quot;odeme&quot; hidden&gt;
   &lt;div class=&quot;o-ozet&quot;&gt;
     &lt;div class=&quot;o-kutu ana-k&quot;&gt;&lt;span&gt;Toplam&lt;/span&gt;&lt;b id=&quot;oToplam&quot;&gt;0 ₺&lt;/b&gt;&lt;small id=&quot;oToplamAlt&quot;&gt;0 kalem&lt;/small&gt;&lt;/div&gt;
@@ -3171,12 +3215,97 @@ $(&#x27;oTablo&#x27;).addEventListener(&#x27;click&#x27;, async e =&gt; {
     odemeler.splice(i, 1); if (oDuzenlenen === i) oFormTemizle(); odemeCiz(); await odemeKaydet();
   }
 });
+// ===== Yapılacaklar (açılış kontrol listesi) =====
+const YAP_ANAHTAR = &#x27;doner_yapilacaklar&#x27;;
+const YAP_ILK = [
+  [&#x27;Dükkân ön kontrolü&#x27;, &#x27;Adresin et döner faaliyetine ve baca kurulumuna uygunluğunu belediyeyle görüş.&#x27;],
+  [&#x27;Vergi&#x27;, &#x27;Vergi mükellefiyetini aç.&#x27;],
+  [&#x27;Sicil ve oda kaydı&#x27;, &#x27;İşletme türüne göre esnaf veya ticaret sicili kaydını ve ilgili oda kaydını tamamla.&#x27;],
+  [&#x27;Belediye ruhsatı&#x27;, &#x27;İşyeri açma ve çalışma ruhsatına başvur.&#x27;],
+  [&#x27;Gıda işletmesi kaydı&#x27;, &#x27;Kayıt belgesi sürecini ruhsat işlemleriyle paralel yürüt.&#x27;],
+  [&#x27;Hijyen eğitimi&#x27;, &#x27;Personelin eğitim ve belgelerini ruhsat işlemleriyle paralel takip et.&#x27;],
+  [&#x27;Dükkân ve tadilat&#x27;, &#x27;Baca, davlumbaz, gaz, elektrik, su tesisatı, tezgâh ve paket teslim alanını planla.&#x27;],
+  [&#x27;Makine ve demirbaşlar&#x27;, &#x27;Döner ocağı, döner kesme makinesi, buzdolabı, dondurucu, terazi, paslanmaz tezgâh ve el aletlerini seç.&#x27;],
+  [&#x27;Menü ve fiyat&#x27;, &#x27;100 g porsiyonu, ekmek ve dürüm seçeneklerini, reçeteyi, pişirme firesini ve satış kanalına göre fiyatları belirle.&#x27;],
+  [&#x27;Tedarik ve stok&#x27;, &#x27;Et ve kuzu döş, ekmek, sebze ve içecek için tedarikçileri, teslim günlerini ve açılış stoğunu belirle.&#x27;],
+  [&#x27;Ambalaj ve paketleme&#x27;, &#x27;Dürüm kâğıdı, kutu, poşet, sos kabı ve paket etiketini seç. Paketleme alanını hazırla.&#x27;],
+  [&#x27;Trendyol Yemek ve kurye&#x27;, &#x27;Başvuru evraklarını doğrula, menü ve fotoğrafları hazırla, komisyonu, kurye modelini ve teslimat bölgesini belirle.&#x27;],
+  [&#x27;Personel ve iş kıyafetleri&#x27;, &#x27;Usta ve paket personelinin görevlerini, vardiyaları ve SGK işlemlerini planla. Önlük, bone ve kaymaz ayakkabıları hazırla.&#x27;],
+  [&#x27;Temizlik ve gıda güvenliği&#x27;, &#x27;Soğuk zincir, sıcaklık takibi, çiğ ve pişmiş ürün alanları, temizlik ve atık düzenini kur.&#x27;],
+  [&#x27;Reklam ve tabela&#x27;, &#x27;Logo, tabela, broşür, menü panosu, ürün fotoğrafları, Google İşletme Profili ve açılış duyurusunu hazırla.&#x27;],
+  [&#x27;Kasa ve maliyet&#x27;, &#x27;POS, sipariş ekranı ve yazıcıyı kur. Açılış bütçesini, aylık giderleri, paket başı kârı ve günlük başabaş satış hedefini hesapla.&#x27;],
+  [&#x27;Deneme servisi ve açılış&#x27;, &#x27;Deneme üretimi yap, paketin sıcaklığını ve sızdırmazlığını kontrol et, kurye teslimini prova et ve açılış günü görevlerini dağıt.&#x27;],
+].map(([baslik, aciklama], i) =&gt; ({ id: &#x27;m&#x27; + (i + 1), baslik, aciklama, tamam: false, tarih: &#x27;&#x27; }));
+let yap = { baslik: &#x27;Yirmibeşoğlu Döner — Açılış kontrol listesi&#x27;, alt: &#x27;Tamamlanan maddeyi işaretleyin; üstü çizilir ve yeşil tik konur.&#x27;, liste: [] }, yDuzenlenen = null;
+async function yapYukle() {
+  try { if (ust) { const r = await ust.api(`genel_ayarlar?anahtar=eq.${YAP_ANAHTAR}&amp;select=deger`); if (r &amp;&amp; r[0] &amp;&amp; r[0].deger &amp;&amp; Array.isArray(r[0].deger.liste)) { yap = Object.assign({}, yap, r[0].deger); $(&#x27;yDurum&#x27;).textContent = &#x27;Liste sistemde kayıtlı; diğer bilgisayarlardan da görünür.&#x27;; return; } } } catch (e) {}
+  try { const l = JSON.parse(localStorage.getItem(YAP_ANAHTAR) || &#x27;null&#x27;); if (l &amp;&amp; Array.isArray(l.liste)) { yap = Object.assign({}, yap, l); return; } } catch (e) {}
+  yap.liste = YAP_ILK.map(m =&gt; Object.assign({}, m));
+}
+async function yapKaydet() {
+  try { localStorage.setItem(YAP_ANAHTAR, JSON.stringify(yap)); } catch (e) {}
+  if (!ust) { $(&#x27;yDurum&#x27;).textContent = &#x27;Liste bu tarayıcıda kayıtlı. Sitedeki DÖNER sekmesinden açarsanız herkesle ortak tutulur.&#x27;; return; }
+  try {
+    const deger = yap, zaman = new Date().toISOString();
+    const r = await ust.api(`genel_ayarlar?anahtar=eq.${YAP_ANAHTAR}&amp;select=anahtar`);
+    if (r &amp;&amp; r.length) await ust.api(`genel_ayarlar?anahtar=eq.${YAP_ANAHTAR}`, &#x27;PATCH&#x27;, { deger, guncelleme: zaman });
+    else await ust.api(&#x27;genel_ayarlar&#x27;, &#x27;POST&#x27;, { anahtar: YAP_ANAHTAR, deger, guncelleme: zaman });
+    $(&#x27;yDurum&#x27;).textContent = &#x27;✓ Kaydedildi — diğer bilgisayarlardan da görünür.&#x27;;
+  } catch (e) { $(&#x27;yDurum&#x27;).textContent = &#x27;⚠ Sisteme kaydedilemedi (&#x27; + e.message + &#x27;); bu bilgisayarda saklandı.&#x27;; }
+}
+function yapCiz() {
+  $(&#x27;yBaslik&#x27;).textContent = yap.baslik; $(&#x27;yAlt&#x27;).textContent = yap.alt;
+  const n = yap.liste.length, b = yap.liste.filter(m =&gt; m.tamam).length;
+  $(&#x27;ySayac&#x27;).textContent = `${b} / ${n}`; $(&#x27;yBar&#x27;).style.width = (n ? b / n * 100 : 0) + &#x27;%&#x27;;
+  $(&#x27;yListe&#x27;).innerHTML = yap.liste.map((m, i) =&gt; yDuzenlenen === m.id ? `&lt;li class=&quot;y-mad y-duz&quot; data-id=&quot;${m.id}&quot;&gt;
+      &lt;span class=&quot;y-no&quot; style=&quot;padding-top:12px&quot;&gt;${i + 1}.&lt;/span&gt;
+      &lt;div&gt;&lt;input data-a=&quot;baslik&quot; value=&quot;${esc(m.baslik)}&quot; aria-label=&quot;Başlık&quot;&gt;&lt;textarea data-a=&quot;aciklama&quot; aria-label=&quot;Açıklama&quot;&gt;${esc(m.aciklama)}&lt;/textarea&gt;&lt;/div&gt;
+      &lt;div class=&quot;y-islem&quot;&gt;&lt;button class=&quot;o-btn&quot; data-y=&quot;kaydet&quot;&gt;✓ Kaydet&lt;/button&gt;&lt;button class=&quot;o-btn&quot; data-y=&quot;vazgec&quot;&gt;Vazgeç&lt;/button&gt;&lt;/div&gt;&lt;/li&gt;`
+    : `&lt;li class=&quot;y-mad${m.tamam ? &#x27; bitti&#x27; : &#x27;&#x27;}&quot; data-id=&quot;${m.id}&quot;&gt;
+      &lt;button class=&quot;y-tik&quot; data-y=&quot;tik&quot; aria-pressed=&quot;${m.tamam}&quot; title=&quot;${m.tamam ? &#x27;İşareti kaldır&#x27; : &#x27;Tamamlandı olarak işaretle&#x27;}&quot;&gt;✓&lt;/button&gt;
+      &lt;div&gt;&lt;div class=&quot;y-no&quot;&gt;${i + 1}.&lt;/div&gt;&lt;div class=&quot;y-bas&quot;&gt;${esc(m.baslik)}&lt;/div&gt;${m.aciklama ? `&lt;div class=&quot;y-ack&quot;&gt;${esc(m.aciklama)}&lt;/div&gt;` : &#x27;&#x27;}${m.tamam &amp;&amp; m.tarih ? `&lt;div class=&quot;y-tarih&quot;&gt;✓ ${esc(tarihTR(m.tarih))} tarihinde tamamlandı&lt;/div&gt;` : &#x27;&#x27;}&lt;/div&gt;
+      &lt;div class=&quot;y-islem&quot;&gt;&lt;button class=&quot;o-btn&quot; data-y=&quot;yukari&quot; title=&quot;Yukarı taşı&quot; ${i ? &#x27;&#x27; : &#x27;disabled&#x27;}&gt;↑&lt;/button&gt;&lt;button class=&quot;o-btn&quot; data-y=&quot;asagi&quot; title=&quot;Aşağı taşı&quot; ${i &lt; n - 1 ? &#x27;&#x27; : &#x27;disabled&#x27;}&gt;↓&lt;/button&gt;&lt;button class=&quot;o-btn&quot; data-y=&quot;duzenle&quot;&gt;Düzenle&lt;/button&gt;&lt;button class=&quot;o-btn&quot; data-y=&quot;sil&quot; title=&quot;Sil&quot;&gt;🗑&lt;/button&gt;&lt;/div&gt;&lt;/li&gt;`).join(&#x27;&#x27;)
+    || &#x27;&lt;li class=&quot;not&quot;&gt;Liste boş. Aşağıdan madde ekleyin.&lt;/li&gt;&#x27;;
+}
+$(&#x27;yListe&#x27;).addEventListener(&#x27;click&#x27;, async e =&gt; {
+  const btn = e.target.closest(&#x27;[data-y]&#x27;); if (!btn) return;
+  const li = btn.closest(&#x27;[data-id]&#x27;), i = yap.liste.findIndex(m =&gt; m.id === li.dataset.id), m = yap.liste[i], is = btn.dataset.y;
+  if (is === &#x27;tik&#x27;) { m.tamam = !m.tamam; m.tarih = m.tamam ? bugun() : &#x27;&#x27;; }
+  else if (is === &#x27;yukari&#x27; &amp;&amp; i &gt; 0) [yap.liste[i - 1], yap.liste[i]] = [yap.liste[i], yap.liste[i - 1]];
+  else if (is === &#x27;asagi&#x27; &amp;&amp; i &lt; yap.liste.length - 1) [yap.liste[i + 1], yap.liste[i]] = [yap.liste[i], yap.liste[i + 1]];
+  else if (is === &#x27;duzenle&#x27;) { yDuzenlenen = m.id; yapCiz(); $(&#x27;yListe&#x27;).querySelector(`[data-id=&quot;${m.id}&quot;] input`)?.focus(); return; }
+  else if (is === &#x27;vazgec&#x27;) { yDuzenlenen = null; yapCiz(); return; }
+  else if (is === &#x27;kaydet&#x27;) {
+    const bas = li.querySelector(&#x27;[data-a=baslik]&#x27;).value.trim(); if (!bas) { li.querySelector(&#x27;[data-a=baslik]&#x27;).focus(); return; }
+    m.baslik = bas; m.aciklama = li.querySelector(&#x27;[data-a=aciklama]&#x27;).value.trim(); yDuzenlenen = null;
+  } else if (is === &#x27;sil&#x27;) {
+    if (btn.dataset.onay !== &#x27;1&#x27;) { btn.dataset.onay = &#x27;1&#x27;; btn.textContent = &#x27;Sil?&#x27;; setTimeout(() =&gt; { if (btn.isConnected) { btn.dataset.onay = &#x27;&#x27;; btn.textContent = &#x27;🗑&#x27;; } }, 3000); return; }
+    yap.liste.splice(i, 1);
+  } else return;
+  yapCiz(); await yapKaydet();
+});
+$(&#x27;yForm&#x27;).addEventListener(&#x27;submit&#x27;, async e =&gt; {
+  e.preventDefault();
+  const bas = $(&#x27;yYeniBas&#x27;).value.trim(); if (!bas) return;
+  yap.liste.push({ id: &#x27;m&#x27; + Date.now().toString(36), baslik: bas, aciklama: $(&#x27;yYeniAck&#x27;).value.trim(), tamam: false, tarih: &#x27;&#x27; });
+  $(&#x27;yForm&#x27;).reset(); yapCiz(); await yapKaydet(); $(&#x27;yYeniBas&#x27;).focus();
+});
+// Başlık ve alt açıklama da düzenlenebilir (çift tıkla)
+[&#x27;yBaslik&#x27;, &#x27;yAlt&#x27;].forEach(id =&gt; $(id).addEventListener(&#x27;dblclick&#x27;, async () =&gt; {
+  const k = id === &#x27;yBaslik&#x27; ? &#x27;baslik&#x27; : &#x27;alt&#x27;, v = prompt(id === &#x27;yBaslik&#x27; ? &#x27;Liste başlığı&#x27; : &#x27;Alt açıklama&#x27;, yap[k]);
+  if (v === null) return; yap[k] = v.trim() || yap[k]; yapCiz(); await yapKaydet();
+}));
+$(&#x27;yBaslik&#x27;).title = $(&#x27;yAlt&#x27;).title = &#x27;Değiştirmek için çift tıklayın&#x27;;
+yapYukle().then(yapCiz);
+window.yapYenile = async () =&gt; { if (yDuzenlenen !== null) return; await yapYukle(); yapCiz(); };
 // Sekmeler
+const SEKME_BASLIK = { fiyat: &#x27;Döner Fiyat Hesaplama Aracı&#x27;, odeme: &#x27;Ödeme Listesi&#x27;, yap: &#x27;Yapılacaklar Listesi&#x27; };
 function sekmeAc(ad) {
-  const fiyat = ad !== &#x27;odeme&#x27;;
-  document.querySelector(&#x27;main.izgara&#x27;).hidden = !fiyat; $(&#x27;odemeBolum&#x27;).hidden = fiyat;
-  document.querySelectorAll(&#x27;.sekmeler button&#x27;).forEach(b =&gt; b.setAttribute(&#x27;aria-selected&#x27;, String(b.dataset.sekme === (fiyat ? &#x27;fiyat&#x27; : &#x27;odeme&#x27;))));
-  $(&#x27;ustBaslik&#x27;).textContent = fiyat ? &#x27;Döner Fiyat Hesaplama Aracı&#x27; : &#x27;Ödeme Listesi&#x27;;
+  if (!SEKME_BASLIK[ad]) ad = &#x27;fiyat&#x27;;
+  const fiyat = ad === &#x27;fiyat&#x27;;
+  document.querySelector(&#x27;main.izgara&#x27;).hidden = !fiyat; $(&#x27;odemeBolum&#x27;).hidden = ad !== &#x27;odeme&#x27;; $(&#x27;yapBolum&#x27;).hidden = ad !== &#x27;yap&#x27;;
+  document.querySelectorAll(&#x27;.sekmeler button&#x27;).forEach(b =&gt; b.setAttribute(&#x27;aria-selected&#x27;, String(b.dataset.sekme === ad)));
+  $(&#x27;ustBaslik&#x27;).textContent = SEKME_BASLIK[ad];
   $(&#x27;ustAciklama&#x27;).hidden = !fiyat;
   try { localStorage.setItem(&#x27;doner-sekme&#x27;, ad); } catch (e) {}
 }
@@ -3184,7 +3313,7 @@ document.querySelectorAll(&#x27;.sekmeler button&#x27;).forEach(b =&gt; b.addEve
 oFormTemizle();
 odemeYukle().then(odemeCiz);
 window.odemeYenile = async () =&gt; { if (oDuzenlenen !== null) return; await odemeYukle(); odemeCiz(); };   // site sekmesi açılınca güncel listeyi çek
-try { if (localStorage.getItem(&#x27;doner-sekme&#x27;) === &#x27;odeme&#x27;) sekmeAc(&#x27;odeme&#x27;); } catch (e) {}
+try { const sk = localStorage.getItem(&#x27;doner-sekme&#x27;); if (sk &amp;&amp; sk !== &#x27;fiyat&#x27;) sekmeAc(sk); } catch (e) {}
 }
 &lt;/script&gt;
 &lt;/body&gt;
@@ -4475,7 +4604,7 @@ function showPage(page) {
   if (page === 'ramat') { ramatInit(); }
   if (page === 'fatura') { faturaInit(); }
   // gömülü araçlar giriş yapılmadan önce yüklenmiş olabilir: sekme açılınca kayıtlı verileri yeniden çek
-  if (page === 'doner') { try { document.getElementById('donerCerceve').contentWindow.odemeYenile?.(); } catch (e) {} }
+  if (page === 'doner') { try { document.getElementById('donerCerceve').contentWindow.odemeYenile?.(); document.getElementById('donerCerceve').contentWindow.yapYenile?.(); } catch (e) {} }
   if (page === 'yazici') { try { document.getElementById('yaziciCerceve').contentWindow.kurallariYenile?.(); } catch (e) {} }
   if (page === 'sayim') { fillAySec('sayimAy'); loadSayim(); loadSayimGecmisRaporlar(); }
   if (page === 'burak_ozel') { bozInit(); }
