@@ -1,4 +1,4 @@
-<!-- SURUM-V193-DONER-YAPILACAKLAR --><!DOCTYPE html>
+<!-- SURUM-V194-DONER-WHATSAPP --><!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -2801,7 +2801,7 @@ body.gizli-mod .gizle-rakam { filter: blur(7px); user-select: none; transition: 
 <!-- FATURA -->
 <!-- DÖNER (Yirmibeşoğlu Et — döner fiyat hesaplama) -->
 <div class="page" id="page-doner">
-  <iframe id="donerCerceve" title="Döner Fiyat Hesaplama" style="width:100%;height:calc(100vh - 150px);min-height:640px;border:1px solid var(--border);border-radius:14px;background:#FAF7F7" srcdoc="&lt;!DOCTYPE html&gt;
+  <iframe id="donerCerceve" title="Döner Fiyat Hesaplama" allow="web-share; clipboard-write" style="width:100%;height:calc(100vh - 150px);min-height:640px;border:1px solid var(--border);border-radius:14px;background:#FAF7F7" srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;tr&quot;&gt;
 &lt;head&gt;
 &lt;meta charset=&quot;utf-8&quot;&gt;
@@ -2903,6 +2903,14 @@ tr:last-child td{border-bottom:0}
 #oKisiTablo td:first-child{font-weight:600}
 @media(max-width:700px){.o-tablo thead{display:none}.o-tablo tr{display:grid;padding-block:10px;border-bottom:1px solid var(--cizgi)}.o-tablo td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start!important}.o-tablo td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soluk);font-size:13px}.o-tablo td:empty{display:none}.o-tablo tfoot td{padding-inline-start:0}.o-tablo tfoot td::before{display:none}}
 /* ===== Yapılacaklar ===== */
+.y-wa{margin-top:10px;background:#25D366;color:#fff;border:0;font-weight:700;padding:10px 16px;min-height:44px;font-size:15px}
+.y-wa:hover{background:#1EBE5A}
+.y-pay{position:fixed;inset:0;background:rgba(20,8,10,.6);display:grid;place-items:center;z-index:50;padding:16px}
+.y-pay&gt;div{background:#fff;border-radius:18px;padding:16px;max-width:min(560px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px}
+.y-pay img{max-width:100%;max-height:60vh;object-fit:contain;border:1px solid var(--cizgi);border-radius:10px}
+.y-pay .tuslar{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.y-pay .tuslar button{border:1px solid var(--cizgi);background:#fff;padding:10px 14px;font-weight:700;min-height:44px}
+.y-pay .tuslar .yesil{background:#25D366;border-color:#25D366;color:#fff}
 .yap{max-width:1100px;margin:0 auto;padding:22px 20px 40px}
 .y-ust{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between}
 .y-ust h2{font-family:Archivo,Inter,sans-serif;font-size:clamp(22px,2.4vw,30px);margin:0;color:var(--koz)}
@@ -2994,7 +3002,8 @@ tr:last-child td{border-bottom:0}
 &lt;section id=&quot;yapBolum&quot; class=&quot;yap&quot; hidden&gt;
   &lt;div class=&quot;y-ust&quot;&gt;
     &lt;div&gt;&lt;h2 id=&quot;yBaslik&quot;&gt;Yirmibeşoğlu Döner — Açılış kontrol listesi&lt;/h2&gt;&lt;p id=&quot;yAlt&quot;&gt;Tamamlanan maddeyi işaretleyin; üstü çizilir ve yeşil tik konur.&lt;/p&gt;&lt;/div&gt;
-    &lt;div class=&quot;y-ilerleme&quot;&gt;&lt;b id=&quot;ySayac&quot;&gt;0 / 0&lt;/b&gt; tamamlandı&lt;div class=&quot;y-bar&quot;&gt;&lt;i id=&quot;yBar&quot; style=&quot;width:0&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;/div&gt;
+    &lt;div class=&quot;y-ilerleme&quot;&gt;&lt;b id=&quot;ySayac&quot;&gt;0 / 0&lt;/b&gt; tamamlandı&lt;div class=&quot;y-bar&quot;&gt;&lt;i id=&quot;yBar&quot; style=&quot;width:0&quot;&gt;&lt;/i&gt;&lt;/div&gt;
+      &lt;button class=&quot;y-wa&quot; id=&quot;yWhatsapp&quot; type=&quot;button&quot;&gt;🟢 WhatsApp&#x27;ta paylaş&lt;/button&gt;&lt;/div&gt;
   &lt;/div&gt;
   &lt;ol class=&quot;y-liste&quot; id=&quot;yListe&quot;&gt;&lt;/ol&gt;
   &lt;div class=&quot;kart y-ekle&quot;&gt;
@@ -3297,6 +3306,71 @@ $(&#x27;yForm&#x27;).addEventListener(&#x27;submit&#x27;, async e =&gt; {
 }));
 $(&#x27;yBaslik&#x27;).title = $(&#x27;yAlt&#x27;).title = &#x27;Değiştirmek için çift tıklayın&#x27;;
 yapYukle().then(yapCiz);
+// ===== WhatsApp paylaşımı: listenin tamamı tek görsel (küçük yazılarla) =====
+function yapGorsel() {
+  const K = 2, W = 760, P = 28, ic = W - 2 * P;
+  const c = document.createElement(&#x27;canvas&#x27;), x = c.getContext(&#x27;2d&#x27;);
+  const F = (w, px) =&gt; `${w} ${px}px Inter, Arial, sans-serif`;
+  const sar = (t, font, gen) =&gt; { x.font = font; const out = []; let s = &#x27;&#x27;; String(t || &#x27;&#x27;).split(/\s+/).forEach(k =&gt; { const d = s ? s + &#x27; &#x27; + k : k; if (x.measureText(d).width &gt; gen &amp;&amp; s) { out.push(s); s = k; } else s = d; }); if (s) out.push(s); return out; };
+  // önce yükseklik hesabı
+  const metinX = P + 34, metinGen = ic - 34;
+  const satirlar = yap.liste.map((m, i) =&gt; ({ m, i, bas: sar((i + 1) + &#x27;. &#x27; + m.baslik, F(700, 15), metinGen), ack: m.aciklama ? sar(m.aciklama, F(400, 12.5), metinGen) : [] }));
+  const basSat = sar(yap.baslik, F(800, 22), ic), altSat = yap.alt ? sar(yap.alt, F(400, 12.5), ic) : [];
+  let H = P + 14 + basSat.length * 28 + altSat.length * 17 + 40;
+  satirlar.forEach(s =&gt; { H += s.bas.length * 19 + s.ack.length * 16 + (s.m.tamam &amp;&amp; s.m.tarih ? 15 : 0) + 16; });
+  H += P + 14;
+  c.width = W * K; c.height = H * K; x.scale(K, K);
+  x.fillStyle = &#x27;#FFFFFF&#x27;; x.fillRect(0, 0, W, H);
+  x.fillStyle = &#x27;#7A1424&#x27;; x.fillRect(0, 0, W, 8);
+  let y = P + 6; x.textBaseline = &#x27;top&#x27;;
+  x.fillStyle = &#x27;#7A1424&#x27;; x.font = F(700, 11); x.fillText(&#x27;YİRMİBEŞOĞLU ET&#x27;, P, y); y += 18;
+  basSat.forEach(t =&gt; { x.fillStyle = &#x27;#2A1015&#x27;; x.font = F(800, 22); x.fillText(t, P, y); y += 28; });
+  altSat.forEach(t =&gt; { x.fillStyle = &#x27;#7A6266&#x27;; x.font = F(400, 12.5); x.fillText(t, P, y); y += 17; });
+  // ilerleme
+  const n = yap.liste.length, b = yap.liste.filter(m =&gt; m.tamam).length;
+  y += 6; x.fillStyle = &#x27;#2A1015&#x27;; x.font = F(700, 13); x.fillText(`${b} / ${n} tamamlandı  ·  ${tarihTR(bugun())}`, P, y);
+  x.fillStyle = &#x27;#EADCDE&#x27;; x.fillRect(P + 210, y + 4, ic - 210, 8); x.fillStyle = &#x27;#16A34A&#x27;; x.fillRect(P + 210, y + 4, (ic - 210) * (n ? b / n : 0), 8);
+  y += 26;
+  satirlar.forEach(({ m, bas, ack }) =&gt; {
+    const yuk = bas.length * 19 + ack.length * 16 + (m.tamam &amp;&amp; m.tarih ? 15 : 0) + 8;
+    if (m.tamam) { x.fillStyle = &#x27;#F0FDF4&#x27;; x.fillRect(P - 8, y - 5, ic + 16, yuk + 2); }
+    // kutu
+    x.lineWidth = 1.6; x.strokeStyle = m.tamam ? &#x27;#16A34A&#x27; : &#x27;#C9B5B9&#x27;; x.fillStyle = m.tamam ? &#x27;#16A34A&#x27; : &#x27;#FFFFFF&#x27;;
+    x.beginPath(); x.roundRect ? x.roundRect(P, y, 20, 20, 5) : x.rect(P, y, 20, 20); x.fill(); x.stroke();
+    if (m.tamam) { x.strokeStyle = &#x27;#FFFFFF&#x27;; x.lineWidth = 2.6; x.beginPath(); x.moveTo(P + 5, y + 10.5); x.lineTo(P + 9, y + 14.5); x.lineTo(P + 15.5, y + 6); x.stroke(); }
+    let yy = y + 1;
+    const ciz = (t, font, renk, h) =&gt; { x.font = font; x.fillStyle = renk; x.fillText(t, metinX, yy); if (m.tamam) { const w = x.measureText(t).width; x.strokeStyle = renk; x.lineWidth = 1.3; x.beginPath(); x.moveTo(metinX, yy + h * 0.5); x.lineTo(metinX + w, yy + h * 0.5); x.stroke(); } yy += h; };
+    bas.forEach(t =&gt; ciz(t, F(700, 15), m.tamam ? &#x27;#6B8F76&#x27; : &#x27;#2A1015&#x27;, 19));
+    ack.forEach(t =&gt; ciz(t, F(400, 12.5), m.tamam ? &#x27;#6B8F76&#x27; : &#x27;#7A6266&#x27;, 16));
+    if (m.tamam &amp;&amp; m.tarih) { x.font = F(600, 11); x.fillStyle = &#x27;#15803D&#x27;; x.fillText(&#x27;✓ &#x27; + tarihTR(m.tarih) + &#x27; tarihinde tamamlandı&#x27;, metinX, yy + 1); }
+    y += yuk + 8;
+    x.strokeStyle = &#x27;#EFE4E6&#x27;; x.lineWidth = 1; x.beginPath(); x.moveTo(P, y - 4); x.lineTo(W - P, y - 4); x.stroke();
+  });
+  return c;
+}
+$(&#x27;yWhatsapp&#x27;).addEventListener(&#x27;click&#x27;, async () =&gt; {
+  const c = yapGorsel();
+  const blob = await new Promise(ok =&gt; c.toBlob(ok, &#x27;image/jpeg&#x27;, 0.9));
+  const ad = &#x27;Yirmibesoglu-Doner-Yapilacaklar-&#x27; + bugun() + &#x27;.jpg&#x27;;
+  const dosya = new File([blob], ad, { type: &#x27;image/jpeg&#x27; });
+  try {
+    if (navigator.canShare &amp;&amp; navigator.canShare({ files: [dosya] })) { await navigator.share({ files: [dosya], title: yap.baslik }); return; }
+  } catch (e) { if (e &amp;&amp; e.name === &#x27;AbortError&#x27;) return; }
+  // Paylaşım desteklenmiyorsa: görseli göster, indir / kopyala
+  const url = URL.createObjectURL(blob), d = document.createElement(&#x27;div&#x27;); d.className = &#x27;y-pay&#x27;;
+  d.innerHTML = `&lt;div&gt;&lt;b&gt;📤 Görsel hazır&lt;/b&gt;&lt;img src=&quot;${url}&quot; alt=&quot;Yapılacaklar listesi görseli&quot;&gt;&lt;span class=&quot;not&quot;&gt;İndirip WhatsApp&#x27;a ekleyin ya da kopyalayıp sohbete yapıştırın (Ctrl+V).&lt;/span&gt;
+    &lt;div class=&quot;tuslar&quot;&gt;&lt;button data-k=&quot;kapat&quot;&gt;Kapat&lt;/button&gt;&lt;button data-k=&quot;kopyala&quot;&gt;📋 Kopyala&lt;/button&gt;&lt;button data-k=&quot;indir&quot; class=&quot;yesil&quot;&gt;⬇ JPG indir&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;`;
+  document.body.appendChild(d);
+  d.addEventListener(&#x27;click&#x27;, async e =&gt; {
+    const k = e.target.closest(&#x27;[data-k]&#x27;)?.dataset.k;
+    if (e.target === d || k === &#x27;kapat&#x27;) { d.remove(); URL.revokeObjectURL(url); return; }
+    if (k === &#x27;indir&#x27;) { const a = document.createElement(&#x27;a&#x27;); a.href = url; a.download = ad; document.body.appendChild(a); a.click(); a.remove(); }
+    if (k === &#x27;kopyala&#x27;) {
+      try { const png = await new Promise(ok =&gt; c.toBlob(ok, &#x27;image/png&#x27;)); await navigator.clipboard.write([new ClipboardItem({ &#x27;image/png&#x27;: png })]); e.target.textContent = &#x27;✓ Kopyalandı&#x27;; }
+      catch (er) { e.target.textContent = &#x27;Kopyalanamadı — indirin&#x27;; }
+    }
+  });
+});
 window.yapYenile = async () =&gt; { if (yDuzenlenen !== null) return; await yapYukle(); yapCiz(); };
 // Sekmeler
 const SEKME_BASLIK = { fiyat: &#x27;Döner Fiyat Hesaplama Aracı&#x27;, odeme: &#x27;Ödeme Listesi&#x27;, yap: &#x27;Yapılacaklar Listesi&#x27; };
