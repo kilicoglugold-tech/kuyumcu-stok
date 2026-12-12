@@ -1,4 +1,4 @@
-<!-- SURUM-V197-AMAZON-ADRES-ALTTA --><!DOCTYPE html>
+<!-- SURUM-V199-NOT-KARTI-SURUKLE --><!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -3402,6 +3402,7 @@ try { const sk = localStorage.getItem(&#x27;doner-sekme&#x27;); if (sk &amp;&amp
 &lt;meta charset=&quot;utf-8&quot;&gt;
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
 &lt;title&gt;Fiş Baskı&lt;/title&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Lexend:wght@400;500&amp;display=swap&quot;&gt;
 &lt;style&gt;
 /* VOICE: atölye aracı, sade ve hızlı
    IDEA: fişleri A4&#x27;e dizen bir montaj masası
@@ -3461,6 +3462,38 @@ button:disabled{opacity:.45;cursor:not-allowed}
   .sil,.no{display:none!important}
 }
 body.yatay .sayfa{width:297mm;height:209mm}
+/* ===== Not kartları ===== */
+#kartBtn.dolu{border-color:#F08A3C;color:#FBBF77}
+.kart-alan{margin:0 20px 20px;border:1px solid var(--cizgi);border-radius:14px;background:var(--kart);padding:14px 16px}
+.kart-alan[hidden]{display:none!important}
+.ka-ust{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ka-ust b{font-size:16px}.ka-ust .ka-not{color:var(--soluk);font-size:13px}
+.ka-tus{display:flex;gap:8px;flex-wrap:wrap}
+.ka-durum{font-size:13px;color:var(--soluk);margin-top:8px}
+.ka-liste{display:flex;flex-direction:column;align-items:center;gap:18px}
+.ka-olcek{display:inline-block}
+.ksayfa{width:210mm;height:297mm;background:#fff;color:#1a1a1a;position:relative;transform-origin:top left;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.ksayfa .kizgara{position:absolute;left:5mm;top:6mm;width:200mm;height:285mm;display:grid;grid-template-columns:repeat(2,100mm);grid-template-rows:repeat(5,57mm)}
+.nkart{position:relative;border:0.3mm dashed #9a9a9a;margin:-0.15mm;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8mm 16mm;font-family:Lexend,Poppins,&quot;Segoe UI&quot;,Arial,sans-serif;cursor:pointer}
+.nkart.bos{cursor:default}
+.nkart.surukleniyor{opacity:.35}.nkart.hedef{outline:3px solid #D4AF37!important;outline-offset:-3px}
+.nkart .mesaj{font-size:11pt;line-height:1.35;white-space:pre-line;overflow-wrap:anywhere}
+.nkart .imza{margin-top:3.5mm;font-size:10.5pt}
+.nkart svg{position:absolute;width:15mm;height:15mm}
+.nkart .s1{right:5mm;top:3mm}.nkart .s2{left:4mm;bottom:3mm;width:13mm;height:13mm}
+.nkart .knot{position:absolute;left:2mm;top:1.5mm;font:7pt Arial,sans-serif;color:#999}
+.nkart .ksil{position:absolute;right:1.5mm;bottom:1.5mm;font:9pt Arial;color:#b00;background:#fff;border:1px solid #ddd;border-radius:6px;padding:0 5px;min-height:0;cursor:pointer}
+.nkart:hover:not(.bos){outline:2px solid #F08A3C;outline-offset:-2px}
+@media print{
+  #kartAlani{display:none!important}
+  body.kart-modu #sayfalar{display:none!important}
+  body.kart-modu #kartAlani{display:block!important;border:0;padding:0;margin:0;background:#fff}
+  body.kart-modu .ka-ust,body.kart-modu .ka-durum,body.kart-modu .knot,body.kart-modu .ksil{display:none!important}
+  body.kart-modu .ka-olcek{display:block!important;width:auto!important;height:auto!important}
+  body.kart-modu .ksayfa{box-shadow:none;transform:none!important;break-after:page;page-break-after:always}
+  body.kart-modu .ksayfa:last-child{break-after:auto;page-break-after:auto}
+  body.kart-modu .nkart{outline:none!important}
+}
 @media print{body.yatay .sayfa{width:297mm;height:209mm}}
 &lt;/style&gt;
 &lt;style id=&quot;sayfaYonu&quot;&gt;@page{size:A4 portrait;margin:0}&lt;/style&gt;
@@ -3478,6 +3511,7 @@ body.yatay .sayfa{width:297mm;height:209mm}
   &lt;label class=&quot;sec&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;kesim&quot; checked&gt; Kesim çizgisi&lt;/label&gt;
   &lt;button id=&quot;ekle&quot;&gt;＋ Fiş ekle&lt;/button&gt;
   &lt;button id=&quot;kurallarBtn&quot; title=&quot;Belli mağazaların fişlerine otomatik not&quot;&gt;⚙ Kurallar&lt;/button&gt;
+  &lt;button id=&quot;kartBtn&quot; title=&quot;Fişlerdeki hediye notlarından biriken not kartları&quot;&gt;🎁 Not kartları&lt;/button&gt;
   &lt;button id=&quot;otomatik&quot; title=&quot;Elle yaptığınız yerleşimi sıfırla&quot;&gt;Otomatik diz&lt;/button&gt;
   &lt;button id=&quot;temizle&quot;&gt;Temizle&lt;/button&gt;
   &lt;button class=&quot;ana&quot; id=&quot;yazdir&quot; disabled&gt;🖨 Yazdır&lt;/button&gt;
@@ -3490,6 +3524,14 @@ body.yatay .sayfa{width:297mm;height:209mm}
 &lt;/label&gt;
 &lt;div id=&quot;kuralOzet&quot; class=&quot;kural-ozet&quot;&gt;&lt;/div&gt;
 &lt;div id=&quot;kuralPanel&quot; class=&quot;kural-panel&quot; hidden&gt;&lt;/div&gt;
+&lt;div id=&quot;kartAlani&quot; class=&quot;kart-alan&quot; hidden&gt;
+  &lt;div class=&quot;ka-ust&quot;&gt;
+    &lt;div&gt;&lt;b&gt;🎁 Not kartları&lt;/b&gt; &lt;span class=&quot;ka-not&quot; id=&quot;kartSayac&quot;&gt;&lt;/span&gt;&lt;br&gt;&lt;span class=&quot;ka-not&quot;&gt;Fişlerdeki hediye notları buraya kendiliğinden eklenir ve birikir. Yazdırıp onaylayınca kâğıt sıfırlanır. Karta tıklayıp düzeltebilirsiniz.&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;ka-tus&quot;&gt;&lt;button id=&quot;kartEkle&quot;&gt;＋ Elle kart ekle&lt;/button&gt;&lt;button id=&quot;kartGeri&quot; hidden&gt;↩ Son yazdırılanları geri getir&lt;/button&gt;&lt;button class=&quot;ana&quot; id=&quot;kartYazdir&quot;&gt;🖨 Kartları yazdır&lt;/button&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;ka-liste&quot; id=&quot;kartSayfalar&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;ka-durum&quot; id=&quot;kartDurum&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
 &lt;div id=&quot;durum&quot;&gt;&lt;/div&gt;
 &lt;div id=&quot;sayfalar&quot;&gt;&lt;/div&gt;
 
@@ -3707,12 +3749,12 @@ async function dosyalariIsle(liste) {
             const dn = tc.items.find(o =&gt; /^returning your item/i.test(o.str.trim()));
             if (dn) { const [, yy] = vp.convertToViewportPoint(0, dn.transform[5]); const ust = Math.max(0, Math.round(yy - Math.abs(dn.transform[3] || 9) * vp.scale * 1.6)); x.fillStyle = &#x27;#fff&#x27;; x.fillRect(0, ust, c.width, c.height - ust); }
             try { amazonVurgula(x, vp, tc.items); } catch (e) { console.warn(&#x27;amazon vurgu&#x27;, e); }
-            try { atolye = amazonBilgi(tc.items); if (atolye) { magaza = atolye.magaza; atolyeKutu(x, vp, tc.items, atolye, []); } } catch (e) { console.warn(&#x27;amazon&#x27;, e); }
+            try { atolye = amazonBilgi(tc.items); if (atolye) { magaza = atolye.magaza; atolye.notKarti = hediyeNotuBul(tc.items); atolyeKutu(x, vp, tc.items, atolye, []); } } catch (e) { console.warn(&#x27;amazon&#x27;, e); }
           } else {
           try { vurgula(x, vp, tc.items); } catch (e) { console.warn(&#x27;vurgu&#x27;, e); }
           let urunFoto = []; try { urunFoto = await fotolariAl(sayfa); } catch (e) {}
           try { fotoBuyut(x, vp, tc.items, urunFoto); } catch (e) { console.warn(&#x27;foto&#x27;, e); }
-          try { atolye = atolyeBilgi(tc.items, magaza); if (atolye) atolyeKutu(x, vp, tc.items, atolye, urunFoto); } catch (e) { console.warn(&#x27;atölye&#x27;, e); }
+          try { atolye = atolyeBilgi(tc.items, magaza); if (atolye) { atolye.notKarti = hediyeNotuBul(tc.items); atolyeKutu(x, vp, tc.items, atolye, urunFoto); } } catch (e) { console.warn(&#x27;atölye&#x27;, e); }
           }
           const it = tc.items.find(o =&gt; /do the green thing/i.test(o.str));
           if (it) {
@@ -3733,6 +3775,11 @@ async function dosyalariIsle(liste) {
   isleniyor = false;
   $(&#x27;durum&#x27;).textContent = bos ? bos + &#x27; boş sayfa atlandı.&#x27; : &#x27;&#x27;;
   ciz();
+  // hediye notlarını Not kartları kuyruğuna ekle
+  const notlu = fisler.filter(f =&gt; f.atolye &amp;&amp; f.atolye.notKarti &amp;&amp; !f.kartaEklendi);
+  notlu.forEach(f =&gt; f.kartaEklendi = true);
+  const eklenen = await kartlaraEkle(notlu.map(f =&gt; ({ no: f.atolye.siparisNo || &#x27;&#x27;, magaza: f.atolye.magaza || f.magaza || &#x27;&#x27;, mesaj: f.atolye.notKarti })));
+  if (eklenen) $(&#x27;durum&#x27;).textContent = (bos ? bos + &#x27; boş sayfa atlandı. &#x27; : &#x27;&#x27;) + `🎁 ${eklenen} hediye notu Not kartlarına eklendi.`;
 }
 // ===== Atölye kutusu: fişin sağındaki boşluğa &quot;Sipariş bilgileri&quot; — ürün kısa adı, ayar + zincir, renk, mağaza =====
 const ATOLYE_ATLA = new Set([&#x27;14k&#x27;, &#x27;10k&#x27;, &#x27;18k&#x27;, &#x27;9k&#x27;, &#x27;8k&#x27;, &#x27;22k&#x27;, &#x27;14kt&#x27;, &#x27;10kt&#x27;, &#x27;18kt&#x27;, &#x27;solid&#x27;, &#x27;real&#x27;, &#x27;gold&#x27;, &#x27;dainty&#x27;, &#x27;minimalist&#x27;, &#x27;tiny&#x27;, &#x27;genuine&#x27;, &#x27;fine&#x27;]);
@@ -3818,10 +3865,18 @@ function atolyeBilgi(items, magaza) {
   let not = &#x27;&#x27;;
   const pn = og.find(o =&gt; /^private notes?$/i.test(o.str.trim()));
   if (pn) {
-    let sonY = pn.transform[5];
+    let sonY = pn.transform[5], dur = false;
+    const satirlar = [];
     og.filter(o =&gt; Math.abs(o.transform[4] - pn.transform[4]) &lt; 6 &amp;&amp; o.transform[5] &lt; pn.transform[5] &amp;&amp; o.transform[5] &gt; altY)
       .sort((a, b) =&gt; b.transform[5] - a.transform[5])
-      .forEach(o =&gt; { if (sonY - o.transform[5] &lt;= 16) { not += (not ? &#x27; &#x27; : &#x27;&#x27;) + o.str.trim(); sonY = o.transform[5]; } });
+      .forEach(o =&gt; {
+        if (dur) return;
+        const t = o.str.trim();
+        if (/^gift (message|note)/i.test(t) || sonY - o.transform[5] &gt; 30) { dur = true; return; }
+        satirlar.push(t); sonY = o.transform[5];
+      });
+    // Kendi kontrol şablonunuz (= *ARALIK 112.SATIS* =, [ ] kutucuklar, &quot;Ürün Grafigi :&quot;) atölye notu sayılmaz
+    not = satirlar.filter(t =&gt; !/\[\s*[xX✓✔]?\s*\]/.test(t) &amp;&amp; !/^=.*=$/.test(t) &amp;&amp; !/^-?\s*ürün graf[iı][gğ][iı]\s*:?\s*$/i.test(t)).join(&#x27; &#x27;).trim();
   }
   const hediye = og.some(o =&gt; /^marked as gift$|gift message|gift note/i.test(o.str.trim()));
   return { urunler: sonuc, magaza: magaza || &#x27;&#x27;, siparisNo: sip ? sip[1] : &#x27;&#x27;, not, hediye };
@@ -3864,6 +3919,7 @@ function atolyeKutu(ctx, vp, items, b, fotolar = []) {
     u.diger.forEach(d =&gt; satir.push([d, 7.5, 500, &#x27;#000&#x27;, i]));
   });
   if (b.not) satir.push([&#x27;NOT: &#x27; + b.not, 9, 900, &#x27;#DC2626&#x27;, -1]);
+  if (b.notKarti) satir.push([&#x27;🎁 NOT KARTI VAR: “&#x27; + (b.notKarti.length &gt; 38 ? b.notKarti.slice(0, 36).trim() + &#x27;…&#x27; : b.notKarti).replace(/\n/g, &#x27; &#x27;) + &#x27;”&#x27;, 8.5, 900, &#x27;#DC2626&#x27;, -1]);
   if (b.magaza) satir.push([b.magaza, 7.5, 600, &#x27;#444&#x27;, -1]);
   // uzun satırları kutuya sığacak şekilde böl (fotoğrafı olan ürünün satırları fotoğrafın solunda kalır)
   const cizim = [];
@@ -3881,7 +3937,14 @@ function atolyeKutu(ctx, vp, items, b, fotolar = []) {
   // Kutu: ürün bloğunun altındaki ayırıcı çizginin altına, sağa yaslı
   const [, ustPx] = vp.convertToViewportPoint(0, enAltY - 22);
   const [sagPx] = vp.convertToViewportPoint(sagX, 0);
-  const x0 = Math.round(sagPx - gen), y0 = Math.round(ustPx);
+  const x0 = Math.round(sagPx - gen); let y0 = Math.round(ustPx);
+  // Kutu fişteki bir yazının üstüne denk geliyorsa (özel not, hediye mesajı...) o yazının altına kaydır
+  const engel = og.filter(o =&gt; !/do the green thing|reuse this paper|your next to-do/i.test(o.str)).map(o =&gt; ogeKutu(o, vp));
+  for (let d = 0; d &lt; 20; d++) {
+    const c = engel.filter(k =&gt; k.x &lt; x0 + gen &amp;&amp; k.x + k.w &gt; x0 &amp;&amp; k.y &lt; y0 + yuk &amp;&amp; k.y + k.h &gt; y0);
+    if (!c.length) break;
+    y0 = Math.round(Math.max(...c.map(k =&gt; k.y + k.h)) + 6 * S);
+  }
   ctx.save();
   ctx.fillStyle = &#x27;#fff&#x27;; ctx.fillRect(x0, y0, gen, yuk);
   ctx.strokeStyle = &#x27;#000&#x27;; ctx.lineWidth = Math.max(2, 1.1 * S); ctx.strokeRect(x0, y0, gen, yuk);
@@ -3898,6 +3961,96 @@ function atolyeKutu(ctx, vp, items, b, fotolar = []) {
     onceki = ui;
   });
   ctx.restore();
+}
+// ===== Hediye notu (Gift message) — Etsy ve Amazon fişlerinden =====
+const NOT_DUR = /^(ship to|ship by|scheduled to ship|shop|order date|order id|payment|private notes?|marked as gift|shipping|item total|subtotal|tax|order total|grand total|\d+ items?|sku|quantity|returning your item|thanks for buying|do the green)/i;
+function hediyeNotuBul(items) {
+  const og = items.filter(o =&gt; o.str &amp;&amp; o.str.trim()), X = o =&gt; o.transform[4], Y = o =&gt; o.transform[5];
+  // &quot;Gift message included&quot; (üstteki bilgi satırı) başlık değildir; asıl başlık &quot;Gift message&quot; ya da &quot;Gift message: ...&quot;
+  const bas = og.find(o =&gt; /^gift (message|note)s?\s*:?$/i.test(o.str.trim())) || og.find(o =&gt; /^gift (message|note)s?\s*:\s*\S/i.test(o.str.trim()));
+  if (!bas) return &#x27;&#x27;;
+  const ilk = bas.str.trim().replace(/^gift (message|note)s?\s*:?\s*/i, &#x27;&#x27;);
+  // başlığın altında / sağında kalan satırlar (aynı sütun), boşluk büyüyene ya da yeni bölüm gelene kadar
+  const aday = satirlaraBol(og.filter(o =&gt; o !== bas &amp;&amp; X(o) &gt;= X(bas) - 3 &amp;&amp; X(o) &lt; X(bas) + 330 &amp;&amp; Y(o) &lt;= Y(bas) + 1 &amp;&amp; Y(o) &gt; Y(bas) - 200));
+  const satirlar = ilk ? [ilk] : [];
+  let sonY = Y(bas), pt = Math.abs(bas.transform[3]) || 9;
+  for (const s of aday) {
+    if (Math.abs(s.y - Y(bas)) &lt; 2) { if (s.x &gt; X(bas) + 5 &amp;&amp; !ilk) satirlar.push(s.str); continue; }   // aynı satırda sağda yazıyorsa
+    if (sonY - s.y &gt; pt * 2.2 || NOT_DUR.test(s.str)) break;
+    satirlar.push(s.str); sonY = s.y;
+  }
+  return satirlar.join(&#x27;\n&#x27;).replace(/^[&quot;“”&#x27;]+|[&quot;“”&#x27;]+$/g, &#x27;&#x27;).trim();
+}
+const KART_ANAHTAR = &#x27;not_kartlari&#x27;;
+let kartlar = { liste: [], onceki: [] };
+async function kartlariOku() {
+  if (ust) { try { const r = await ust.api(`genel_ayarlar?anahtar=eq.${KART_ANAHTAR}&amp;select=deger`); if (r &amp;&amp; r[0] &amp;&amp; r[0].deger) return { liste: r[0].deger.liste || [], onceki: r[0].deger.onceki || [], ortak: true }; } catch (e) {} }
+  try { const l = JSON.parse(localStorage.getItem(KART_ANAHTAR) || &#x27;null&#x27;); if (l) return { liste: l.liste || [], onceki: l.onceki || [], ortak: false }; } catch (e) {}
+  return { liste: [], onceki: [], ortak: !!ust };
+}
+async function kartlariYaz() {
+  try { localStorage.setItem(KART_ANAHTAR, JSON.stringify({ liste: kartlar.liste, onceki: kartlar.onceki })); } catch (e) {}
+  if (!ust) return &#x27;⚠ Sadece bu bilgisayarda saklandı (siteye giriş yapılmamış).&#x27;;
+  const deger = { liste: kartlar.liste, onceki: kartlar.onceki };
+  try { await ust.api(&#x27;rpc/not_kartlari_kaydet&#x27;, &#x27;POST&#x27;, { p_deger: deger }); return &#x27;✓ Kaydedildi — tüm kullanıcılarda aynı liste.&#x27;; }
+  catch (e) {
+    try {
+      const r = await ust.api(`genel_ayarlar?anahtar=eq.${KART_ANAHTAR}&amp;select=anahtar`), zaman = new Date().toISOString();
+      if (r &amp;&amp; r.length) await ust.api(`genel_ayarlar?anahtar=eq.${KART_ANAHTAR}`, &#x27;PATCH&#x27;, { deger, guncelleme: zaman });
+      else await ust.api(&#x27;genel_ayarlar&#x27;, &#x27;POST&#x27;, { anahtar: KART_ANAHTAR, deger, guncelleme: zaman });
+      const k = await kartlariOku(); if (k.ortak &amp;&amp; k.liste.length === kartlar.liste.length) return &#x27;✓ Kaydedildi.&#x27;;
+    } catch (e2) {}
+    return &#x27;⚠ Ortak listeye yazılamadı, bu bilgisayarda saklandı (not-kartlari.sql Supabase\&#x27;de bir kez çalıştırılmalı).&#x27;;
+  }
+}
+// Yeni fişlerden gelen notları kuyruğa ekle (aynı sipariş + aynı mesaj iki kez eklenmez)
+async function kartlaraEkle(yeniler) {
+  if (!yeniler.length) return 0;
+  const k = await kartlariOku(); kartlar.liste = k.liste; kartlar.onceki = k.onceki;
+  const anahtar = x =&gt; (x.no || &#x27;&#x27;) + &#x27;|&#x27; + String(x.mesaj || &#x27;&#x27;).replace(/\s+/g, &#x27; &#x27;).trim().toLowerCase();
+  const var_ = new Set(kartlar.liste.concat(kartlar.onceki).map(anahtar));
+  let n = 0;
+  yeniler.forEach(y =&gt; { if (!var_.has(anahtar(y))) { kartlar.liste.push(Object.assign({ id: &#x27;k&#x27; + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), eklendi: new Date().toISOString() }, y)); var_.add(anahtar(y)); n++; } });
+  if (n) $(&#x27;kartDurum&#x27;).textContent = await kartlariYaz();
+  kartCiz();
+  return n;
+}
+// Mesajın sonundaki imzayı ayır: &quot;-- Sister&quot;, &quot;- Mommy&quot;, &quot;Love, Anna&quot;, &quot;From: Tom&quot;
+function imzaAyir(m) {
+  const t = String(m || &#x27;&#x27;).trim();
+  let r = t.match(/^([\s\S]*?)[\s\n]*(?:^|\n|\s)((?:-{1,2}|—|–)\s*[^\n\-—–]{1,40})$/);
+  if (r &amp;&amp; r[1].trim()) return [r[1].trim(), &#x27;-- &#x27; + r[2].replace(/^(-{1,2}|—|–)\s*/, &#x27;&#x27;)];
+  r = t.match(/^([\s\S]*?)\n\s*((?:love|with love|from|xoxo|best|cheers)[,:]?\s*[^\n]{0,40})$/i);
+  if (r &amp;&amp; r[1].trim()) return [r[1].trim(), r[2].trim()];
+  return [t, &#x27;&#x27;];
+}
+const YILDIZ = renk =&gt; `&lt;svg viewBox=&quot;0 0 60 60&quot; aria-hidden=&quot;true&quot;&gt;&lt;path fill=&quot;${renk}&quot; d=&quot;M30 4 C32 22 38 28 56 30 C38 32 32 38 30 56 C28 38 22 32 4 30 C22 28 28 22 30 4Z&quot;/&gt;&lt;path fill=&quot;${renk}&quot; d=&quot;M50 2 C50.6 7 52 8.4 57 9 C52 9.6 50.6 11 50 16 C49.4 11 48 9.6 43 9 C48 8.4 49.4 7 50 2Z&quot;/&gt;&lt;path fill=&quot;${renk}&quot; d=&quot;M47 44 C47.5 48 48.5 49 52 49.5 C48.5 50 47.5 51 47 55 C46.5 51 45.5 50 42 49.5 C45.5 49 46.5 48 47 44Z&quot;/&gt;&lt;/svg&gt;`;
+const KART_RENK = [&#x27;#2E1FA6&#x27;, &#x27;#F28A3A&#x27;];
+function kartCiz() {
+  const L = kartlar.liste, n = L.length;
+  const b = $(&#x27;kartBtn&#x27;); b.textContent = &#x27;🎁 Not kartları&#x27; + (n ? &#x27; (&#x27; + n + &#x27;)&#x27; : &#x27;&#x27;); b.classList.toggle(&#x27;dolu&#x27;, n &gt; 0);
+  $(&#x27;kartSayac&#x27;).textContent = n ? `— ${n} kart, ${Math.ceil(n / 10)} sayfa` : &#x27;— kuyruk boş&#x27;;
+  $(&#x27;kartGeri&#x27;).hidden = !kartlar.onceki.length; $(&#x27;kartYazdir&#x27;).disabled = !n;
+  let html = &#x27;&#x27;;
+  for (let p = 0; p &lt; Math.max(1, Math.ceil(n / 10)); p++) {
+    let hucre = &#x27;&#x27;;
+    for (let i = 0; i &lt; 10; i++) {
+      const k = L[p * 10 + i];
+      if (!k) { hucre += `&lt;div class=&quot;nkart bos&quot; data-bos=&quot;${p * 10 + i}&quot;&gt;&lt;/div&gt;`; continue; }
+      const [mesaj, imza] = imzaAyir(k.mesaj), renk = KART_RENK[(p * 10 + i) % 2];
+      hucre += `&lt;div class=&quot;nkart&quot; draggable=&quot;true&quot; data-id=&quot;${k.id}&quot; title=&quot;Düzeltmek için tıklayın · yerini değiştirmek için sürükleyin&quot;&gt;${YILDIZ(renk).replace(&#x27;&lt;svg&#x27;, &#x27;&lt;svg class=&quot;s1&quot;&#x27;)}${YILDIZ(renk).replace(&#x27;&lt;svg&#x27;, &#x27;&lt;svg class=&quot;s2&quot;&#x27;)}
+        &lt;span class=&quot;knot&quot;&gt;${kEsc(k.magaza || &#x27;&#x27;)}${k.no ? &#x27; #&#x27; + kEsc(k.no) : &#x27;&#x27;}&lt;/span&gt;&lt;div class=&quot;mesaj&quot; style=&quot;color:${renk === &#x27;#F28A3A&#x27; ? &#x27;#1a1a1a&#x27; : &#x27;#1F1680&#x27;}&quot;&gt;${kEsc(mesaj.replace(/\s*\n\s*/g, &#x27; &#x27;))}&lt;/div&gt;${imza ? `&lt;div class=&quot;imza&quot; style=&quot;color:${renk === &#x27;#F28A3A&#x27; ? &#x27;#5A3A12&#x27; : &#x27;#1F1680&#x27;}&quot;&gt;${kEsc(imza)}&lt;/div&gt;` : &#x27;&#x27;}&lt;button class=&quot;ksil&quot; data-sil=&quot;${k.id}&quot; title=&quot;Kartı sil&quot;&gt;✕&lt;/button&gt;&lt;/div&gt;`;
+    }
+    html += `&lt;div class=&quot;ka-olcek&quot;&gt;&lt;div class=&quot;ksayfa&quot;&gt;&lt;div class=&quot;kizgara&quot;&gt;${hucre}&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;`;
+  }
+  $(&#x27;kartSayfalar&#x27;).innerHTML = html;
+  // uzun mesajları kartın içine sığdır
+  document.querySelectorAll(&#x27;.nkart:not(.bos)&#x27;).forEach(k =&gt; { const m = k.querySelector(&#x27;.mesaj&#x27;); let f = 11; while (k.scrollHeight &gt; k.clientHeight + 1 &amp;&amp; f &gt; 6.5) { f -= 0.5; m.style.fontSize = f + &#x27;pt&#x27;; } });
+  kartOlcekle();
+}
+function kartOlcekle() {
+  const gen = Math.min(window.innerWidth - 80, 620);
+  document.querySelectorAll(&#x27;.ka-olcek&#x27;).forEach(o =&gt; { const s = o.firstElementChild, oran = gen / s.offsetWidth; s.style.transform = `scale(${oran})`; o.style.width = s.offsetWidth * oran + &#x27;px&#x27;; o.style.height = s.offsetHeight * oran + &#x27;px&#x27;; });
 }
 // ===== Amazon paketleme fişi =====
 function amazonMu(metin) { return /amazon marketplace/i.test(metin) &amp;&amp; /order id:\s*\d{3}-\d{7}-\d{7}/i.test(metin); }
@@ -4255,7 +4408,59 @@ $(&#x27;ekle&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; $(&#x27;dosya&#
 $(&#x27;dosya&#x27;).addEventListener(&#x27;change&#x27;, e =&gt; { dosyalariIsle(e.target.files); e.target.value = &#x27;&#x27;; });
 $(&#x27;otomatik&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; { fisler.forEach(f =&gt; delete f.pin); $(&#x27;durum&#x27;).textContent = &#x27;&#x27;; ciz(); });
 $(&#x27;temizle&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; { fisler.forEach(f =&gt; f.url &amp;&amp; URL.revokeObjectURL(f.url)); fisler = []; ciz(); });
-$(&#x27;yazdir&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; window.print());
+$(&#x27;yazdir&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; { document.body.classList.remove(&#x27;kart-modu&#x27;); window.print(); });
+$(&#x27;kartBtn&#x27;).addEventListener(&#x27;click&#x27;, async () =&gt; { const a = $(&#x27;kartAlani&#x27;); a.hidden = !a.hidden; if (!a.hidden) { const k = await kartlariOku(); kartlar.liste = k.liste; kartlar.onceki = k.onceki; kartCiz(); a.scrollIntoView({ behavior: &#x27;smooth&#x27;, block: &#x27;start&#x27; }); } });
+$(&#x27;kartYazdir&#x27;).addEventListener(&#x27;click&#x27;, async () =&gt; {
+  if (!kartlar.liste.length) return;
+  document.body.classList.add(&#x27;kart-modu&#x27;); window.print(); document.body.classList.remove(&#x27;kart-modu&#x27;);
+  setTimeout(async () =&gt; {
+    if (!confirm(kartlar.liste.length + &#x27; not kartı yazdırıldı mı?\n\n&quot;Tamam&quot; derseniz kâğıt sıfırlanır (gerekirse &quot;Son yazdırılanları geri getir&quot; ile geri alabilirsiniz).&#x27;)) return;
+    const k = await kartlariOku(); const basilan = new Set(kartlar.liste.map(x =&gt; x.id));
+    kartlar.onceki = k.liste.filter(x =&gt; basilan.has(x.id)); kartlar.liste = k.liste.filter(x =&gt; !basilan.has(x.id));   // yazdırma sırasında gelen yeni kartlar kalır
+    $(&#x27;kartDurum&#x27;).textContent = await kartlariYaz(); kartCiz();
+  }, 300);
+});
+$(&#x27;kartGeri&#x27;).addEventListener(&#x27;click&#x27;, async () =&gt; {
+  const k = await kartlariOku(); kartlar.liste = (k.onceki || []).concat(k.liste); kartlar.onceki = [];
+  $(&#x27;kartDurum&#x27;).textContent = await kartlariYaz(); kartCiz();
+});
+$(&#x27;kartEkle&#x27;).addEventListener(&#x27;click&#x27;, async () =&gt; {
+  const m = prompt(&#x27;Kartta yazacak mesaj (imzayı sona &quot;-- İsim&quot; diye yazabilirsiniz):&#x27;); if (!m || !m.trim()) return;
+  const no = prompt(&#x27;Sipariş no (isteğe bağlı, sadece ekranda görünür):&#x27;, &#x27;&#x27;) || &#x27;&#x27;;
+  const k = await kartlariOku(); kartlar.liste = k.liste; kartlar.onceki = k.onceki;
+  kartlar.liste.push({ id: &#x27;k&#x27; + Date.now().toString(36), no: no.trim(), magaza: &#x27;&#x27;, mesaj: m.trim(), eklendi: new Date().toISOString() });
+  $(&#x27;kartDurum&#x27;).textContent = await kartlariYaz(); kartCiz();
+});
+$(&#x27;kartSayfalar&#x27;).addEventListener(&#x27;click&#x27;, async e =&gt; {
+  const sil = e.target.closest(&#x27;[data-sil]&#x27;);
+  if (sil) { e.stopPropagation(); if (!confirm(&#x27;Bu kart silinsin mi?&#x27;)) return; const k = await kartlariOku(); kartlar.liste = k.liste.filter(x =&gt; x.id !== sil.dataset.sil); kartlar.onceki = k.onceki; $(&#x27;kartDurum&#x27;).textContent = await kartlariYaz(); kartCiz(); return; }
+  const kart = e.target.closest(&#x27;.nkart[data-id]&#x27;); if (!kart) return;
+  const x = kartlar.liste.find(k =&gt; k.id === kart.dataset.id); if (!x) return;
+  const yeni = prompt(&#x27;Mesajı düzeltin (satır için \\n yazın, imza için sona &quot;-- İsim&quot;):&#x27;, x.mesaj.replace(/\n/g, &#x27;\\n&#x27;)); if (yeni === null) return;
+  const k = await kartlariOku(); kartlar.liste = k.liste; kartlar.onceki = k.onceki;
+  const h = kartlar.liste.find(k2 =&gt; k2.id === x.id); if (h) h.mesaj = yeni.replace(/\\n/g, &#x27;\n&#x27;).trim();
+  $(&#x27;kartDurum&#x27;).textContent = await kartlariYaz(); kartCiz();
+});
+// Kartları sürükleyip yer değiştirme: bir kartın üstüne bırakınca ikisi yer değiştirir, boş yere bırakınca oraya (sona) taşınır
+let kartSuruk = null;
+const kartHedef = e =&gt; e.target.closest(&#x27;.nkart&#x27;);
+$(&#x27;kartSayfalar&#x27;).addEventListener(&#x27;dragstart&#x27;, e =&gt; { const k = e.target.closest(&#x27;.nkart[data-id]&#x27;); if (!k) return; kartSuruk = k.dataset.id; k.classList.add(&#x27;surukleniyor&#x27;); e.dataTransfer.effectAllowed = &#x27;move&#x27;; try { e.dataTransfer.setData(&#x27;text/plain&#x27;, kartSuruk); } catch (er) {} });
+$(&#x27;kartSayfalar&#x27;).addEventListener(&#x27;dragend&#x27;, () =&gt; { kartSuruk = null; document.querySelectorAll(&#x27;.nkart.surukleniyor,.nkart.hedef&#x27;).forEach(k =&gt; k.classList.remove(&#x27;surukleniyor&#x27;, &#x27;hedef&#x27;)); });
+$(&#x27;kartSayfalar&#x27;).addEventListener(&#x27;dragover&#x27;, e =&gt; { if (!kartSuruk) return; const h = kartHedef(e); if (!h) return; e.preventDefault(); e.stopPropagation(); document.querySelectorAll(&#x27;.nkart.hedef&#x27;).forEach(k =&gt; k !== h &amp;&amp; k.classList.remove(&#x27;hedef&#x27;)); h.classList.add(&#x27;hedef&#x27;); });
+$(&#x27;kartSayfalar&#x27;).addEventListener(&#x27;drop&#x27;, async e =&gt; {
+  if (!kartSuruk) return; const h = kartHedef(e); if (!h) return; e.preventDefault(); e.stopPropagation();
+  const L = kartlar.liste, a = L.findIndex(k =&gt; k.id === kartSuruk); if (a &lt; 0) return;
+  if (h.dataset.id) { const b = L.findIndex(k =&gt; k.id === h.dataset.id); if (b &lt; 0 || b === a) return; [L[a], L[b]] = [L[b], L[a]]; }
+  else { const [x] = L.splice(a, 1); L.push(x); }
+  const sira = L.map(k =&gt; k.id); kartSuruk = null; kartCiz();
+  // ortak listeye yaz (bu arada gelen yeni kartlar kaybolmasın)
+  const k = await kartlariOku(); const bizim = new Map(L.map(x =&gt; [x.id, x]));
+  kartlar.liste = sira.filter(id =&gt; k.liste.some(x =&gt; x.id === id)).map(id =&gt; bizim.get(id)).concat(k.liste.filter(x =&gt; !bizim.has(x.id)));
+  kartlar.onceki = k.onceki; $(&#x27;kartDurum&#x27;).textContent = await kartlariYaz(); kartCiz();
+});
+window.addEventListener(&#x27;resize&#x27;, kartOlcekle);
+kartlariOku().then(k =&gt; { kartlar.liste = k.liste; kartlar.onceki = k.onceki; kartCiz(); });
+window.kartlariYenile = async () =&gt; { const k = await kartlariOku(); kartlar.liste = k.liste; kartlar.onceki = k.onceki; kartCiz(); };
 const b = $(&#x27;birak&#x27;);
 b.addEventListener(&#x27;dragover&#x27;, e =&gt; { e.preventDefault(); b.classList.add(&#x27;ust&#x27;); });
 b.addEventListener(&#x27;dragleave&#x27;, () =&gt; b.classList.remove(&#x27;ust&#x27;));
@@ -4824,7 +5029,7 @@ function showPage(page) {
   if (page === 'fatura') { faturaInit(); }
   // gömülü araçlar giriş yapılmadan önce yüklenmiş olabilir: sekme açılınca kayıtlı verileri yeniden çek
   if (page === 'doner') { try { document.getElementById('donerCerceve').contentWindow.odemeYenile?.(); document.getElementById('donerCerceve').contentWindow.yapYenile?.(); } catch (e) {} }
-  if (page === 'yazici') { try { document.getElementById('yaziciCerceve').contentWindow.kurallariYenile?.(); } catch (e) {} }
+  if (page === 'yazici') { try { document.getElementById('yaziciCerceve').contentWindow.kurallariYenile?.(); document.getElementById('yaziciCerceve').contentWindow.kartlariYenile?.(); } catch (e) {} }
   if (page === 'sayim') { fillAySec('sayimAy'); loadSayim(); loadSayimGecmisRaporlar(); }
   if (page === 'burak_ozel') { bozInit(); }
   if (page === 'sifreler_ortak') { sfpInit(); }
