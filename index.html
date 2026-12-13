@@ -1,4 +1,4 @@
-<!-- SURUM-V199-NOT-KARTI-SURUKLE --><!DOCTYPE html>
+<!-- SURUM-V200-NOT-KARTI-RENK --><!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -3876,7 +3876,7 @@ function atolyeBilgi(items, magaza) {
         satirlar.push(t); sonY = o.transform[5];
       });
     // Kendi kontrol şablonunuz (= *ARALIK 112.SATIS* =, [ ] kutucuklar, &quot;Ürün Grafigi :&quot;) atölye notu sayılmaz
-    not = satirlar.filter(t =&gt; !/\[\s*[xX✓✔]?\s*\]/.test(t) &amp;&amp; !/^=.*=$/.test(t) &amp;&amp; !/^-?\s*ürün graf[iı][gğ][iı]\s*:?\s*$/i.test(t)).join(&#x27; &#x27;).trim();
+    not = satirlar.filter(t =&gt; !/\[\s*[xX✓✔]?\s*\]/.test(t) &amp;&amp; !/(^=|=$)/.test(t.trim()) &amp;&amp; !/sat[iı][sş]\s*\*|\*\s*[a-zçğıöşü]+\s+\d+\.?\s*sat[iı][sş]/i.test(t) &amp;&amp; !/^-?\s*ürün graf[iı][gğ][iı]\s*:?\s*$/i.test(t)).join(&#x27; &#x27;).trim();
   }
   const hediye = og.some(o =&gt; /^marked as gift$|gift message|gift note/i.test(o.str.trim()));
   return { urunler: sonuc, magaza: magaza || &#x27;&#x27;, siparisNo: sip ? sip[1] : &#x27;&#x27;, not, hediye };
@@ -3976,7 +3976,7 @@ function hediyeNotuBul(items) {
   let sonY = Y(bas), pt = Math.abs(bas.transform[3]) || 9;
   for (const s of aday) {
     if (Math.abs(s.y - Y(bas)) &lt; 2) { if (s.x &gt; X(bas) + 5 &amp;&amp; !ilk) satirlar.push(s.str); continue; }   // aynı satırda sağda yazıyorsa
-    if (sonY - s.y &gt; pt * 2.2 || NOT_DUR.test(s.str)) break;
+    if (sonY - s.y &gt; pt * 3.3 || NOT_DUR.test(s.str)) break;   // mesajdaki boş satırlar (24 pt aralık) mesajın parçasıdır
     satirlar.push(s.str); sonY = s.y;
   }
   return satirlar.join(&#x27;\n&#x27;).replace(/^[&quot;“”&#x27;]+|[&quot;“”&#x27;]+$/g, &#x27;&#x27;).trim();
@@ -4010,8 +4010,16 @@ async function kartlaraEkle(yeniler) {
   const anahtar = x =&gt; (x.no || &#x27;&#x27;) + &#x27;|&#x27; + String(x.mesaj || &#x27;&#x27;).replace(/\s+/g, &#x27; &#x27;).trim().toLowerCase();
   const var_ = new Set(kartlar.liste.concat(kartlar.onceki).map(anahtar));
   let n = 0;
+  let guncel = 0;
+  yeniler = yeniler.filter(y =&gt; {
+    if (!y.no) return true;
+    if (kartlar.onceki.some(x =&gt; x.no === y.no)) return false;          // zaten basıldı
+    const eski = kartlar.liste.find(x =&gt; x.no === y.no);
+    if (eski) { if (eski.mesaj !== y.mesaj &amp;&amp; !eski.elle) { eski.mesaj = y.mesaj; guncel++; } return false; }   // bekleyen kart: mesajı yenile
+    return true;
+  });
   yeniler.forEach(y =&gt; { if (!var_.has(anahtar(y))) { kartlar.liste.push(Object.assign({ id: &#x27;k&#x27; + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), eklendi: new Date().toISOString() }, y)); var_.add(anahtar(y)); n++; } });
-  if (n) $(&#x27;kartDurum&#x27;).textContent = await kartlariYaz();
+  if (n || guncel) $(&#x27;kartDurum&#x27;).textContent = await kartlariYaz();
   kartCiz();
   return n;
 }
@@ -4020,12 +4028,21 @@ function imzaAyir(m) {
   const t = String(m || &#x27;&#x27;).trim();
   let r = t.match(/^([\s\S]*?)[\s\n]*(?:^|\n|\s)((?:-{1,2}|—|–)\s*[^\n\-—–]{1,40})$/);
   if (r &amp;&amp; r[1].trim()) return [r[1].trim(), &#x27;-- &#x27; + r[2].replace(/^(-{1,2}|—|–)\s*/, &#x27;&#x27;)];
-  r = t.match(/^([\s\S]*?)\n\s*((?:love|with love|from|xoxo|best|cheers)[,:]?\s*[^\n]{0,40})$/i);
+  r = t.match(/^([\s\S]*?)\n\s*((?:love|lots of love|all my love|with love|much love|from|xoxo|hugs|best|cheers|yours)[,:!]?)\s*\n\s*([^\n]{1,40})$/i);
+  if (r &amp;&amp; r[1].trim()) return [r[1].trim(), r[2].trim() + &#x27; &#x27; + r[3].trim()];
+  r = t.match(/^([\s\S]*?)\n\s*((?:love|lots of love|all my love|with love|much love|from|xoxo|hugs|best|cheers|yours)[,:!]?\s*[^\n]{0,40})$/i);
   if (r &amp;&amp; r[1].trim()) return [r[1].trim(), r[2].trim()];
   return [t, &#x27;&#x27;];
 }
 const YILDIZ = renk =&gt; `&lt;svg viewBox=&quot;0 0 60 60&quot; aria-hidden=&quot;true&quot;&gt;&lt;path fill=&quot;${renk}&quot; d=&quot;M30 4 C32 22 38 28 56 30 C38 32 32 38 30 56 C28 38 22 32 4 30 C22 28 28 22 30 4Z&quot;/&gt;&lt;path fill=&quot;${renk}&quot; d=&quot;M50 2 C50.6 7 52 8.4 57 9 C52 9.6 50.6 11 50 16 C49.4 11 48 9.6 43 9 C48 8.4 49.4 7 50 2Z&quot;/&gt;&lt;path fill=&quot;${renk}&quot; d=&quot;M47 44 C47.5 48 48.5 49 52 49.5 C48.5 50 47.5 51 47 55 C46.5 51 45.5 50 42 49.5 C45.5 49 46.5 48 47 44Z&quot;/&gt;&lt;/svg&gt;`;
 const KART_RENK = [&#x27;#2E1FA6&#x27;, &#x27;#F28A3A&#x27;];
+// Mağazaya göre yıldız rengi: Alfred lacivert, Essos sarı; diğerleri sırayla
+function kartRenk(magaza, sira) {
+  const m = String(magaza || &#x27;&#x27;).toLowerCase();
+  if (m.includes(&#x27;alfred&#x27;)) return { yildiz: &#x27;#1F2A6B&#x27;, yazi: &#x27;#1F2A6B&#x27;, imza: &#x27;#1F2A6B&#x27; };
+  if (m.includes(&#x27;essos&#x27;)) return { yildiz: &#x27;#F2B705&#x27;, yazi: &#x27;#1a1a1a&#x27;, imza: &#x27;#6B4E00&#x27; };
+  return sira % 2 ? { yildiz: &#x27;#F28A3A&#x27;, yazi: &#x27;#1a1a1a&#x27;, imza: &#x27;#5A3A12&#x27; } : { yildiz: &#x27;#2E1FA6&#x27;, yazi: &#x27;#1F1680&#x27;, imza: &#x27;#1F1680&#x27; };
+}
 function kartCiz() {
   const L = kartlar.liste, n = L.length;
   const b = $(&#x27;kartBtn&#x27;); b.textContent = &#x27;🎁 Not kartları&#x27; + (n ? &#x27; (&#x27; + n + &#x27;)&#x27; : &#x27;&#x27;); b.classList.toggle(&#x27;dolu&#x27;, n &gt; 0);
@@ -4037,9 +4054,9 @@ function kartCiz() {
     for (let i = 0; i &lt; 10; i++) {
       const k = L[p * 10 + i];
       if (!k) { hucre += `&lt;div class=&quot;nkart bos&quot; data-bos=&quot;${p * 10 + i}&quot;&gt;&lt;/div&gt;`; continue; }
-      const [mesaj, imza] = imzaAyir(k.mesaj), renk = KART_RENK[(p * 10 + i) % 2];
+      const [mesaj, imza] = imzaAyir(k.mesaj), r = kartRenk(k.magaza, p * 10 + i), renk = r.yildiz;
       hucre += `&lt;div class=&quot;nkart&quot; draggable=&quot;true&quot; data-id=&quot;${k.id}&quot; title=&quot;Düzeltmek için tıklayın · yerini değiştirmek için sürükleyin&quot;&gt;${YILDIZ(renk).replace(&#x27;&lt;svg&#x27;, &#x27;&lt;svg class=&quot;s1&quot;&#x27;)}${YILDIZ(renk).replace(&#x27;&lt;svg&#x27;, &#x27;&lt;svg class=&quot;s2&quot;&#x27;)}
-        &lt;span class=&quot;knot&quot;&gt;${kEsc(k.magaza || &#x27;&#x27;)}${k.no ? &#x27; #&#x27; + kEsc(k.no) : &#x27;&#x27;}&lt;/span&gt;&lt;div class=&quot;mesaj&quot; style=&quot;color:${renk === &#x27;#F28A3A&#x27; ? &#x27;#1a1a1a&#x27; : &#x27;#1F1680&#x27;}&quot;&gt;${kEsc(mesaj.replace(/\s*\n\s*/g, &#x27; &#x27;))}&lt;/div&gt;${imza ? `&lt;div class=&quot;imza&quot; style=&quot;color:${renk === &#x27;#F28A3A&#x27; ? &#x27;#5A3A12&#x27; : &#x27;#1F1680&#x27;}&quot;&gt;${kEsc(imza)}&lt;/div&gt;` : &#x27;&#x27;}&lt;button class=&quot;ksil&quot; data-sil=&quot;${k.id}&quot; title=&quot;Kartı sil&quot;&gt;✕&lt;/button&gt;&lt;/div&gt;`;
+        &lt;span class=&quot;knot&quot;&gt;${kEsc(k.magaza || &#x27;&#x27;)}${k.no ? &#x27; #&#x27; + kEsc(k.no) : &#x27;&#x27;}&lt;/span&gt;&lt;div class=&quot;mesaj&quot; style=&quot;color:${r.yazi}&quot;&gt;${kEsc(mesaj.replace(/\s*\n\s*/g, &#x27; &#x27;))}&lt;/div&gt;${imza ? `&lt;div class=&quot;imza&quot; style=&quot;color:${r.imza}&quot;&gt;${kEsc(imza)}&lt;/div&gt;` : &#x27;&#x27;}&lt;button class=&quot;ksil&quot; data-sil=&quot;${k.id}&quot; title=&quot;Kartı sil&quot;&gt;✕&lt;/button&gt;&lt;/div&gt;`;
     }
     html += `&lt;div class=&quot;ka-olcek&quot;&gt;&lt;div class=&quot;ksayfa&quot;&gt;&lt;div class=&quot;kizgara&quot;&gt;${hucre}&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;`;
   }
@@ -4438,7 +4455,7 @@ $(&#x27;kartSayfalar&#x27;).addEventListener(&#x27;click&#x27;, async e =&gt; {
   const x = kartlar.liste.find(k =&gt; k.id === kart.dataset.id); if (!x) return;
   const yeni = prompt(&#x27;Mesajı düzeltin (satır için \\n yazın, imza için sona &quot;-- İsim&quot;):&#x27;, x.mesaj.replace(/\n/g, &#x27;\\n&#x27;)); if (yeni === null) return;
   const k = await kartlariOku(); kartlar.liste = k.liste; kartlar.onceki = k.onceki;
-  const h = kartlar.liste.find(k2 =&gt; k2.id === x.id); if (h) h.mesaj = yeni.replace(/\\n/g, &#x27;\n&#x27;).trim();
+  const h = kartlar.liste.find(k2 =&gt; k2.id === x.id); if (h) { h.mesaj = yeni.replace(/\\n/g, &#x27;\n&#x27;).trim(); h.elle = true; }
   $(&#x27;kartDurum&#x27;).textContent = await kartlariYaz(); kartCiz();
 });
 // Kartları sürükleyip yer değiştirme: bir kartın üstüne bırakınca ikisi yer değiştirir, boş yere bırakınca oraya (sona) taşınır
