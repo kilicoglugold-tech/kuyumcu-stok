@@ -1,4 +1,4 @@
-<!-- SURUM-V202-DONER-TEKLIF-TABLOSU --><!DOCTYPE html>
+<!-- SURUM-V204-DONER-TL-NOKTA --><!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -2953,6 +2953,30 @@ tr:last-child td{border-bottom:0}
 .ml-toplam:empty{display:none}
 .ml-durum{font-size:13.5px;color:var(--soluk);margin-top:10px}
 @media print{.ml-arac,.kt-x,.kt-urun-ekle,.ml-durum{display:none!important}.kt-kap{overflow:visible;border:0}.kt{font-size:11px;min-width:0}}
+.ml-btn.ana-y{background:var(--koz);color:#fff}.ml-btn.ana-y:hover{background:var(--ates)}
+.kt .sec{width:42px;text-align:center}
+.kt .sec input{width:20px;height:20px;accent-color:var(--koz);cursor:pointer;padding:0;margin:0 auto;display:block}
+.kt tr.cikarilan td:not(.sec):not(.islem){opacity:.38}
+.kt tr.cikarilan td.enucuz{background:transparent}
+.kt tfoot tr.secilen td{background:#FFF7E6;color:#7A4A00;font-weight:800}
+.baski-alani{display:none}
+@media print{
+  body.baski-modu&gt;*:not(#baskiAlani){display:none!important}
+  body.baski-modu{background:#fff}
+  body.baski-modu #baskiAlani{display:block!important}
+  @page{size:A4;margin:12mm}
+}
+.baski-alani h1{font:800 18px Inter,Arial,sans-serif;margin:0 0 2px;color:#7A1424}
+.baski-alani .alt{font:12px Inter,Arial,sans-serif;color:#555;margin-bottom:10px}
+.baski-alani table{border-collapse:collapse;width:100%;font:11px/1.35 Inter,Arial,sans-serif;color:#111}
+.baski-alani th,.baski-alani td{border:1px solid #999;padding:4px 6px;vertical-align:top}
+.baski-alani thead th{background:#7A1424;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-weight:700;text-align:center}
+.baski-alani td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.baski-alani td.c{text-align:center}
+.baski-alani tr.b td{background:#F3E6E8;font-weight:800;text-align:center;color:#7A1424;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.baski-alani td.u{background:#DCFCE7;font-weight:800;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.baski-alani tfoot td{font-weight:800;background:#FAF5F6;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.baski-alani tfoot tr.gt td{background:#7A1424;color:#fff}
 /* ===== Yapılacaklar ===== */
 .y-wa{margin-top:10px;background:#25D366;color:#fff;border:0;font-weight:700;padding:10px 16px;min-height:44px;font-size:15px}
 .y-wa:hover{background:#1EBE5A}
@@ -2992,6 +3016,7 @@ tr:last-child td{border-bottom:0}
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
+&lt;div id=&quot;baskiAlani&quot; class=&quot;baski-alani&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
 &lt;header class=&quot;ust&quot;&gt;
   &lt;div class=&quot;marka&quot;&gt;YİRMİBEŞOĞLU ET&lt;/div&gt;
   &lt;h1 id=&quot;ustBaslik&quot;&gt;Döner Fiyat Hesaplama Aracı&lt;/h1&gt;
@@ -3052,14 +3077,14 @@ tr:last-child td{border-bottom:0}
 &lt;/main&gt;
 &lt;section id=&quot;malzBolum&quot; class=&quot;ml&quot; hidden&gt;
   &lt;div class=&quot;ml-ust&quot;&gt;&lt;div&gt;&lt;h2&gt;Malzeme ve ekipman fiyat listesi&lt;/h2&gt;&lt;p&gt;Solda ürün ve özellikleri, sağda her firma bir sütun. Her satırda en ucuz fiyat yeşil; altta her firmanın toplamı, KDV&#x27;si ve genel toplamı.&lt;/p&gt;&lt;/div&gt;
-    &lt;div class=&quot;ml-arac&quot;&gt;&lt;input class=&quot;ml-ara&quot; id=&quot;mlAra&quot; type=&quot;search&quot; placeholder=&quot;🔍 Ürün ara&quot;&gt;&lt;button class=&quot;ml-btn&quot; id=&quot;mlFirma&quot; type=&quot;button&quot;&gt;＋ Firma ekle&lt;/button&gt;&lt;button class=&quot;ml-btn&quot; id=&quot;mlBolum&quot; type=&quot;button&quot;&gt;＋ Bölüm ekle&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;
+    &lt;div class=&quot;ml-arac&quot;&gt;&lt;input class=&quot;ml-ara&quot; id=&quot;mlAra&quot; type=&quot;search&quot; placeholder=&quot;🔍 Ürün ara&quot;&gt;&lt;button class=&quot;ml-btn&quot; id=&quot;mlFirma&quot; type=&quot;button&quot;&gt;＋ Firma ekle&lt;/button&gt;&lt;button class=&quot;ml-btn&quot; id=&quot;mlBolum&quot; type=&quot;button&quot;&gt;＋ Bölüm ekle&lt;/button&gt;&lt;button class=&quot;ml-btn ana-y&quot; id=&quot;mlYazdir&quot; type=&quot;button&quot;&gt;🖨 Seçilenleri yazdır&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;
   &lt;div class=&quot;kt-kap&quot;&gt;&lt;table class=&quot;kt&quot; id=&quot;mlTablo&quot;&gt;&lt;/table&gt;&lt;/div&gt;
   &lt;div class=&quot;ml-toplam&quot; id=&quot;mlToplam&quot;&gt;&lt;/div&gt;
   &lt;div class=&quot;ml-durum&quot; id=&quot;mlDurum&quot;&gt;&lt;/div&gt;
 &lt;/section&gt;
 &lt;section id=&quot;menuBolum&quot; class=&quot;ml&quot; hidden&gt;
   &lt;div class=&quot;ml-ust&quot;&gt;&lt;div&gt;&lt;h2&gt;Menü ve rakip fiyatları&lt;/h2&gt;&lt;p&gt;Solda ürün, sağda her rakip firma bir sütun. En sağda rakip ortalaması, sizin fiyatınız ve farkı.&lt;/p&gt;&lt;/div&gt;
-    &lt;div class=&quot;ml-arac&quot;&gt;&lt;input class=&quot;ml-ara&quot; id=&quot;mnAra&quot; type=&quot;search&quot; placeholder=&quot;🔍 Ürün ara&quot;&gt;&lt;button class=&quot;ml-btn&quot; id=&quot;mnFirma&quot; type=&quot;button&quot;&gt;＋ Rakip firma ekle&lt;/button&gt;&lt;button class=&quot;ml-btn&quot; id=&quot;mnBolum&quot; type=&quot;button&quot;&gt;＋ Bölüm ekle&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;
+    &lt;div class=&quot;ml-arac&quot;&gt;&lt;input class=&quot;ml-ara&quot; id=&quot;mnAra&quot; type=&quot;search&quot; placeholder=&quot;🔍 Ürün ara&quot;&gt;&lt;button class=&quot;ml-btn&quot; id=&quot;mnFirma&quot; type=&quot;button&quot;&gt;＋ Rakip firma ekle&lt;/button&gt;&lt;button class=&quot;ml-btn&quot; id=&quot;mnBolum&quot; type=&quot;button&quot;&gt;＋ Bölüm ekle&lt;/button&gt;&lt;button class=&quot;ml-btn ana-y&quot; id=&quot;mnYazdir&quot; type=&quot;button&quot;&gt;🖨 Seçilenleri yazdır&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;
   &lt;div class=&quot;kt-kap&quot;&gt;&lt;table class=&quot;kt&quot; id=&quot;mnTablo&quot;&gt;&lt;/table&gt;&lt;/div&gt;
   &lt;div class=&quot;ml-toplam&quot; id=&quot;mnToplam&quot;&gt;&lt;/div&gt;
   &lt;div class=&quot;ml-durum&quot; id=&quot;mnDurum&quot;&gt;&lt;/div&gt;
@@ -3134,6 +3159,14 @@ const sayi = v =&gt; { let s = String(v ?? &#x27;&#x27;).trim().replace(/\s/g, &
   if (s.includes(&#x27;,&#x27;)) s = s.replace(/\./g, &#x27;&#x27;).replace(&#x27;,&#x27;, &#x27;.&#x27;);
   else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, &#x27;&#x27;);
   const n = parseFloat(s); return isFinite(n) &amp;&amp; n &gt; 0 ? n : 0; };
+// TL tutarlarını Türkçe noktalamayla göster: 25000 → 25.000 · 1250,5 → 1.250,50
+const paraBicim = v =&gt; { const ham = String(v ?? &#x27;&#x27;).trim(); if (!ham) return &#x27;&#x27;; const n = sayi(ham); if (!n) return ham;
+  return Number.isInteger(n) ? n.toLocaleString(&#x27;tr-TR&#x27;) : n.toLocaleString(&#x27;tr-TR&#x27;, { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+const PARA_ALAN = &#x27;#satis, #oTutar, #oTaksitTutar, input[data-a=&quot;tutar&quot;], input[data-e][data-a=&quot;fiyat&quot;], input[data-fiyat], input[data-a=&quot;benim&quot;]&#x27;;
+document.addEventListener(&#x27;focusout&#x27;, e =&gt; {
+  const el = e.target; if (!el.matches || !el.matches(PARA_ALAN)) return;
+  const yeni = paraBicim(el.value); if (yeni &amp;&amp; yeni !== el.value) { el.value = yeni; el.dispatchEvent(new Event(&#x27;input&#x27;, { bubbles: true })); }
+});
 // Kilo: nokta da virgül de ondalık (&quot;3.466&quot; = &quot;3,466&quot; = 3,466 kg)
 const sayiKg = v =&gt; { const n = parseFloat(String(v ?? &#x27;&#x27;).trim().replace(/\s/g, &#x27;&#x27;).replace(&#x27;,&#x27;, &#x27;.&#x27;)); return isFinite(n) &amp;&amp; n &gt; 0 ? n : 0; };
 const esc = s =&gt; String(s ?? &#x27;&#x27;).replace(/&amp;/g, &#x27;&amp;amp;&#x27;).replace(/&quot;/g, &#x27;&amp;quot;&#x27;).replace(/&lt;/g, &#x27;&amp;lt;&#x27;);
@@ -3141,14 +3174,14 @@ const esc = s =&gt; String(s ?? &#x27;&#x27;).replace(/&amp;/g, &#x27;&amp;amp;&
 function kalemleriCiz() {
   $(&#x27;kalemler&#x27;).innerHTML = durum.kalemler.map((k, i) =&gt; `&lt;div class=&quot;kalem&quot;&gt;
     &lt;div class=&quot;giris&quot;&gt;&lt;input data-i=&quot;${i}&quot; data-a=&quot;ad&quot; value=&quot;${esc(k.ad)}&quot; placeholder=&quot;Kalem adı&quot; aria-label=&quot;Kalem adı&quot;&gt;&lt;/div&gt;
-    &lt;div class=&quot;giris&quot;&gt;&lt;input data-i=&quot;${i}&quot; data-a=&quot;tutar&quot; type=&quot;text&quot; inputmode=&quot;decimal&quot; class=&quot;sayi&quot; min=&quot;0&quot; step=&quot;1&quot; value=&quot;${esc(k.tutar)}&quot; aria-label=&quot;Tutar&quot;&gt;&lt;span class=&quot;birim&quot;&gt;₺&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;giris&quot;&gt;&lt;input data-i=&quot;${i}&quot; data-a=&quot;tutar&quot; type=&quot;text&quot; inputmode=&quot;decimal&quot; class=&quot;sayi&quot; min=&quot;0&quot; step=&quot;1&quot; value=&quot;${esc(paraBicim(k.tutar))}&quot; aria-label=&quot;Tutar&quot;&gt;&lt;span class=&quot;birim&quot;&gt;₺&lt;/span&gt;&lt;/div&gt;
     &lt;button class=&quot;sil&quot; data-sil=&quot;${i}&quot; title=&quot;Kalemi sil&quot; aria-label=&quot;Kalemi sil&quot;&gt;×&lt;/button&gt;&lt;/div&gt;`).join(&#x27;&#x27;);
 }
 function etleriCiz() {
   $(&#x27;etler&#x27;).innerHTML = durum.etler.map((k, i) =&gt; `&lt;div class=&quot;et-satir&quot;&gt;
     &lt;div class=&quot;giris ad&quot;&gt;&lt;input data-e=&quot;${i}&quot; data-a=&quot;ad&quot; value=&quot;${esc(k.ad)}&quot; placeholder=&quot;Çeşit (ör. Tranç)&quot; aria-label=&quot;Et çeşidi&quot;&gt;&lt;/div&gt;
     &lt;div class=&quot;giris&quot;&gt;&lt;input data-e=&quot;${i}&quot; data-a=&quot;kg&quot; type=&quot;text&quot; inputmode=&quot;decimal&quot; class=&quot;sayi&quot; min=&quot;0&quot; step=&quot;0.1&quot; value=&quot;${esc(k.kg)}&quot; aria-label=&quot;Kilo&quot;&gt;&lt;span class=&quot;birim&quot;&gt;kg&lt;/span&gt;&lt;/div&gt;
-    &lt;div class=&quot;giris&quot;&gt;&lt;input data-e=&quot;${i}&quot; data-a=&quot;fiyat&quot; type=&quot;text&quot; inputmode=&quot;decimal&quot; class=&quot;sayi&quot; min=&quot;0&quot; step=&quot;1&quot; value=&quot;${esc(k.fiyat)}&quot; aria-label=&quot;Kilo fiyatı&quot;&gt;&lt;span class=&quot;birim&quot;&gt;₺/kg&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;giris&quot;&gt;&lt;input data-e=&quot;${i}&quot; data-a=&quot;fiyat&quot; type=&quot;text&quot; inputmode=&quot;decimal&quot; class=&quot;sayi&quot; min=&quot;0&quot; step=&quot;1&quot; value=&quot;${esc(paraBicim(k.fiyat))}&quot; aria-label=&quot;Kilo fiyatı&quot;&gt;&lt;span class=&quot;birim&quot;&gt;₺/kg&lt;/span&gt;&lt;/div&gt;
     &lt;div class=&quot;et-tutar&quot; id=&quot;etT${i}&quot;&gt;&lt;/div&gt;
     &lt;button class=&quot;sil&quot; data-esil=&quot;${i}&quot; title=&quot;Çeşidi sil&quot; aria-label=&quot;Çeşidi sil&quot;&gt;×&lt;/button&gt;&lt;/div&gt;`).join(&#x27;&#x27;);
 }
@@ -3473,9 +3506,10 @@ function karsilastirma(o) {
   const satirFiyatlari = r =&gt; v.firmalar.map(f =&gt; ({ id: f.id, n: sayi(r.fiyat[f.id]) })).filter(x =&gt; x.n &gt; 0);
   function ciz() {
     const ara = kucukTR($(o.ara).value.trim()), F = v.firmalar;
-    const solKol = malz ? 4 : 3, sagKol = malz ? 1 : 4;
+    const solKol = malz ? 5 : 4, sagKol = malz ? 1 : 4;
     let poz = 0;
-    const bas = `&lt;thead&gt;&lt;tr&gt;&lt;th class=&quot;poz&quot;&gt;${malz ? &#x27;POZ&#x27; : &#x27;#&#x27;}&lt;/th&gt;&lt;th class=&quot;urun&quot;&gt;${malz ? &#x27;ÜRÜN TANIMI&#x27; : &#x27;ÜRÜN&#x27;}&lt;/th&gt;&lt;th class=&quot;olcu&quot;&gt;${malz ? &#x27;ÖLÇÜLER&#x27; : &#x27;PORSİYON / AÇIKLAMA&#x27;}&lt;/th&gt;${malz ? &#x27;&lt;th class=&quot;adet&quot;&gt;ADET&lt;/th&gt;&#x27; : &#x27;&#x27;}
+    const tumSecili = v.bolumler.every(b =&gt; b.satirlar.every(r =&gt; r.sec !== false));
+    const bas = `&lt;thead&gt;&lt;tr&gt;&lt;th class=&quot;sec&quot;&gt;&lt;input type=&quot;checkbox&quot; data-tumu ${tumSecili ? &#x27;checked&#x27; : &#x27;&#x27;} title=&quot;Hepsini seç / kaldır&quot; aria-label=&quot;Hepsini seç&quot;&gt;&lt;/th&gt;&lt;th class=&quot;poz&quot;&gt;${malz ? &#x27;POZ&#x27; : &#x27;#&#x27;}&lt;/th&gt;&lt;th class=&quot;urun&quot;&gt;${malz ? &#x27;ÜRÜN TANIMI&#x27; : &#x27;ÜRÜN&#x27;}&lt;/th&gt;&lt;th class=&quot;olcu&quot;&gt;${malz ? &#x27;ÖLÇÜLER&#x27; : &#x27;PORSİYON / AÇIKLAMA&#x27;}&lt;/th&gt;${malz ? &#x27;&lt;th class=&quot;adet&quot;&gt;ADET&lt;/th&gt;&#x27; : &#x27;&#x27;}
       ${F.map(f =&gt; `&lt;th class=&quot;fiyat&quot;&gt;&lt;div class=&quot;firma-bas&quot;&gt;&lt;input data-firma=&quot;${f.id}&quot; value=&quot;${esc(f.ad)}&quot; placeholder=&quot;Firma adı&quot; aria-label=&quot;Firma adı&quot;&gt;&lt;button class=&quot;kt-x&quot; data-firmasil=&quot;${f.id}&quot; title=&quot;Bu firmayı (sütunu) sil&quot;&gt;✕&lt;/button&gt;&lt;/div&gt;&lt;/th&gt;`).join(&#x27;&#x27;)}
       ${malz ? &#x27;&#x27; : &#x27;&lt;th class=&quot;fiyat&quot;&gt;RAKİP ORT.&lt;/th&gt;&lt;th class=&quot;fiyat&quot;&gt;BENİM FİYATIM&lt;/th&gt;&lt;th class=&quot;fiyat&quot;&gt;FARK&lt;/th&gt;&#x27;}&lt;th class=&quot;islem&quot;&gt;&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;`;
     const govde = v.bolumler.map(b =&gt; {
@@ -3483,16 +3517,16 @@ function karsilastirma(o) {
         poz++;
         if (ara &amp;&amp; !kucukTR(r.ad + &#x27; &#x27; + (r.olcu || &#x27;&#x27;) + &#x27; &#x27; + b.ad).includes(ara)) return &#x27;&#x27;;
         const fl = satirFiyatlari(r), min = fl.length &gt; 1 ? Math.min(...fl.map(x =&gt; x.n)) : null, adet = sayi(r.adet) || 1;
-        return `&lt;tr data-b=&quot;${b.id}&quot; data-r=&quot;${r.id}&quot;&gt;&lt;td class=&quot;poz&quot;&gt;${poz}&lt;/td&gt;
+        return `&lt;tr data-b=&quot;${b.id}&quot; data-r=&quot;${r.id}&quot;${r.sec === false ? &#x27; class=&quot;cikarilan&quot;&#x27; : &#x27;&#x27;}&gt;&lt;td class=&quot;sec&quot;&gt;&lt;input type=&quot;checkbox&quot; data-sec ${r.sec === false ? &#x27;&#x27; : &#x27;checked&#x27;} aria-label=&quot;Yazdırılacaklara dahil et&quot;&gt;&lt;/td&gt;&lt;td class=&quot;poz&quot;&gt;${poz}&lt;/td&gt;
           &lt;td class=&quot;urun&quot;&gt;&lt;textarea data-a=&quot;ad&quot; rows=&quot;1&quot; placeholder=&quot;Ürün tanımı&quot; aria-label=&quot;Ürün tanımı&quot;&gt;${esc(r.ad)}&lt;/textarea&gt;&lt;/td&gt;
           &lt;td class=&quot;olcu&quot;&gt;&lt;textarea data-a=&quot;olcu&quot; rows=&quot;1&quot; placeholder=&quot;${malz ? &#x27;2600*700*850&#x27; : &#x27;100 gr&#x27;}&quot; aria-label=&quot;${malz ? &#x27;Ölçü&#x27; : &#x27;Porsiyon&#x27;}&quot;&gt;${esc(r.olcu || &#x27;&#x27;)}&lt;/textarea&gt;&lt;/td&gt;
           ${malz ? `&lt;td class=&quot;adet&quot;&gt;&lt;input data-a=&quot;adet&quot; inputmode=&quot;decimal&quot; value=&quot;${esc(r.adet ?? &#x27;&#x27;)}&quot; placeholder=&quot;1&quot; aria-label=&quot;Adet&quot;&gt;&lt;/td&gt;` : &#x27;&#x27;}
-          ${F.map(f =&gt; { const n = sayi(r.fiyat[f.id]); return `&lt;td class=&quot;fiyat${min != null &amp;&amp; n === min ? &#x27; enucuz&#x27; : &#x27;&#x27;}&quot; data-fc=&quot;${f.id}&quot;&gt;&lt;input data-fiyat=&quot;${f.id}&quot; inputmode=&quot;decimal&quot; value=&quot;${esc(r.fiyat[f.id] ?? &#x27;&#x27;)}&quot; placeholder=&quot;—&quot; aria-label=&quot;${esc(f.ad)} fiyatı&quot;&gt;${malz &amp;&amp; n &amp;&amp; adet !== 1 ? `&lt;small&gt;× ${adet} = ${fmtTL(n * adet)}&lt;/small&gt;` : &#x27;&#x27;}&lt;/td&gt;`; }).join(&#x27;&#x27;)}
+          ${F.map(f =&gt; { const n = sayi(r.fiyat[f.id]); return `&lt;td class=&quot;fiyat${min != null &amp;&amp; n === min ? &#x27; enucuz&#x27; : &#x27;&#x27;}&quot; data-fc=&quot;${f.id}&quot;&gt;&lt;input data-fiyat=&quot;${f.id}&quot; inputmode=&quot;decimal&quot; value=&quot;${esc(paraBicim(r.fiyat[f.id]))}&quot; placeholder=&quot;—&quot; aria-label=&quot;${esc(f.ad)} fiyatı&quot;&gt;${malz &amp;&amp; n &amp;&amp; adet !== 1 ? `&lt;small&gt;× ${adet} = ${fmtTL(n * adet)}&lt;/small&gt;` : &#x27;&#x27;}&lt;/td&gt;`; }).join(&#x27;&#x27;)}
           ${malz ? &#x27;&#x27; : menuSag(r)}
           &lt;td class=&quot;islem&quot;&gt;&lt;button class=&quot;kt-x&quot; data-satirsil title=&quot;Satırı sil&quot;&gt;✕&lt;/button&gt;&lt;/td&gt;&lt;/tr&gt;`;
       }).join(&#x27;&#x27;);
       const kolon = solKol + F.length + sagKol;
-      return `&lt;tr class=&quot;bolum&quot; data-b=&quot;${b.id}&quot;&gt;&lt;td colspan=&quot;${kolon}&quot;&gt;&lt;div class=&quot;bolum-ic&quot;&gt;&lt;input data-bolum=&quot;${b.id}&quot; value=&quot;${esc(b.ad)}&quot; placeholder=&quot;BÖLÜM ADI&quot; aria-label=&quot;Bölüm adı&quot;&gt;&lt;button class=&quot;kt-urun-ekle&quot; data-satirekle=&quot;${b.id}&quot; type=&quot;button&quot;&gt;＋ ${malz ? &#x27;ürün&#x27; : &#x27;ürün&#x27;}&lt;/button&gt;&lt;button class=&quot;kt-x&quot; data-bolumsil=&quot;${b.id}&quot; title=&quot;Bölümü sil&quot;&gt;🗑&lt;/button&gt;&lt;/div&gt;&lt;/td&gt;&lt;/tr&gt;${satirlar}`;
+      return `&lt;tr class=&quot;bolum&quot; data-b=&quot;${b.id}&quot;&gt;&lt;td colspan=&quot;${kolon}&quot;&gt;&lt;div class=&quot;bolum-ic&quot;&gt;&lt;input type=&quot;checkbox&quot; data-bolumsec=&quot;${b.id}&quot; ${b.satirlar.length &amp;&amp; b.satirlar.every(r =&gt; r.sec !== false) ? &#x27;checked&#x27; : &#x27;&#x27;} title=&quot;Bu bölümün hepsini seç / kaldır&quot; style=&quot;width:20px;height:20px;flex:0 0 20px;accent-color:var(--koz)&quot;&gt;&lt;input data-bolum=&quot;${b.id}&quot; value=&quot;${esc(b.ad)}&quot; placeholder=&quot;BÖLÜM ADI&quot; aria-label=&quot;Bölüm adı&quot;&gt;&lt;button class=&quot;kt-urun-ekle&quot; data-satirekle=&quot;${b.id}&quot; type=&quot;button&quot;&gt;＋ ${malz ? &#x27;ürün&#x27; : &#x27;ürün&#x27;}&lt;/button&gt;&lt;button class=&quot;kt-x&quot; data-bolumsil=&quot;${b.id}&quot; title=&quot;Bölümü sil&quot;&gt;🗑&lt;/button&gt;&lt;/div&gt;&lt;/td&gt;&lt;/tr&gt;${satirlar}`;
     }).join(&#x27;&#x27;);
     $(o.tablo).innerHTML = bas + `&lt;tbody&gt;${govde || `&lt;tr&gt;&lt;td colspan=&quot;${solKol + F.length + sagKol}&quot; style=&quot;padding:16px;color:var(--soluk)&quot;&gt;Henüz bölüm yok. &quot;＋ Bölüm ekle&quot; ile başlayın.&lt;/td&gt;&lt;/tr&gt;`}&lt;/tbody&gt;` + (malz ? `&lt;tfoot&gt;${ayakHtml()}&lt;/tfoot&gt;` : &#x27;&#x27;);
     $(o.tablo).querySelectorAll(&#x27;textarea&#x27;).forEach(boyutla);
@@ -3502,12 +3536,12 @@ function karsilastirma(o) {
     const fl = satirFiyatlari(r), ort = fl.length ? fl.reduce((t, x) =&gt; t + x.n, 0) / fl.length : 0, ben = sayi(r.benim);
     let fark = &#x27;&#x27;, sinif = &#x27;&#x27;;
     if (ort &amp;&amp; ben) { const y = (ben - ort) / ort * 100; sinif = y &lt; -0.5 ? &#x27;dusuk&#x27; : y &gt; 0.5 ? &#x27;yuksek&#x27; : &#x27;&#x27;; fark = (y &gt; 0 ? &#x27;+&#x27; : &#x27;&#x27;) + y.toLocaleString(&#x27;tr-TR&#x27;, { maximumFractionDigits: 1 }) + &#x27;% &#x27; + (y &lt; -0.5 ? &#x27;ucuz&#x27; : y &gt; 0.5 ? &#x27;pahalı&#x27; : &#x27;aynı&#x27;); }
-    return `&lt;td class=&quot;ort&quot; data-ort&gt;${ort ? fmtTL(ort) : &#x27;—&#x27;}&lt;/td&gt;&lt;td class=&quot;fiyat benim&quot;&gt;&lt;input data-a=&quot;benim&quot; inputmode=&quot;decimal&quot; value=&quot;${esc(r.benim || &#x27;&#x27;)}&quot; placeholder=&quot;—&quot; aria-label=&quot;Benim fiyatım&quot;&gt;&lt;/td&gt;&lt;td class=&quot;fark ${sinif}&quot; data-fark&gt;${fark || &#x27;—&#x27;}&lt;/td&gt;`;
+    return `&lt;td class=&quot;ort&quot; data-ort&gt;${ort ? fmtTL(ort) : &#x27;—&#x27;}&lt;/td&gt;&lt;td class=&quot;fiyat benim&quot;&gt;&lt;input data-a=&quot;benim&quot; inputmode=&quot;decimal&quot; value=&quot;${esc(paraBicim(r.benim))}&quot; placeholder=&quot;—&quot; aria-label=&quot;Benim fiyatım&quot;&gt;&lt;/td&gt;&lt;td class=&quot;fark ${sinif}&quot; data-fark&gt;${fark || &#x27;—&#x27;}&lt;/td&gt;`;
   }
-  function firmaToplam() {
+  function firmaToplam(sadeceSecili) {
     return v.firmalar.map(f =&gt; {
       let t = 0, eksik = 0;
-      v.bolumler.forEach(b =&gt; b.satirlar.forEach(r =&gt; { const n = sayi(r.fiyat[f.id]); if (n) t += n * (sayi(r.adet) || 1); else if (String(r.ad || &#x27;&#x27;).trim()) eksik++; }));
+      v.bolumler.forEach(b =&gt; b.satirlar.forEach(r =&gt; { if (sadeceSecili &amp;&amp; r.sec === false) return; const n = sayi(r.fiyat[f.id]); if (n) t += n * (sayi(r.adet) || 1); else if (String(r.ad || &#x27;&#x27;).trim()) eksik++; }));
       return { id: f.id, t, eksik };
     });
   }
@@ -3515,10 +3549,11 @@ function karsilastirma(o) {
     const T = firmaToplam(), tam = T.filter(x =&gt; !x.eksik &amp;&amp; x.t &gt; 0), enU = tam.length &gt; 1 ? Math.min(...tam.map(x =&gt; x.t)) : null, k = sayi(v.kdv) || 0;
     const hucre = (f, x) =&gt; `&lt;td class=&quot;${enU != null &amp;&amp; !x.eksik &amp;&amp; x.t === enU ? &#x27;enucuz&#x27; : &#x27;&#x27;}&quot;&gt;${f(x)}&lt;/td&gt;`;
     const bos = &#x27;&lt;td&gt;&lt;/td&gt;&#x27;;
-    return `&lt;tr&gt;&lt;td class=&quot;etk&quot; colspan=&quot;4&quot;&gt;TOPLAM&lt;/td&gt;${T.map(x =&gt; hucre(y =&gt; y.t ? fmtTL(y.t) + &#x27; TL&#x27; : &#x27;—&#x27;, x)).join(&#x27;&#x27;)}${bos}&lt;/tr&gt;
-      &lt;tr&gt;&lt;td class=&quot;etk&quot; colspan=&quot;4&quot;&gt;KDV %&lt;input class=&quot;kdv-oran&quot; data-kdv value=&quot;${esc(v.kdv)}&quot; inputmode=&quot;decimal&quot; aria-label=&quot;KDV oranı&quot;&gt;&lt;/td&gt;${T.map(x =&gt; hucre(y =&gt; y.t ? fmtTL(y.t * k / 100) + &#x27; TL&#x27; : &#x27;—&#x27;, x)).join(&#x27;&#x27;)}${bos}&lt;/tr&gt;
-      &lt;tr class=&quot;gt&quot;&gt;&lt;td class=&quot;etk&quot; colspan=&quot;4&quot;&gt;G.TOPLAM&lt;/td&gt;${T.map(x =&gt; hucre(y =&gt; y.t ? fmtTL(y.t * (1 + k / 100)) + &#x27; TL&#x27; : &#x27;—&#x27;, x)).join(&#x27;&#x27;)}${bos}&lt;/tr&gt;
-      ${T.some(x =&gt; x.eksik) ? `&lt;tr class=&quot;eksik&quot;&gt;&lt;td class=&quot;etk&quot; colspan=&quot;4&quot; style=&quot;color:#B45309&quot;&gt;Fiyat vermediği ürün&lt;/td&gt;${T.map(x =&gt; `&lt;td&gt;${x.eksik ? x.eksik + &#x27; ürün eksik&#x27; : &#x27;✓ tam&#x27;}&lt;/td&gt;`).join(&#x27;&#x27;)}${bos}&lt;/tr&gt;` : &#x27;&#x27;}`;
+    return `&lt;tr&gt;&lt;td class=&quot;etk&quot; colspan=&quot;5&quot;&gt;TOPLAM&lt;/td&gt;${T.map(x =&gt; hucre(y =&gt; y.t ? fmtTL(y.t) + &#x27; TL&#x27; : &#x27;—&#x27;, x)).join(&#x27;&#x27;)}${bos}&lt;/tr&gt;
+      &lt;tr&gt;&lt;td class=&quot;etk&quot; colspan=&quot;5&quot;&gt;KDV %&lt;input class=&quot;kdv-oran&quot; data-kdv value=&quot;${esc(v.kdv)}&quot; inputmode=&quot;decimal&quot; aria-label=&quot;KDV oranı&quot;&gt;&lt;/td&gt;${T.map(x =&gt; hucre(y =&gt; y.t ? fmtTL(y.t * k / 100) + &#x27; TL&#x27; : &#x27;—&#x27;, x)).join(&#x27;&#x27;)}${bos}&lt;/tr&gt;
+      &lt;tr class=&quot;gt&quot;&gt;&lt;td class=&quot;etk&quot; colspan=&quot;5&quot;&gt;G.TOPLAM&lt;/td&gt;${T.map(x =&gt; hucre(y =&gt; y.t ? fmtTL(y.t * (1 + k / 100)) + &#x27; TL&#x27; : &#x27;—&#x27;, x)).join(&#x27;&#x27;)}${bos}&lt;/tr&gt;
+      ${v.bolumler.some(b =&gt; b.satirlar.some(r =&gt; r.sec === false)) ? `&lt;tr class=&quot;secilen&quot;&gt;&lt;td class=&quot;etk&quot; colspan=&quot;5&quot; style=&quot;color:#7A4A00&quot;&gt;Sadece seçilenler (KDV dahil)&lt;/td&gt;${firmaToplam(true).map(x =&gt; `&lt;td&gt;${x.t ? fmtTL(x.t * (1 + k / 100)) + &#x27; TL&#x27; : &#x27;—&#x27;}&lt;/td&gt;`).join(&#x27;&#x27;)}${bos}&lt;/tr&gt;` : &#x27;&#x27;}
+      ${T.some(x =&gt; x.eksik) ? `&lt;tr class=&quot;eksik&quot;&gt;&lt;td class=&quot;etk&quot; colspan=&quot;5&quot; style=&quot;color:#B45309&quot;&gt;Fiyat vermediği ürün&lt;/td&gt;${T.map(x =&gt; `&lt;td&gt;${x.eksik ? x.eksik + &#x27; ürün eksik&#x27; : &#x27;✓ tam&#x27;}&lt;/td&gt;`).join(&#x27;&#x27;)}${bos}&lt;/tr&gt;` : &#x27;&#x27;}`;
   }
   function ozetCiz() {
     if (malz) {
@@ -3566,6 +3601,41 @@ function karsilastirma(o) {
     }
     ozetCiz();
   }
+  $(o.tablo).addEventListener(&#x27;change&#x27;, e =&gt; {
+    const el = e.target; if (el.type !== &#x27;checkbox&#x27;) return;
+    if (el.hasAttribute(&#x27;data-tumu&#x27;)) v.bolumler.forEach(b =&gt; b.satirlar.forEach(r =&gt; r.sec = el.checked));
+    else if (el.dataset.bolumsec) { const b = v.bolumler.find(x =&gt; x.id === el.dataset.bolumsec); if (b) b.satirlar.forEach(r =&gt; r.sec = el.checked); }
+    else if (el.hasAttribute(&#x27;data-sec&#x27;)) { const tr = el.closest(&#x27;tr[data-r]&#x27;), b = v.bolumler.find(x =&gt; x.id === tr.dataset.b), r = b &amp;&amp; b.satirlar.find(x =&gt; x.id === tr.dataset.r); if (r) r.sec = el.checked; }
+    else return;
+    const y = window.scrollY; ciz(); window.scrollTo(0, y); kaydet();
+  });
+  // Yazdır: sadece işaretli satırlar (boş bölümler atlanır), toplamlar da sadece seçilenlerden
+  $(o.yazdirBtn).addEventListener(&#x27;click&#x27;, () =&gt; {
+    const F = v.firmalar, k = sayi(v.kdv) || 0;
+    const bolumler = v.bolumler.map(b =&gt; ({ ad: b.ad, satirlar: b.satirlar.filter(r =&gt; r.sec !== false &amp;&amp; (String(r.ad || &#x27;&#x27;).trim() || F.some(f =&gt; sayi(r.fiyat[f.id])))) })).filter(b =&gt; b.satirlar.length);
+    if (!bolumler.length) { alert(&#x27;Yazdırmak için en az bir satırı işaretleyin.&#x27;); return; }
+    let poz = 0;
+    const kol = (malz ? 4 : 3) + F.length + (malz ? 0 : 3);
+    const govde = bolumler.map(b =&gt; `&lt;tr class=&quot;b&quot;&gt;&lt;td colspan=&quot;${kol}&quot;&gt;${esc(b.ad || &#x27;&#x27;)}&lt;/td&gt;&lt;/tr&gt;` + b.satirlar.map(r =&gt; {
+      poz++; const fl = F.map(f =&gt; sayi(r.fiyat[f.id])), gec = fl.filter(n =&gt; n &gt; 0), min = gec.length &gt; 1 ? Math.min(...gec) : null;
+      const sag = malz ? &#x27;&#x27; : (() =&gt; { const ort = gec.length ? gec.reduce((a, c) =&gt; a + c, 0) / gec.length : 0, ben = sayi(r.benim); const y = ort &amp;&amp; ben ? (ben - ort) / ort * 100 : null;
+        return `&lt;td class=&quot;n&quot;&gt;${ort ? fmtTL(ort) : &#x27;—&#x27;}&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;&lt;b&gt;${ben ? fmtTL(ben) : &#x27;—&#x27;}&lt;/b&gt;&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;${y == null ? &#x27;—&#x27; : (y &gt; 0 ? &#x27;+&#x27; : &#x27;&#x27;) + y.toLocaleString(&#x27;tr-TR&#x27;, { maximumFractionDigits: 1 }) + &#x27;%&#x27;}&lt;/td&gt;`; })();
+      return `&lt;tr&gt;&lt;td class=&quot;c&quot;&gt;${poz}&lt;/td&gt;&lt;td&gt;${esc(r.ad || &#x27;&#x27;)}&lt;/td&gt;&lt;td&gt;${esc(r.olcu || &#x27;&#x27;)}&lt;/td&gt;${malz ? `&lt;td class=&quot;c&quot;&gt;${esc(r.adet || &#x27;1&#x27;)}&lt;/td&gt;` : &#x27;&#x27;}${fl.map(n =&gt; `&lt;td class=&quot;n${min != null &amp;&amp; n === min ? &#x27; u&#x27; : &#x27;&#x27;}&quot;&gt;${n ? fmtTL(n) : &#x27;—&#x27;}&lt;/td&gt;`).join(&#x27;&#x27;)}${sag}&lt;/tr&gt;`;
+    }).join(&#x27;&#x27;)).join(&#x27;&#x27;);
+    let ayak = &#x27;&#x27;;
+    if (malz) {
+      const T = F.map(f =&gt; { let t = 0; bolumler.forEach(b =&gt; b.satirlar.forEach(r =&gt; { const n = sayi(r.fiyat[f.id]); if (n) t += n * (sayi(r.adet) || 1); })); return t; });
+      const sat = (etk, f, cls = &#x27;&#x27;) =&gt; `&lt;tr class=&quot;${cls}&quot;&gt;&lt;td colspan=&quot;4&quot; class=&quot;n&quot;&gt;${etk}&lt;/td&gt;${T.map(t =&gt; `&lt;td class=&quot;n&quot;&gt;${t ? f(t) + &#x27; TL&#x27; : &#x27;—&#x27;}&lt;/td&gt;`).join(&#x27;&#x27;)}&lt;/tr&gt;`;
+      ayak = `&lt;tfoot&gt;${sat(&#x27;TOPLAM&#x27;, t =&gt; fmtTL(t))}${sat(&#x27;KDV %&#x27; + esc(v.kdv), t =&gt; fmtTL(t * k / 100))}${sat(&#x27;G.TOPLAM&#x27;, t =&gt; fmtTL(t * (1 + k / 100)), &#x27;gt&#x27;)}&lt;/tfoot&gt;`;
+    }
+    const baslik = malz ? &#x27;Malzeme ve ekipman fiyat listesi&#x27; : &#x27;Menü ve rakip fiyatları&#x27;;
+    $(&#x27;baskiAlani&#x27;).innerHTML = `&lt;h1&gt;Yirmibeşoğlu Et — ${baslik}&lt;/h1&gt;&lt;div class=&quot;alt&quot;&gt;${new Date().toLocaleDateString(&#x27;tr-TR&#x27;)} · ${poz} kalem&lt;/div&gt;
+      &lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;${malz ? &#x27;POZ&#x27; : &#x27;#&#x27;}&lt;/th&gt;&lt;th&gt;${malz ? &#x27;ÜRÜN TANIMI&#x27; : &#x27;ÜRÜN&#x27;}&lt;/th&gt;&lt;th&gt;${malz ? &#x27;ÖLÇÜLER&#x27; : &#x27;PORSİYON&#x27;}&lt;/th&gt;${malz ? &#x27;&lt;th&gt;ADET&lt;/th&gt;&#x27; : &#x27;&#x27;}${F.map(f =&gt; `&lt;th&gt;${esc(f.ad || &#x27;Firma&#x27;)}&lt;/th&gt;`).join(&#x27;&#x27;)}${malz ? &#x27;&#x27; : &#x27;&lt;th&gt;RAKİP ORT.&lt;/th&gt;&lt;th&gt;BENİM FİYATIM&lt;/th&gt;&lt;th&gt;FARK&lt;/th&gt;&#x27;}&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;${govde}&lt;/tbody&gt;${ayak}&lt;/table&gt;`;
+    document.body.classList.add(&#x27;baski-modu&#x27;);
+    const bitir = () =&gt; { document.body.classList.remove(&#x27;baski-modu&#x27;); window.removeEventListener(&#x27;afterprint&#x27;, bitir); };
+    window.addEventListener(&#x27;afterprint&#x27;, bitir);
+    window.print(); setTimeout(bitir, 500);
+  });
   $(o.tablo).addEventListener(&#x27;click&#x27;, e =&gt; {
     const b = e.target.closest(&#x27;button&#x27;); if (!b) return;
     const onay = (et) =&gt; { if (b.dataset.onay === &#x27;1&#x27;) return true; b.dataset.onay = &#x27;1&#x27;; const eski = b.textContent; b.textContent = et; setTimeout(() =&gt; { if (b.isConnected) { b.dataset.onay = &#x27;&#x27;; b.textContent = eski; } }, 3000); return false; };
@@ -3594,7 +3664,7 @@ const MAYAPAZ = [
   [&#x27;GİRİŞ ÖN HAT&#x27;, [[&#x27;ÖN SALATA BAR HATTI 2 KAPILI BUZDOLABI -0 +8, ÜZERİ 1/6-150 – 6 ADET GN KÜVETLİ (ÖZEL ÜRETİM)&#x27;, &#x27;1200*700*850&#x27;, 1, &#x27;52.500&#x27;], [&#x27;BENMARİ PİLAVLIK VE ÇORBALIK SULU SİSTEM ELEKTRİKLİ TEK KAZAN (ÖZEL ÜRETİM)&#x27;, &#x27;700*700*850&#x27;, 1, &#x27;44.500&#x27;], [&#x27;PLEYT ISITICI SİSTEM 2.2MM TEZGAHA MONTELİ, ALT TABAN RAFLI YALITIMLI (ÖZEL ÜRETİM)&#x27;, &#x27;500*700*850&#x27;, 1, &#x27;53.500&#x27;], [&#x27;SERVİS İLE KASA TEZGAHI TEK TABAN VE ARA RAFLI, TEK ÇEKMECELİ, ÖNÜ YÜKSELTİLMİŞ KASA DETAYI (ÖZEL ÜRETİM)&#x27;, &#x27;1100*700*850&#x27;, 1, &#x27;38.500&#x27;], [&#x27;DEKORATİF LAMBRİ CAM KENARI LED AYDINLATMALI PASLANMAZ BAZALI (ÖZEL ÜRETİM) — renk/model belirlenecek&#x27;, &#x27;220 CM&#x27;, 1, &#x27;17.500&#x27;], [&#x27;DEKORATİF ÖN HAT LAMBRİ LED AYDINLATMALI PASLANMAZ BAZALI (ÖZEL ÜRETİM) — salatbar + benmari ve ısıtıcı + servis ve kasa bölümü&#x27;, &#x27;350 CM&#x27;, 1, &#x27;34.500&#x27;]]],
   [&#x27;ARKA MUTFAK&#x27;, [[&#x27;DOLAPLI ÇALIŞMA TEZGAHI TABAN VE ARA RAFLI SÜRGÜ KAPILI, ÜZERİ YARI KIRMIZI ET PLASTİKLİ (ÖZEL ÜRETİM)&#x27;, &#x27;1400 CM&#x27;, 1, &#x27;38.600&#x27;], [&#x27;TEKLİ EVYE DOLAPLI&#x27;, &#x27;600 CM&#x27;, 1, &#x27;26.700&#x27;], [&#x27;DOLAPLI ÇALIŞMA TEZGAHI TABAN VE ARA RAFLI SÜRGÜ KAPILI, YARI SEBZE HAZIRLIK BÖLÜMÜ (ÖZEL ÜRETİM)&#x27;, &#x27;1200 CM&#x27;, 1, &#x27;34.700&#x27;], [&#x27;TEKLİ EVYE, SOL BULAŞIK MAKİNE GİRİŞ YERİ 500*500 EVYE&#x27;, &#x27;1380 CM&#x27;, 1, &#x27;33.500&#x27;], [&#x27;4 KATLI ETAJER&#x27;, &#x27;900 CM&#x27;, 1, &#x27;22.290&#x27;], [&#x27;SET ÜSTÜ 2\&#x27;Lİ OCAK&#x27;, &#x27;38 CM SNACK SERİSİ&#x27;, 1, &#x27;17.500&#x27;], [&#x27;TEKLİ FRİTÖZ 8 LİTRE ELEKTRİKLİ&#x27;, &#x27;38 CM SNACK SERİSİ&#x27;, 1, &#x27;24.500&#x27;]]],
 ];
-const ML_TABLO = karsilastirma({ anahtar: &#x27;doner_malzeme_tablo&#x27;, tablo: &#x27;mlTablo&#x27;, toplam: &#x27;mlToplam&#x27;, durum: &#x27;mlDurum&#x27;, ara: &#x27;mlAra&#x27;, firmaBtn: &#x27;mlFirma&#x27;, bolumBtn: &#x27;mlBolum&#x27;, tur: &#x27;malzeme&#x27;,
+const ML_TABLO = karsilastirma({ anahtar: &#x27;doner_malzeme_tablo&#x27;, tablo: &#x27;mlTablo&#x27;, toplam: &#x27;mlToplam&#x27;, durum: &#x27;mlDurum&#x27;, ara: &#x27;mlAra&#x27;, firmaBtn: &#x27;mlFirma&#x27;, bolumBtn: &#x27;mlBolum&#x27;, yazdirBtn: &#x27;mlYazdir&#x27;, tur: &#x27;malzeme&#x27;,
   ilkVeri: async () =&gt; {
     const eski = eskiyiTasi(await ortakOku(&#x27;doner_malzemeler&#x27;), true);
     const f = { id: yeniId(), ad: &#x27;MAYAPAZ HGM&#x27; }, f2 = { id: yeniId(), ad: &#x27;&#x27; };
@@ -3602,7 +3672,7 @@ const ML_TABLO = karsilastirma({ anahtar: &#x27;doner_malzeme_tablo&#x27;, tablo
     if (eski) { eski.firmalar.forEach(x =&gt; mayapaz.firmalar.splice(mayapaz.firmalar.length - 1, 0, x)); mayapaz.bolumler.push(...eski.bolumler); }
     return mayapaz;
   } });
-const MN_TABLO = karsilastirma({ anahtar: &#x27;doner_menu_tablo&#x27;, tablo: &#x27;mnTablo&#x27;, toplam: &#x27;mnToplam&#x27;, durum: &#x27;mnDurum&#x27;, ara: &#x27;mnAra&#x27;, firmaBtn: &#x27;mnFirma&#x27;, bolumBtn: &#x27;mnBolum&#x27;, tur: &#x27;menu&#x27;,
+const MN_TABLO = karsilastirma({ anahtar: &#x27;doner_menu_tablo&#x27;, tablo: &#x27;mnTablo&#x27;, toplam: &#x27;mnToplam&#x27;, durum: &#x27;mnDurum&#x27;, ara: &#x27;mnAra&#x27;, firmaBtn: &#x27;mnFirma&#x27;, bolumBtn: &#x27;mnBolum&#x27;, yazdirBtn: &#x27;mnYazdir&#x27;, tur: &#x27;menu&#x27;,
   ilkVeri: async () =&gt; eskiyiTasi(await ortakOku(&#x27;doner_menu&#x27;), false) || { firmalar: [{ id: yeniId(), ad: &#x27;&#x27; }, { id: yeniId(), ad: &#x27;&#x27; }], kdv: 20, bolumler: [{ id: yeniId(), ad: &#x27;DÖNERLER&#x27;, satirlar: [{ id: yeniId(), ad: &#x27;Lavaş döner&#x27;, olcu: &#x27;100 gr&#x27;, adet: &#x27;&#x27;, fiyat: {} }] }] } });
 window.malzemeMenuYenile = async () =&gt; { await ML_TABLO.yenile(); await MN_TABLO.yenile(); };
 // Sekmeler
