@@ -1,4 +1,4 @@
-<!-- SURUM-V201-DONER-MALZEME-MENU --><!DOCTYPE html>
+<!-- SURUM-V202-DONER-TEKLIF-TABLOSU --><!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -2902,44 +2902,57 @@ tr:last-child td{border-bottom:0}
 .rozet{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;background:#F6E3E6;color:#7A1424;margin-left:6px;white-space:nowrap}
 #oKisiTablo td:first-child{font-weight:600}
 @media(max-width:700px){.o-tablo thead{display:none}.o-tablo tr{display:grid;padding-block:10px;border-bottom:1px solid var(--cizgi)}.o-tablo td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start!important}.o-tablo td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soluk);font-size:13px}.o-tablo td:empty{display:none}.o-tablo tfoot td{padding-inline-start:0}.o-tablo tfoot td::before{display:none}}
-/* ===== Malzeme listesi &amp; Menü ===== */
-.ml{max-width:1200px;margin:0 auto;padding:22px 20px 40px}
+/* ===== Malzeme listesi &amp; Menü (karşılaştırma tablosu) ===== */
+.ml{max-width:1500px;margin:0 auto;padding:22px 20px 40px}
 .ml-ust{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
 .ml-ust h2{font-family:Archivo,Inter,sans-serif;font-size:clamp(22px,2.4vw,30px);margin:0;color:var(--koz)}
-.ml-ust p{margin:4px 0 0;color:var(--soluk);font-size:15px}
-.ml-ara{border:1px solid var(--cizgi);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;min-width:220px;background:#fff}
-.ml-satirlar{display:flex;flex-direction:column;gap:10px}
-.ml-sat{background:var(--kart);border:1px solid var(--cizgi);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:minmax(170px,1.1fr) minmax(0,3fr) auto;gap:12px;align-items:start}
-.ml-sat .ad{display:flex;flex-direction:column;gap:6px}
-.ml-sat input{font:inherit;font-size:15.5px;border:1px solid var(--cizgi);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink);min-width:0;width:100%}
-.ml-sat .ad input:first-child{font-weight:700;font-size:16.5px}
-.ml-fiyatlar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.ml-f{display:grid;grid-template-columns:auto 96px minmax(90px,150px) auto;gap:6px;align-items:center;border:1px solid var(--cizgi);border-radius:12px;padding:6px 8px;background:#FBF7F7}
-.ml-f.secili{border-color:#16A34A;background:#F0FDF4}
-.ml-f.ucuz .ml-etiket{display:inline}
-.ml-f input{padding:6px 8px;font-size:15px}
-.ml-f input[data-a=fiyat]{text-align:right;font-weight:700}
-.ml-f label{display:flex;align-items:center;min-height:32px;cursor:pointer;margin:0}
-.ml-f input[type=radio]{width:20px;height:20px;accent-color:#16A34A;margin:0}
-.ml-x{border:0;background:transparent;color:var(--soluk);font-size:17px;min-height:32px;padding:0 6px;cursor:pointer}
-.ml-x:hover{color:#B91C1C}
-.ml-ekle-f{border:1px dashed var(--cizgi);background:transparent;color:var(--koz);font-weight:700;min-height:44px;padding:6px 12px;border-radius:12px}
-.ml-sag{display:flex;flex-direction:column;gap:6px;align-items:flex-end;text-align:right;font-size:14px;color:var(--soluk);min-width:150px}
-.ml-sag b{font-size:18px;color:var(--ink)}
-.ml-yeni{margin-top:12px;border:2px dashed var(--cizgi);background:#fff;color:var(--koz);font-weight:800;font-size:16px;min-height:52px;width:100%;border-radius:14px}
-.ml-toplam{margin-top:16px;background:var(--koz);color:#fff;border-radius:18px;padding:18px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-.ml-toplam div span{display:block;font-size:13.5px;opacity:.8}.ml-toplam div b{font-family:Archivo,Inter,sans-serif;font-size:26px}
-.ml-firmalar{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
-.ml-firmalar span{border:1px solid var(--cizgi);background:#fff;border-radius:999px;padding:6px 12px;font-size:14px}
+.ml-ust p{margin:4px 0 0;color:var(--soluk);font-size:15px;max-width:760px}
+.ml-arac{display:flex;gap:8px;flex-wrap:wrap}
+.ml-ara{border:1px solid var(--cizgi);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;min-width:200px;background:#fff}
+.ml-btn{border:1px solid var(--koz);background:#fff;color:var(--koz);font-weight:700;min-height:44px;padding:8px 14px;font-size:15px}
+.ml-btn:hover{background:var(--koz);color:#fff}
+.kt-kap{overflow-x:auto;border:1px solid var(--cizgi);border-radius:16px;background:#fff}
+.kt{border-collapse:collapse;width:100%;font-size:14.5px;min-width:760px}
+.kt th,.kt td{border:1px solid var(--cizgi);padding:0;vertical-align:middle}
+.kt thead th{background:var(--koz);color:#fff;font-weight:700;padding:8px 8px;font-size:13.5px;text-align:center;position:sticky;top:0;z-index:1}
+.kt input,.kt textarea{font:inherit;border:0;background:transparent;color:var(--ink);width:100%;padding:8px 9px;min-width:0;border-radius:0}
+.kt textarea{resize:none;min-height:40px;line-height:1.35;display:block;overflow:hidden;field-sizing:content}
+.kt input:focus,.kt textarea:focus{outline:2px solid var(--ates);outline-offset:-2px;background:#FFF9F9}
+.kt .poz{width:44px;text-align:center;color:var(--soluk);font-weight:700}
+.kt .urun{min-width:260px}
+.kt .olcu{width:150px}.kt .adet{width:64px}.kt .adet input{text-align:center}
+.kt .fiyat{min-width:150px;width:160px}
+.kt thead th.poz{color:#fff}
+.kt tfoot td{white-space:nowrap}
+.kt .fiyat input{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.kt .fiyat small{display:block;text-align:right;padding:0 9px 5px;color:var(--soluk);font-size:11.5px;margin-top:-4px}
+.kt td.enucuz{background:#DCFCE7}.kt td.enucuz input{color:#15803D}
+.kt .islem{width:40px;text-align:center}
+.kt-x{border:0;background:transparent;color:var(--soluk);font-size:15px;min-height:36px;min-width:36px;padding:0;cursor:pointer;border-radius:8px}
+.kt-x:hover{color:#B91C1C;background:#FEE2E2}
+.kt thead .firma-bas{display:flex;align-items:center;gap:2px}
+.kt thead .firma-bas input{color:#fff;font-weight:800;font-size:13px;text-align:center;padding:5px 4px;background:rgba(255,255,255,.12);border-radius:6px}
+.kt thead .firma-bas input::placeholder{color:rgba(255,255,255,.7)}
+.kt thead .kt-x{color:rgba(255,255,255,.75)}.kt thead .kt-x:hover{color:#fff;background:rgba(255,255,255,.18)}
+.kt tr.bolum td{background:#F6EEEF;padding:2px 6px}
+.kt tr.bolum .bolum-ic{display:flex;align-items:center;gap:8px}
+.kt tr.bolum input{font-family:Archivo,Inter,sans-serif;font-weight:800;font-size:16px;text-align:center;color:var(--koz);letter-spacing:.02em}
+.kt-urun-ekle{border:1px dashed var(--cizgi);background:#fff;color:var(--koz);font-weight:700;font-size:13.5px;min-height:34px;padding:2px 10px;white-space:nowrap;border-radius:10px}
+.kt tfoot td{background:#FBF5F6;font-weight:800;padding:9px 9px;text-align:right;font-variant-numeric:tabular-nums}
+.kt tfoot td.etk{text-align:right;color:var(--koz)}
+.kt tfoot tr.gt td{background:var(--koz);color:#fff;font-size:16px}.kt tfoot tr.gt td.etk{color:#fff}
+.kt tfoot tr.eksik td{font-weight:600;color:#B45309;font-size:12.5px;background:#FFFBEB}
+.kt tfoot td.enucuz{background:#16A34A;color:#fff}
+.kt tfoot .kdv-oran{width:54px;display:inline-block;text-align:center;border:1px solid var(--cizgi);border-radius:6px;padding:2px 4px;background:#fff;font-weight:800}
+.kt .benim input{font-weight:800;color:var(--koz);text-align:right}
+.kt .ort{text-align:right;padding:8px 9px;font-weight:700;color:var(--soluk);white-space:nowrap}
+.kt .fark{text-align:right;padding:8px 9px;font-weight:800;white-space:nowrap;font-size:13.5px}
+.kt .fark.dusuk{color:#15803D}.kt .fark.yuksek{color:#B91C1C}
+.ml-toplam{margin-top:14px;background:var(--koz);color:#fff;border-radius:18px;padding:16px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.ml-toplam div span{display:block;font-size:13.5px;opacity:.82}.ml-toplam div b{font-family:Archivo,Inter,sans-serif;font-size:24px}
+.ml-toplam:empty{display:none}
 .ml-durum{font-size:13.5px;color:var(--soluk);margin-top:10px}
-.mn-oz{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
-.mn-benim span{display:block;font-size:12.5px;color:var(--koz);font-weight:700;margin-bottom:3px}
-@media(max-width:760px){.mn-oz{align-items:flex-start}}
-.mn-fark{font-weight:800}.mn-fark.dusuk{color:#15803D}.mn-fark.yuksek{color:#B91C1C}
-.mn-benim input{font-weight:800!important;font-size:18px!important;text-align:right;border-color:var(--koz)!important}
-.ml-f.rakip{grid-template-columns:minmax(110px,170px) 96px auto}
-@media(max-width:760px){.ml-sat{grid-template-columns:1fr}.ml-sag{align-items:flex-start;text-align:left}}
-@media print{.ml-ara,.ml-yeni,.ml-ekle-f,.ml-x{display:none!important}}
+@media print{.ml-arac,.kt-x,.kt-urun-ekle,.ml-durum{display:none!important}.kt-kap{overflow:visible;border:0}.kt{font-size:11px;min-width:0}}
 /* ===== Yapılacaklar ===== */
 .y-wa{margin-top:10px;background:#25D366;color:#fff;border:0;font-weight:700;padding:10px 16px;min-height:44px;font-size:15px}
 .y-wa:hover{background:#1EBE5A}
@@ -3038,19 +3051,16 @@ tr:last-child td{border-bottom:0}
   &lt;/aside&gt;
 &lt;/main&gt;
 &lt;section id=&quot;malzBolum&quot; class=&quot;ml&quot; hidden&gt;
-  &lt;div class=&quot;ml-ust&quot;&gt;&lt;div&gt;&lt;h2&gt;Malzeme listesi&lt;/h2&gt;&lt;p&gt;Her malzemeye istediğiniz kadar fiyat ve firma ekleyin. Yeşil işaretli fiyat toplama girer (başta en ucuz seçili).&lt;/p&gt;&lt;/div&gt;
-    &lt;input class=&quot;ml-ara&quot; id=&quot;mlAra&quot; type=&quot;search&quot; placeholder=&quot;🔍 Malzeme ya da firma ara&quot;&gt;&lt;/div&gt;
-  &lt;div class=&quot;ml-satirlar&quot; id=&quot;mlListe&quot;&gt;&lt;/div&gt;
-  &lt;button class=&quot;ml-yeni&quot; id=&quot;mlYeni&quot; type=&quot;button&quot;&gt;＋ Malzeme ekle&lt;/button&gt;
+  &lt;div class=&quot;ml-ust&quot;&gt;&lt;div&gt;&lt;h2&gt;Malzeme ve ekipman fiyat listesi&lt;/h2&gt;&lt;p&gt;Solda ürün ve özellikleri, sağda her firma bir sütun. Her satırda en ucuz fiyat yeşil; altta her firmanın toplamı, KDV&#x27;si ve genel toplamı.&lt;/p&gt;&lt;/div&gt;
+    &lt;div class=&quot;ml-arac&quot;&gt;&lt;input class=&quot;ml-ara&quot; id=&quot;mlAra&quot; type=&quot;search&quot; placeholder=&quot;🔍 Ürün ara&quot;&gt;&lt;button class=&quot;ml-btn&quot; id=&quot;mlFirma&quot; type=&quot;button&quot;&gt;＋ Firma ekle&lt;/button&gt;&lt;button class=&quot;ml-btn&quot; id=&quot;mlBolum&quot; type=&quot;button&quot;&gt;＋ Bölüm ekle&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;kt-kap&quot;&gt;&lt;table class=&quot;kt&quot; id=&quot;mlTablo&quot;&gt;&lt;/table&gt;&lt;/div&gt;
   &lt;div class=&quot;ml-toplam&quot; id=&quot;mlToplam&quot;&gt;&lt;/div&gt;
-  &lt;div class=&quot;ml-firmalar&quot; id=&quot;mlFirmalar&quot;&gt;&lt;/div&gt;
   &lt;div class=&quot;ml-durum&quot; id=&quot;mlDurum&quot;&gt;&lt;/div&gt;
 &lt;/section&gt;
 &lt;section id=&quot;menuBolum&quot; class=&quot;ml&quot; hidden&gt;
-  &lt;div class=&quot;ml-ust&quot;&gt;&lt;div&gt;&lt;h2&gt;Menü ve rakip fiyatları&lt;/h2&gt;&lt;p&gt;Ürünü yazın, rakip firmaların fiyatlarını ekleyin, sonra kendi fiyatınızı belirleyin.&lt;/p&gt;&lt;/div&gt;
-    &lt;input class=&quot;ml-ara&quot; id=&quot;mnAra&quot; type=&quot;search&quot; placeholder=&quot;🔍 Ürün ya da firma ara&quot;&gt;&lt;/div&gt;
-  &lt;div class=&quot;ml-satirlar&quot; id=&quot;mnListe&quot;&gt;&lt;/div&gt;
-  &lt;button class=&quot;ml-yeni&quot; id=&quot;mnYeni&quot; type=&quot;button&quot;&gt;＋ Menü ürünü ekle&lt;/button&gt;
+  &lt;div class=&quot;ml-ust&quot;&gt;&lt;div&gt;&lt;h2&gt;Menü ve rakip fiyatları&lt;/h2&gt;&lt;p&gt;Solda ürün, sağda her rakip firma bir sütun. En sağda rakip ortalaması, sizin fiyatınız ve farkı.&lt;/p&gt;&lt;/div&gt;
+    &lt;div class=&quot;ml-arac&quot;&gt;&lt;input class=&quot;ml-ara&quot; id=&quot;mnAra&quot; type=&quot;search&quot; placeholder=&quot;🔍 Ürün ara&quot;&gt;&lt;button class=&quot;ml-btn&quot; id=&quot;mnFirma&quot; type=&quot;button&quot;&gt;＋ Rakip firma ekle&lt;/button&gt;&lt;button class=&quot;ml-btn&quot; id=&quot;mnBolum&quot; type=&quot;button&quot;&gt;＋ Bölüm ekle&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;kt-kap&quot;&gt;&lt;table class=&quot;kt&quot; id=&quot;mnTablo&quot;&gt;&lt;/table&gt;&lt;/div&gt;
   &lt;div class=&quot;ml-toplam&quot; id=&quot;mnToplam&quot;&gt;&lt;/div&gt;
   &lt;div class=&quot;ml-durum&quot; id=&quot;mnDurum&quot;&gt;&lt;/div&gt;
 &lt;/section&gt;
@@ -3446,131 +3456,155 @@ const yeniId = () =&gt; &#x27;x&#x27; + Date.now().toString(36) + Math.random().
 const gecik = (f, ms = 700) =&gt; { let t; return (...a) =&gt; { clearTimeout(t); t = setTimeout(() =&gt; f(...a), ms); }; };
 const kucukTR = t =&gt; String(t || &#x27;&#x27;).toLocaleLowerCase(&#x27;tr-TR&#x27;);
 
-// ===== 🧾 Malzeme listesi =====
-const ML_ANAHTAR = &#x27;doner_malzemeler&#x27;;
-let ml = { liste: [] }, mlYaziyor = false;
-async function mlYukle() { const d = await ortakOku(ML_ANAHTAR); ml = d &amp;&amp; Array.isArray(d.liste) ? d : { liste: [] }; }
-const mlKaydetGecik = gecik(async () =&gt; { $(&#x27;mlDurum&#x27;).textContent = await ortakYaz(ML_ANAHTAR, ml); mlYaziyor = false; });
-function mlKaydet() { mlYaziyor = true; $(&#x27;mlDurum&#x27;).textContent = &#x27;Kaydediliyor…&#x27;; mlKaydetGecik(); }
-function mlSecili(m) {   // seçili fiyat; seçilmemişse en ucuz
-  const f = m.fiyatlar.filter(x =&gt; sayi(x.fiyat) &gt; 0);
-  return f.find(x =&gt; x.id === m.secili) || f.sort((a, b) =&gt; sayi(a.fiyat) - sayi(b.fiyat))[0] || null;
-}
-function mlCiz() {
-  const ara = kucukTR($(&#x27;mlAra&#x27;).value.trim());
-  $(&#x27;mlListe&#x27;).innerHTML = ml.liste.map(m =&gt; {
-    if (ara &amp;&amp; !kucukTR(m.ad + &#x27; &#x27; + m.fiyatlar.map(f =&gt; f.firma).join(&#x27; &#x27;)).includes(ara)) return &#x27;&#x27;;
-    const sec = mlSecili(m), gecerli = m.fiyatlar.filter(x =&gt; sayi(x.fiyat) &gt; 0).map(x =&gt; sayi(x.fiyat)), enUcuz = gecerli.length ? Math.min(...gecerli) : 0;
-    return `&lt;div class=&quot;ml-sat&quot; data-id=&quot;${m.id}&quot;&gt;
-      &lt;div class=&quot;ad&quot;&gt;&lt;input data-a=&quot;ad&quot; value=&quot;${esc(m.ad)}&quot; placeholder=&quot;Malzeme adı&quot; aria-label=&quot;Malzeme adı&quot;&gt;&lt;input data-a=&quot;birim&quot; value=&quot;${esc(m.birim || &#x27;&#x27;)}&quot; placeholder=&quot;Birim (kg, adet, koli…)&quot; aria-label=&quot;Birim&quot;&gt;&lt;/div&gt;
-      &lt;div class=&quot;ml-fiyatlar&quot;&gt;${m.fiyatlar.map(f =&gt; `&lt;div class=&quot;ml-f${sec &amp;&amp; sec.id === f.id ? &#x27; secili&#x27; : &#x27;&#x27;}&quot; data-f=&quot;${f.id}&quot;&gt;
-          &lt;label title=&quot;Toplamda bu fiyatı kullan&quot;&gt;&lt;input type=&quot;radio&quot; name=&quot;s_${m.id}&quot; ${sec &amp;&amp; sec.id === f.id ? &#x27;checked&#x27; : &#x27;&#x27;} data-sec&gt;&lt;/label&gt;
-          &lt;input data-a=&quot;fiyat&quot; inputmode=&quot;decimal&quot; value=&quot;${esc(f.fiyat)}&quot; placeholder=&quot;Fiyat ₺&quot; aria-label=&quot;Fiyat&quot;&gt;
-          &lt;input data-a=&quot;firma&quot; value=&quot;${esc(f.firma)}&quot; placeholder=&quot;Firma&quot; aria-label=&quot;Firma&quot;&gt;
-          &lt;button class=&quot;ml-x&quot; data-fsil title=&quot;Bu fiyatı sil&quot;&gt;✕&lt;/button&gt;&lt;/div&gt;`).join(&#x27;&#x27;)}
-        &lt;button class=&quot;ml-ekle-f&quot; data-fekle type=&quot;button&quot;&gt;＋ fiyat&lt;/button&gt;&lt;/div&gt;
-      &lt;div class=&quot;ml-sag&quot;&gt;&lt;span&gt;Seçili&lt;/span&gt;&lt;b&gt;${sec ? tl(sayi(sec.fiyat)) : &#x27;—&#x27;}&lt;/b&gt;${sec &amp;&amp; sec.firma ? `&lt;span&gt;${esc(sec.firma)}&lt;/span&gt;` : &#x27;&#x27;}${gecerli.length &gt; 1 ? `&lt;span&gt;En ucuz ${tl(enUcuz)} · en pahalı ${tl(Math.max(...gecerli))}&lt;/span&gt;` : &#x27;&#x27;}&lt;button class=&quot;ml-x&quot; data-msil title=&quot;Malzemeyi sil&quot;&gt;🗑 Sil&lt;/button&gt;&lt;/div&gt;
-    &lt;/div&gt;`;
-  }).join(&#x27;&#x27;) || &#x27;&lt;div class=&quot;not&quot;&gt;Henüz malzeme yok. &quot;＋ Malzeme ekle&quot; ile başlayın.&lt;/div&gt;&#x27;;
-  mlToplamCiz();
-}
-function mlToplamCiz() {
-  let seciliT = 0, ucuzT = 0, pahaliT = 0; const firma = {};
-  ml.liste.forEach(m =&gt; {
-    const g = m.fiyatlar.filter(x =&gt; sayi(x.fiyat) &gt; 0); if (!g.length) return;
-    const s = mlSecili(m); seciliT += s ? sayi(s.fiyat) : 0;
-    ucuzT += Math.min(...g.map(x =&gt; sayi(x.fiyat))); pahaliT += Math.max(...g.map(x =&gt; sayi(x.fiyat)));
-    g.forEach(x =&gt; { const k = (x.firma || &#x27;Firma yazılmamış&#x27;).trim(); firma[k] = firma[k] || { t: 0, n: 0 }; firma[k].t += sayi(x.fiyat); firma[k].n++; });
+// ===== Karşılaştırma tablosu (Malzeme listesi ve Menü aynı yapıyı kullanır) =====
+// veri: { firmalar:[{id,ad}], bolumler:[{id,ad,satirlar:[{id,ad,olcu,adet,fiyat:{firmaId:&#x27;...&#x27;},benim}]}], kdv:20 }
+const fmtTL = n =&gt; (isFinite(n) ? n : 0).toLocaleString(&#x27;tr-TR&#x27;, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function karsilastirma(o) {
+  // o: { anahtar, tablo, toplam, durum, ara, firmaBtn, bolumBtn, tur:&#x27;malzeme&#x27;|&#x27;menu&#x27;, ilkVeri() }
+  let v = null, yaziyor = false;
+  const kaydetGecik = gecik(async () =&gt; { $(o.durum).textContent = await ortakYaz(o.anahtar, v); yaziyor = false; });
+  const kaydet = () =&gt; { yaziyor = true; $(o.durum).textContent = &#x27;Kaydediliyor…&#x27;; kaydetGecik(); };
+  const malz = o.tur === &#x27;malzeme&#x27;;
+  async function yukle() {
+    const d = await ortakOku(o.anahtar);
+    v = d &amp;&amp; Array.isArray(d.firmalar) &amp;&amp; Array.isArray(d.bolumler) ? d : await o.ilkVeri();
+    if (v.kdv == null) v.kdv = 20;
+  }
+  const satirFiyatlari = r =&gt; v.firmalar.map(f =&gt; ({ id: f.id, n: sayi(r.fiyat[f.id]) })).filter(x =&gt; x.n &gt; 0);
+  function ciz() {
+    const ara = kucukTR($(o.ara).value.trim()), F = v.firmalar;
+    const solKol = malz ? 4 : 3, sagKol = malz ? 1 : 4;
+    let poz = 0;
+    const bas = `&lt;thead&gt;&lt;tr&gt;&lt;th class=&quot;poz&quot;&gt;${malz ? &#x27;POZ&#x27; : &#x27;#&#x27;}&lt;/th&gt;&lt;th class=&quot;urun&quot;&gt;${malz ? &#x27;ÜRÜN TANIMI&#x27; : &#x27;ÜRÜN&#x27;}&lt;/th&gt;&lt;th class=&quot;olcu&quot;&gt;${malz ? &#x27;ÖLÇÜLER&#x27; : &#x27;PORSİYON / AÇIKLAMA&#x27;}&lt;/th&gt;${malz ? &#x27;&lt;th class=&quot;adet&quot;&gt;ADET&lt;/th&gt;&#x27; : &#x27;&#x27;}
+      ${F.map(f =&gt; `&lt;th class=&quot;fiyat&quot;&gt;&lt;div class=&quot;firma-bas&quot;&gt;&lt;input data-firma=&quot;${f.id}&quot; value=&quot;${esc(f.ad)}&quot; placeholder=&quot;Firma adı&quot; aria-label=&quot;Firma adı&quot;&gt;&lt;button class=&quot;kt-x&quot; data-firmasil=&quot;${f.id}&quot; title=&quot;Bu firmayı (sütunu) sil&quot;&gt;✕&lt;/button&gt;&lt;/div&gt;&lt;/th&gt;`).join(&#x27;&#x27;)}
+      ${malz ? &#x27;&#x27; : &#x27;&lt;th class=&quot;fiyat&quot;&gt;RAKİP ORT.&lt;/th&gt;&lt;th class=&quot;fiyat&quot;&gt;BENİM FİYATIM&lt;/th&gt;&lt;th class=&quot;fiyat&quot;&gt;FARK&lt;/th&gt;&#x27;}&lt;th class=&quot;islem&quot;&gt;&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;`;
+    const govde = v.bolumler.map(b =&gt; {
+      const satirlar = b.satirlar.map(r =&gt; {
+        poz++;
+        if (ara &amp;&amp; !kucukTR(r.ad + &#x27; &#x27; + (r.olcu || &#x27;&#x27;) + &#x27; &#x27; + b.ad).includes(ara)) return &#x27;&#x27;;
+        const fl = satirFiyatlari(r), min = fl.length &gt; 1 ? Math.min(...fl.map(x =&gt; x.n)) : null, adet = sayi(r.adet) || 1;
+        return `&lt;tr data-b=&quot;${b.id}&quot; data-r=&quot;${r.id}&quot;&gt;&lt;td class=&quot;poz&quot;&gt;${poz}&lt;/td&gt;
+          &lt;td class=&quot;urun&quot;&gt;&lt;textarea data-a=&quot;ad&quot; rows=&quot;1&quot; placeholder=&quot;Ürün tanımı&quot; aria-label=&quot;Ürün tanımı&quot;&gt;${esc(r.ad)}&lt;/textarea&gt;&lt;/td&gt;
+          &lt;td class=&quot;olcu&quot;&gt;&lt;textarea data-a=&quot;olcu&quot; rows=&quot;1&quot; placeholder=&quot;${malz ? &#x27;2600*700*850&#x27; : &#x27;100 gr&#x27;}&quot; aria-label=&quot;${malz ? &#x27;Ölçü&#x27; : &#x27;Porsiyon&#x27;}&quot;&gt;${esc(r.olcu || &#x27;&#x27;)}&lt;/textarea&gt;&lt;/td&gt;
+          ${malz ? `&lt;td class=&quot;adet&quot;&gt;&lt;input data-a=&quot;adet&quot; inputmode=&quot;decimal&quot; value=&quot;${esc(r.adet ?? &#x27;&#x27;)}&quot; placeholder=&quot;1&quot; aria-label=&quot;Adet&quot;&gt;&lt;/td&gt;` : &#x27;&#x27;}
+          ${F.map(f =&gt; { const n = sayi(r.fiyat[f.id]); return `&lt;td class=&quot;fiyat${min != null &amp;&amp; n === min ? &#x27; enucuz&#x27; : &#x27;&#x27;}&quot; data-fc=&quot;${f.id}&quot;&gt;&lt;input data-fiyat=&quot;${f.id}&quot; inputmode=&quot;decimal&quot; value=&quot;${esc(r.fiyat[f.id] ?? &#x27;&#x27;)}&quot; placeholder=&quot;—&quot; aria-label=&quot;${esc(f.ad)} fiyatı&quot;&gt;${malz &amp;&amp; n &amp;&amp; adet !== 1 ? `&lt;small&gt;× ${adet} = ${fmtTL(n * adet)}&lt;/small&gt;` : &#x27;&#x27;}&lt;/td&gt;`; }).join(&#x27;&#x27;)}
+          ${malz ? &#x27;&#x27; : menuSag(r)}
+          &lt;td class=&quot;islem&quot;&gt;&lt;button class=&quot;kt-x&quot; data-satirsil title=&quot;Satırı sil&quot;&gt;✕&lt;/button&gt;&lt;/td&gt;&lt;/tr&gt;`;
+      }).join(&#x27;&#x27;);
+      const kolon = solKol + F.length + sagKol;
+      return `&lt;tr class=&quot;bolum&quot; data-b=&quot;${b.id}&quot;&gt;&lt;td colspan=&quot;${kolon}&quot;&gt;&lt;div class=&quot;bolum-ic&quot;&gt;&lt;input data-bolum=&quot;${b.id}&quot; value=&quot;${esc(b.ad)}&quot; placeholder=&quot;BÖLÜM ADI&quot; aria-label=&quot;Bölüm adı&quot;&gt;&lt;button class=&quot;kt-urun-ekle&quot; data-satirekle=&quot;${b.id}&quot; type=&quot;button&quot;&gt;＋ ${malz ? &#x27;ürün&#x27; : &#x27;ürün&#x27;}&lt;/button&gt;&lt;button class=&quot;kt-x&quot; data-bolumsil=&quot;${b.id}&quot; title=&quot;Bölümü sil&quot;&gt;🗑&lt;/button&gt;&lt;/div&gt;&lt;/td&gt;&lt;/tr&gt;${satirlar}`;
+    }).join(&#x27;&#x27;);
+    $(o.tablo).innerHTML = bas + `&lt;tbody&gt;${govde || `&lt;tr&gt;&lt;td colspan=&quot;${solKol + F.length + sagKol}&quot; style=&quot;padding:16px;color:var(--soluk)&quot;&gt;Henüz bölüm yok. &quot;＋ Bölüm ekle&quot; ile başlayın.&lt;/td&gt;&lt;/tr&gt;`}&lt;/tbody&gt;` + (malz ? `&lt;tfoot&gt;${ayakHtml()}&lt;/tfoot&gt;` : &#x27;&#x27;);
+    $(o.tablo).querySelectorAll(&#x27;textarea&#x27;).forEach(boyutla);
+    ozetCiz();
+  }
+  function menuSag(r) {
+    const fl = satirFiyatlari(r), ort = fl.length ? fl.reduce((t, x) =&gt; t + x.n, 0) / fl.length : 0, ben = sayi(r.benim);
+    let fark = &#x27;&#x27;, sinif = &#x27;&#x27;;
+    if (ort &amp;&amp; ben) { const y = (ben - ort) / ort * 100; sinif = y &lt; -0.5 ? &#x27;dusuk&#x27; : y &gt; 0.5 ? &#x27;yuksek&#x27; : &#x27;&#x27;; fark = (y &gt; 0 ? &#x27;+&#x27; : &#x27;&#x27;) + y.toLocaleString(&#x27;tr-TR&#x27;, { maximumFractionDigits: 1 }) + &#x27;% &#x27; + (y &lt; -0.5 ? &#x27;ucuz&#x27; : y &gt; 0.5 ? &#x27;pahalı&#x27; : &#x27;aynı&#x27;); }
+    return `&lt;td class=&quot;ort&quot; data-ort&gt;${ort ? fmtTL(ort) : &#x27;—&#x27;}&lt;/td&gt;&lt;td class=&quot;fiyat benim&quot;&gt;&lt;input data-a=&quot;benim&quot; inputmode=&quot;decimal&quot; value=&quot;${esc(r.benim || &#x27;&#x27;)}&quot; placeholder=&quot;—&quot; aria-label=&quot;Benim fiyatım&quot;&gt;&lt;/td&gt;&lt;td class=&quot;fark ${sinif}&quot; data-fark&gt;${fark || &#x27;—&#x27;}&lt;/td&gt;`;
+  }
+  function firmaToplam() {
+    return v.firmalar.map(f =&gt; {
+      let t = 0, eksik = 0;
+      v.bolumler.forEach(b =&gt; b.satirlar.forEach(r =&gt; { const n = sayi(r.fiyat[f.id]); if (n) t += n * (sayi(r.adet) || 1); else if (String(r.ad || &#x27;&#x27;).trim()) eksik++; }));
+      return { id: f.id, t, eksik };
+    });
+  }
+  function ayakHtml() {
+    const T = firmaToplam(), tam = T.filter(x =&gt; !x.eksik &amp;&amp; x.t &gt; 0), enU = tam.length &gt; 1 ? Math.min(...tam.map(x =&gt; x.t)) : null, k = sayi(v.kdv) || 0;
+    const hucre = (f, x) =&gt; `&lt;td class=&quot;${enU != null &amp;&amp; !x.eksik &amp;&amp; x.t === enU ? &#x27;enucuz&#x27; : &#x27;&#x27;}&quot;&gt;${f(x)}&lt;/td&gt;`;
+    const bos = &#x27;&lt;td&gt;&lt;/td&gt;&#x27;;
+    return `&lt;tr&gt;&lt;td class=&quot;etk&quot; colspan=&quot;4&quot;&gt;TOPLAM&lt;/td&gt;${T.map(x =&gt; hucre(y =&gt; y.t ? fmtTL(y.t) + &#x27; TL&#x27; : &#x27;—&#x27;, x)).join(&#x27;&#x27;)}${bos}&lt;/tr&gt;
+      &lt;tr&gt;&lt;td class=&quot;etk&quot; colspan=&quot;4&quot;&gt;KDV %&lt;input class=&quot;kdv-oran&quot; data-kdv value=&quot;${esc(v.kdv)}&quot; inputmode=&quot;decimal&quot; aria-label=&quot;KDV oranı&quot;&gt;&lt;/td&gt;${T.map(x =&gt; hucre(y =&gt; y.t ? fmtTL(y.t * k / 100) + &#x27; TL&#x27; : &#x27;—&#x27;, x)).join(&#x27;&#x27;)}${bos}&lt;/tr&gt;
+      &lt;tr class=&quot;gt&quot;&gt;&lt;td class=&quot;etk&quot; colspan=&quot;4&quot;&gt;G.TOPLAM&lt;/td&gt;${T.map(x =&gt; hucre(y =&gt; y.t ? fmtTL(y.t * (1 + k / 100)) + &#x27; TL&#x27; : &#x27;—&#x27;, x)).join(&#x27;&#x27;)}${bos}&lt;/tr&gt;
+      ${T.some(x =&gt; x.eksik) ? `&lt;tr class=&quot;eksik&quot;&gt;&lt;td class=&quot;etk&quot; colspan=&quot;4&quot; style=&quot;color:#B45309&quot;&gt;Fiyat vermediği ürün&lt;/td&gt;${T.map(x =&gt; `&lt;td&gt;${x.eksik ? x.eksik + &#x27; ürün eksik&#x27; : &#x27;✓ tam&#x27;}&lt;/td&gt;`).join(&#x27;&#x27;)}${bos}&lt;/tr&gt;` : &#x27;&#x27;}`;
+  }
+  function ozetCiz() {
+    if (malz) {
+      const k = sayi(v.kdv) || 0; let enIyi = 0, urun = 0;
+      v.bolumler.forEach(b =&gt; b.satirlar.forEach(r =&gt; { const fl = satirFiyatlari(r); if (fl.length) { enIyi += Math.min(...fl.map(x =&gt; x.n)) * (sayi(r.adet) || 1); urun++; } }));
+      const T = firmaToplam().filter(x =&gt; !x.eksik &amp;&amp; x.t &gt; 0).sort((a, b) =&gt; a.t - b.t), ilk = T[0] &amp;&amp; v.firmalar.find(f =&gt; f.id === T[0].id);
+      $(o.toplam).innerHTML = `&lt;div&gt;&lt;span&gt;Her üründe en ucuz firmadan alırsanız (KDV dahil)&lt;/span&gt;&lt;b&gt;${fmtTL(enIyi * (1 + k / 100))} TL&lt;/b&gt;&lt;/div&gt;
+        &lt;div&gt;&lt;span&gt;Tüm ürünlere fiyat veren en ucuz firma&lt;/span&gt;&lt;b&gt;${ilk ? esc(ilk.ad || &#x27;Adsız firma&#x27;) + &#x27; · &#x27; + fmtTL(T[0].t * (1 + k / 100)) + &#x27; TL&#x27; : &#x27;—&#x27;}&lt;/b&gt;&lt;/div&gt;
+        &lt;div&gt;&lt;span&gt;Ürün / firma&lt;/span&gt;&lt;b&gt;${v.bolumler.reduce((t, b) =&gt; t + b.satirlar.length, 0)} ürün · ${v.firmalar.length} firma&lt;/b&gt;&lt;/div&gt;`;
+    } else {
+      const say = v.bolumler.reduce((t, b) =&gt; t + b.satirlar.length, 0), fiyatli = v.bolumler.reduce((t, b) =&gt; t + b.satirlar.filter(r =&gt; sayi(r.benim) &gt; 0).length, 0);
+      $(o.toplam).innerHTML = `&lt;div&gt;&lt;span&gt;Menüdeki ürün&lt;/span&gt;&lt;b&gt;${say}&lt;/b&gt;&lt;/div&gt;&lt;div&gt;&lt;span&gt;Fiyatı belirlenen&lt;/span&gt;&lt;b&gt;${fiyatli} / ${say}&lt;/b&gt;&lt;/div&gt;&lt;div&gt;&lt;span&gt;Takip edilen rakip firma&lt;/span&gt;&lt;b&gt;${v.firmalar.length}&lt;/b&gt;&lt;/div&gt;`;
+    }
+  }
+  function boyutla(t) { if (!t.offsetParent) return; t.style.height = &#x27;auto&#x27;; t.style.height = Math.max(40, t.scrollHeight) + &#x27;px&#x27;; }
+  // Yazarken: veriyi güncelle, sadece hesaplanan yerleri yenile (odak kaybolmasın)
+  $(o.tablo).addEventListener(&#x27;input&#x27;, e =&gt; {
+    const el = e.target;
+    if (el.dataset.firma) { const f = v.firmalar.find(x =&gt; x.id === el.dataset.firma); if (f) f.ad = el.value; kaydet(); return; }
+    if (el.dataset.bolum) { const b = v.bolumler.find(x =&gt; x.id === el.dataset.bolum); if (b) b.ad = el.value; kaydet(); return; }
+    if (el.hasAttribute(&#x27;data-kdv&#x27;)) { v.kdv = el.value; tazele(null); kaydet(); return; }
+    const tr = el.closest(&#x27;tr[data-r]&#x27;); if (!tr) return;
+    const b = v.bolumler.find(x =&gt; x.id === tr.dataset.b), r = b &amp;&amp; b.satirlar.find(x =&gt; x.id === tr.dataset.r); if (!r) return;
+    if (el.dataset.fiyat) r.fiyat[el.dataset.fiyat] = el.value; else if (el.dataset.a) r[el.dataset.a] = el.value;
+    if (el.tagName === &#x27;TEXTAREA&#x27;) boyutla(el);
+    tazele(tr, r); kaydet();
   });
-  $(&#x27;mlToplam&#x27;).innerHTML = `&lt;div&gt;&lt;span&gt;Toplam (seçili fiyatlarla)&lt;/span&gt;&lt;b&gt;${tl(seciliT)}&lt;/b&gt;&lt;/div&gt;&lt;div&gt;&lt;span&gt;En ucuzlarla toplam&lt;/span&gt;&lt;b&gt;${tl(ucuzT)}&lt;/b&gt;&lt;/div&gt;&lt;div&gt;&lt;span&gt;En pahalılarla toplam&lt;/span&gt;&lt;b&gt;${tl(pahaliT)}&lt;/b&gt;&lt;/div&gt;&lt;div&gt;&lt;span&gt;Malzeme sayısı&lt;/span&gt;&lt;b&gt;${ml.liste.length}&lt;/b&gt;&lt;/div&gt;`;
-  $(&#x27;mlFirmalar&#x27;).innerHTML = Object.keys(firma).length ? &#x27;&lt;span style=&quot;border:0;background:none;font-weight:700&quot;&gt;Firma bazında:&lt;/span&gt;&#x27; + Object.entries(firma).sort((a, b) =&gt; b[1].n - a[1].n).map(([k, v]) =&gt; `&lt;span&gt;${esc(k)}: &lt;b&gt;${tl(v.t)}&lt;/b&gt; · ${v.n} kalem&lt;/span&gt;`).join(&#x27;&#x27;) : &#x27;&#x27;;
-}
-$(&#x27;mlListe&#x27;).addEventListener(&#x27;input&#x27;, e =&gt; {
-  const sat = e.target.closest(&#x27;[data-id]&#x27;); if (!sat) return; const m = ml.liste.find(x =&gt; x.id === sat.dataset.id); if (!m) return;
-  const a = e.target.dataset.a, fk = e.target.closest(&#x27;[data-f]&#x27;);
-  if (fk) { const f = m.fiyatlar.find(x =&gt; x.id === fk.dataset.f); if (f &amp;&amp; a) f[a] = e.target.value; }
-  else if (a) m[a] = e.target.value;
-  if (a === &#x27;fiyat&#x27;) {   // seçim/sağ özet güncellensin, odak kaybolmasın
-    const sec = mlSecili(m); sat.querySelectorAll(&#x27;[data-f]&#x27;).forEach(d =&gt; { const on = sec &amp;&amp; sec.id === d.dataset.f; d.classList.toggle(&#x27;secili&#x27;, !!on); d.querySelector(&#x27;[data-sec]&#x27;).checked = !!on; });
-    const sag = sat.querySelector(&#x27;.ml-sag b&#x27;); if (sag) sag.textContent = sec ? tl(sayi(sec.fiyat)) : &#x27;—&#x27;;
+  function tazele(tr, r) {
+    if (tr &amp;&amp; r) {
+      const fl = satirFiyatlari(r), min = fl.length &gt; 1 ? Math.min(...fl.map(x =&gt; x.n)) : null, adet = sayi(r.adet) || 1;
+      tr.querySelectorAll(&#x27;td[data-fc]&#x27;).forEach(td =&gt; {
+        const n = sayi(r.fiyat[td.dataset.fc]); td.classList.toggle(&#x27;enucuz&#x27;, min != null &amp;&amp; n === min);
+        let sm = td.querySelector(&#x27;small&#x27;); const yaz = malz &amp;&amp; n &amp;&amp; adet !== 1 ? `× ${adet} = ${fmtTL(n * adet)}` : &#x27;&#x27;;
+        if (yaz &amp;&amp; !sm) { sm = document.createElement(&#x27;small&#x27;); td.appendChild(sm); } if (sm) { if (yaz) sm.textContent = yaz; else sm.remove(); }
+      });
+      if (!malz) { const tmp = document.createElement(&#x27;tbody&#x27;); tmp.innerHTML = &#x27;&lt;tr&gt;&#x27; + menuSag(r) + &#x27;&lt;/tr&gt;&#x27;; const yeni = tmp.firstChild.children;
+        tr.querySelector(&#x27;[data-ort]&#x27;).replaceWith(yeni[0].cloneNode(true)); tr.querySelector(&#x27;[data-fark]&#x27;).replaceWith(yeni[2].cloneNode(true)); }
+    }
+    if (malz) {
+      const tf = $(o.tablo).querySelector(&#x27;tfoot&#x27;); if (!tf) return ozetCiz();
+      const yeni = document.createElement(&#x27;tfoot&#x27;); yeni.innerHTML = ayakHtml();
+      const kdvOdak = document.activeElement &amp;&amp; document.activeElement.hasAttribute(&#x27;data-kdv&#x27;);
+      if (!kdvOdak || tf.rows.length !== yeni.rows.length) { if (!kdvOdak) tf.innerHTML = yeni.innerHTML; }
+      else [...yeni.rows].forEach((row, i) =&gt; { if (i === 1) { const eski = tf.rows[1]; while (eski.cells.length &gt; 1) eski.deleteCell(1); [...row.cells].slice(1).forEach(c =&gt; eski.appendChild(c.cloneNode(true))); } else tf.rows[i].replaceWith(row.cloneNode(true)); });
+    }
+    ozetCiz();
   }
-  mlToplamCiz(); mlKaydet();
-});
-$(&#x27;mlListe&#x27;).addEventListener(&#x27;change&#x27;, e =&gt; {
-  if (!e.target.matches(&#x27;[data-sec]&#x27;)) return;
-  const sat = e.target.closest(&#x27;[data-id]&#x27;), m = ml.liste.find(x =&gt; x.id === sat.dataset.id); m.secili = e.target.closest(&#x27;[data-f]&#x27;).dataset.f; mlCiz(); mlKaydet();
-});
-$(&#x27;mlListe&#x27;).addEventListener(&#x27;click&#x27;, e =&gt; {
-  const b = e.target.closest(&#x27;button&#x27;); if (!b) return; const sat = b.closest(&#x27;[data-id]&#x27;); const m = ml.liste.find(x =&gt; x.id === sat.dataset.id); if (!m) return;
-  if (b.hasAttribute(&#x27;data-fekle&#x27;)) { const f = { id: yeniId(), fiyat: &#x27;&#x27;, firma: &#x27;&#x27; }; m.fiyatlar.push(f); mlCiz(); $(&#x27;mlListe&#x27;).querySelector(`[data-f=&quot;${f.id}&quot;] [data-a=fiyat]`)?.focus(); }
-  else if (b.hasAttribute(&#x27;data-fsil&#x27;)) { const id = b.closest(&#x27;[data-f]&#x27;).dataset.f; m.fiyatlar = m.fiyatlar.filter(x =&gt; x.id !== id); if (m.secili === id) m.secili = null; mlCiz(); mlKaydet(); }
-  else if (b.hasAttribute(&#x27;data-msil&#x27;)) {
-    if (b.dataset.onay !== &#x27;1&#x27;) { b.dataset.onay = &#x27;1&#x27;; b.textContent = &#x27;Emin misiniz?&#x27;; setTimeout(() =&gt; { if (b.isConnected) { b.dataset.onay = &#x27;&#x27;; b.textContent = &#x27;🗑 Sil&#x27;; } }, 3000); return; }
-    ml.liste = ml.liste.filter(x =&gt; x.id !== m.id); mlCiz(); mlKaydet();
-  }
-});
-$(&#x27;mlYeni&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; { const m = { id: yeniId(), ad: &#x27;&#x27;, birim: &#x27;&#x27;, fiyatlar: [{ id: yeniId(), fiyat: &#x27;&#x27;, firma: &#x27;&#x27; }], secili: null }; ml.liste.push(m); $(&#x27;mlAra&#x27;).value = &#x27;&#x27;; mlCiz(); $(&#x27;mlListe&#x27;).querySelector(`[data-id=&quot;${m.id}&quot;] [data-a=ad]`)?.focus(); });
-$(&#x27;mlAra&#x27;).addEventListener(&#x27;input&#x27;, mlCiz);
-mlYukle().then(mlCiz);
-
-// ===== 🍽 Menü ve rakip fiyatları =====
-const MN_ANAHTAR = &#x27;doner_menu&#x27;;
-let mn = { liste: [] }, mnYaziyor = false;
-async function mnYukle() { const d = await ortakOku(MN_ANAHTAR); mn = d &amp;&amp; Array.isArray(d.liste) ? d : { liste: [] }; }
-const mnKaydetGecik = gecik(async () =&gt; { $(&#x27;mnDurum&#x27;).textContent = await ortakYaz(MN_ANAHTAR, mn); mnYaziyor = false; });
-function mnKaydet() { mnYaziyor = true; $(&#x27;mnDurum&#x27;).textContent = &#x27;Kaydediliyor…&#x27;; mnKaydetGecik(); }
-function mnOzet(u) {
-  const r = u.rakipler.map(x =&gt; sayi(x.fiyat)).filter(v =&gt; v &gt; 0), ben = sayi(u.benim);
-  const ort = r.length ? r.reduce((a, b) =&gt; a + b, 0) / r.length : 0;
-  let fark = &#x27;&#x27;;
-  if (ben &amp;&amp; ort) { const y = (ben - ort) / ort * 100; fark = `&lt;span class=&quot;mn-fark ${y &lt; -0.5 ? &#x27;dusuk&#x27; : y &gt; 0.5 ? &#x27;yuksek&#x27; : &#x27;&#x27;}&quot;&gt;Ortalamadan ${y &gt; 0 ? &#x27;+&#x27; : &#x27;&#x27;}${y.toLocaleString(&#x27;tr-TR&#x27;, { maximumFractionDigits: 1 })}% ${y &lt; -0.5 ? &#x27;(ucuz)&#x27; : y &gt; 0.5 ? &#x27;(pahalı)&#x27; : &#x27;(aynı)&#x27;}&lt;/span&gt;`; }
-  return `${r.length ? `&lt;span&gt;Rakip ortalaması&lt;/span&gt;&lt;b&gt;${tl(ort)}&lt;/b&gt;&lt;span&gt;En düşük ${tl(Math.min(...r))} · en yüksek ${tl(Math.max(...r))}&lt;/span&gt;` : &#x27;&lt;span&gt;Rakip fiyatı yok&lt;/span&gt;&#x27;}${fark}`;
+  $(o.tablo).addEventListener(&#x27;click&#x27;, e =&gt; {
+    const b = e.target.closest(&#x27;button&#x27;); if (!b) return;
+    const onay = (et) =&gt; { if (b.dataset.onay === &#x27;1&#x27;) return true; b.dataset.onay = &#x27;1&#x27;; const eski = b.textContent; b.textContent = et; setTimeout(() =&gt; { if (b.isConnected) { b.dataset.onay = &#x27;&#x27;; b.textContent = eski; } }, 3000); return false; };
+    if (b.dataset.firmasil) { if (!onay(&#x27;Sil?&#x27;)) return; const id = b.dataset.firmasil; v.firmalar = v.firmalar.filter(f =&gt; f.id !== id); v.bolumler.forEach(x =&gt; x.satirlar.forEach(r =&gt; delete r.fiyat[id])); ciz(); kaydet(); }
+    else if (b.dataset.bolumsil) { const bo = v.bolumler.find(x =&gt; x.id === b.dataset.bolumsil); if (bo &amp;&amp; bo.satirlar.length &amp;&amp; !onay(&#x27;Bölüm ve ürünleri silinsin?&#x27;)) return; v.bolumler = v.bolumler.filter(x =&gt; x.id !== b.dataset.bolumsil); ciz(); kaydet(); }
+    else if (b.dataset.satirekle) { const bo = v.bolumler.find(x =&gt; x.id === b.dataset.satirekle); const r = { id: yeniId(), ad: &#x27;&#x27;, olcu: &#x27;&#x27;, adet: malz ? &#x27;1&#x27; : &#x27;&#x27;, fiyat: {} }; bo.satirlar.push(r); $(o.ara).value = &#x27;&#x27;; ciz(); $(o.tablo).querySelector(`tr[data-r=&quot;${r.id}&quot;] textarea`)?.focus(); kaydet(); }
+    else if (b.hasAttribute(&#x27;data-satirsil&#x27;)) { if (!onay(&#x27;Sil?&#x27;)) return; const tr = b.closest(&#x27;tr[data-r]&#x27;); const bo = v.bolumler.find(x =&gt; x.id === tr.dataset.b); bo.satirlar = bo.satirlar.filter(r =&gt; r.id !== tr.dataset.r); ciz(); kaydet(); }
+  });
+  $(o.firmaBtn).addEventListener(&#x27;click&#x27;, () =&gt; { const f = { id: yeniId(), ad: &#x27;&#x27; }; v.firmalar.push(f); ciz(); $(o.tablo).querySelector(`[data-firma=&quot;${f.id}&quot;]`)?.focus(); kaydet(); });
+  $(o.bolumBtn).addEventListener(&#x27;click&#x27;, () =&gt; { const b = { id: yeniId(), ad: &#x27;&#x27;, satirlar: [{ id: yeniId(), ad: &#x27;&#x27;, olcu: &#x27;&#x27;, adet: malz ? &#x27;1&#x27; : &#x27;&#x27;, fiyat: {} }] }; v.bolumler.push(b); $(o.ara).value = &#x27;&#x27;; ciz(); $(o.tablo).querySelector(`[data-bolum=&quot;${b.id}&quot;]`)?.focus(); kaydet(); });
+  $(o.ara).addEventListener(&#x27;input&#x27;, ciz);
+  yukle().then(ciz);
+  return { boyutla: () =&gt; $(o.tablo).querySelectorAll(&#x27;textarea&#x27;).forEach(boyutla), yenile: async () =&gt; { const odak = document.activeElement &amp;&amp; $(o.tablo).contains(document.activeElement); if (odak || yaziyor) return; await yukle(); ciz(); } };
 }
-function mnCiz() {
-  const ara = kucukTR($(&#x27;mnAra&#x27;).value.trim());
-  $(&#x27;mnListe&#x27;).innerHTML = mn.liste.map(u =&gt; {
-    if (ara &amp;&amp; !kucukTR(u.ad + &#x27; &#x27; + u.rakipler.map(f =&gt; f.firma).join(&#x27; &#x27;)).includes(ara)) return &#x27;&#x27;;
-    return `&lt;div class=&quot;ml-sat&quot; data-id=&quot;${u.id}&quot;&gt;
-      &lt;div class=&quot;ad&quot;&gt;&lt;input data-a=&quot;ad&quot; value=&quot;${esc(u.ad)}&quot; placeholder=&quot;Ürün (ör. 100 gr lavaş döner)&quot; aria-label=&quot;Ürün adı&quot;&gt;
-        &lt;div class=&quot;mn-benim&quot;&gt;&lt;span&gt;Benim fiyatım&lt;/span&gt;&lt;input data-a=&quot;benim&quot; inputmode=&quot;decimal&quot; value=&quot;${esc(u.benim || &#x27;&#x27;)}&quot; placeholder=&quot;Benim fiyatım ₺&quot; aria-label=&quot;Benim fiyatım&quot;&gt;&lt;/div&gt;&lt;/div&gt;
-      &lt;div class=&quot;ml-fiyatlar&quot;&gt;${u.rakipler.map(f =&gt; `&lt;div class=&quot;ml-f rakip&quot; data-f=&quot;${f.id}&quot;&gt;
-          &lt;input data-a=&quot;firma&quot; value=&quot;${esc(f.firma)}&quot; placeholder=&quot;Rakip firma&quot; aria-label=&quot;Rakip firma&quot;&gt;
-          &lt;input data-a=&quot;fiyat&quot; inputmode=&quot;decimal&quot; value=&quot;${esc(f.fiyat)}&quot; placeholder=&quot;Fiyat ₺&quot; aria-label=&quot;Rakip fiyatı&quot;&gt;
-          &lt;button class=&quot;ml-x&quot; data-fsil title=&quot;Bu rakibi sil&quot;&gt;✕&lt;/button&gt;&lt;/div&gt;`).join(&#x27;&#x27;)}
-        &lt;button class=&quot;ml-ekle-f&quot; data-fekle type=&quot;button&quot;&gt;＋ rakip&lt;/button&gt;&lt;/div&gt;
-      &lt;div class=&quot;ml-sag&quot;&gt;&lt;div class=&quot;mn-oz&quot;&gt;${mnOzet(u)}&lt;/div&gt;&lt;button class=&quot;ml-x&quot; data-msil title=&quot;Ürünü sil&quot;&gt;🗑 Sil&lt;/button&gt;&lt;/div&gt;
-    &lt;/div&gt;`;
-  }).join(&#x27;&#x27;) || &#x27;&lt;div class=&quot;not&quot;&gt;Henüz ürün yok. &quot;＋ Menü ürünü ekle&quot; ile başlayın.&lt;/div&gt;&#x27;;
-  mnToplamCiz();
+// Eski (V201) liste biçimini yeni tabloya taşı
+function eskiyiTasi(d, malz) {
+  if (!d || !Array.isArray(d.liste) || !d.liste.length) return null;
+  const firmalar = [], fid = ad =&gt; { const k = (ad || &#x27;&#x27;).trim() || &#x27;Firma&#x27;; let f = firmalar.find(x =&gt; x.ad === k); if (!f) { f = { id: yeniId(), ad: k }; firmalar.push(f); } return f.id; };
+  const satirlar = d.liste.map(m =&gt; { const r = { id: yeniId(), ad: m.ad || &#x27;&#x27;, olcu: malz ? (m.birim || &#x27;&#x27;) : &#x27;&#x27;, adet: malz ? &#x27;1&#x27; : &#x27;&#x27;, fiyat: {}, benim: m.benim || &#x27;&#x27; };
+    (malz ? m.fiyatlar : m.rakipler || []).forEach(f =&gt; { if (String(f.fiyat || &#x27;&#x27;).trim()) r.fiyat[fid(f.firma)] = f.fiyat; }); return r; });
+  return { firmalar, bolumler: [{ id: yeniId(), ad: malz ? &#x27;MALZEMELER&#x27; : &#x27;MENÜ&#x27;, satirlar }], kdv: 20 };
 }
-function mnToplamCiz() {
-  const fiyatli = mn.liste.filter(u =&gt; sayi(u.benim) &gt; 0).length, rakipSay = new Set(mn.liste.flatMap(u =&gt; u.rakipler.map(r =&gt; kucukTR((r.firma || &#x27;&#x27;).trim())).filter(Boolean))).size;
-  $(&#x27;mnToplam&#x27;).innerHTML = `&lt;div&gt;&lt;span&gt;Menüdeki ürün&lt;/span&gt;&lt;b&gt;${mn.liste.length}&lt;/b&gt;&lt;/div&gt;&lt;div&gt;&lt;span&gt;Fiyatı belirlenen&lt;/span&gt;&lt;b&gt;${fiyatli} / ${mn.liste.length}&lt;/b&gt;&lt;/div&gt;&lt;div&gt;&lt;span&gt;Takip edilen rakip firma&lt;/span&gt;&lt;b&gt;${rakipSay}&lt;/b&gt;&lt;/div&gt;`;
-}
-$(&#x27;mnListe&#x27;).addEventListener(&#x27;input&#x27;, e =&gt; {
-  const sat = e.target.closest(&#x27;[data-id]&#x27;); if (!sat) return; const u = mn.liste.find(x =&gt; x.id === sat.dataset.id); if (!u) return;
-  const a = e.target.dataset.a, fk = e.target.closest(&#x27;[data-f]&#x27;);
-  if (fk) { const f = u.rakipler.find(x =&gt; x.id === fk.dataset.f); if (f &amp;&amp; a) f[a] = e.target.value; } else if (a) u[a] = e.target.value;
-  const oz = sat.querySelector(&#x27;.mn-oz&#x27;); if (oz) oz.innerHTML = mnOzet(u);
-  mnToplamCiz(); mnKaydet();
-});
-$(&#x27;mnListe&#x27;).addEventListener(&#x27;click&#x27;, e =&gt; {
-  const b = e.target.closest(&#x27;button&#x27;); if (!b) return; const sat = b.closest(&#x27;[data-id]&#x27;); const u = mn.liste.find(x =&gt; x.id === sat.dataset.id); if (!u) return;
-  if (b.hasAttribute(&#x27;data-fekle&#x27;)) { const f = { id: yeniId(), firma: &#x27;&#x27;, fiyat: &#x27;&#x27; }; u.rakipler.push(f); mnCiz(); $(&#x27;mnListe&#x27;).querySelector(`[data-f=&quot;${f.id}&quot;] [data-a=firma]`)?.focus(); }
-  else if (b.hasAttribute(&#x27;data-fsil&#x27;)) { const id = b.closest(&#x27;[data-f]&#x27;).dataset.f; u.rakipler = u.rakipler.filter(x =&gt; x.id !== id); mnCiz(); mnKaydet(); }
-  else if (b.hasAttribute(&#x27;data-msil&#x27;)) {
-    if (b.dataset.onay !== &#x27;1&#x27;) { b.dataset.onay = &#x27;1&#x27;; b.textContent = &#x27;Emin misiniz?&#x27;; setTimeout(() =&gt; { if (b.isConnected) { b.dataset.onay = &#x27;&#x27;; b.textContent = &#x27;🗑 Sil&#x27;; } }, 3000); return; }
-    mn.liste = mn.liste.filter(x =&gt; x.id !== u.id); mnCiz(); mnKaydet();
-  }
-});
-$(&#x27;mnYeni&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; { const u = { id: yeniId(), ad: &#x27;&#x27;, benim: &#x27;&#x27;, rakipler: [{ id: yeniId(), firma: &#x27;&#x27;, fiyat: &#x27;&#x27; }] }; mn.liste.push(u); $(&#x27;mnAra&#x27;).value = &#x27;&#x27;; mnCiz(); $(&#x27;mnListe&#x27;).querySelector(`[data-id=&quot;${u.id}&quot;] [data-a=ad]`)?.focus(); });
-$(&#x27;mnAra&#x27;).addEventListener(&#x27;input&#x27;, mnCiz);
-mnYukle().then(mnCiz);
-window.malzemeMenuYenile = async () =&gt; {   // site sekmesi açılınca güncel listeleri çek (yazarken değil)
-  const odak = document.activeElement &amp;&amp; document.activeElement.closest &amp;&amp; document.activeElement.closest(&#x27;#malzBolum,#menuBolum&#x27;);
-  if (odak || mlYaziyor || mnYaziyor) return;
-  await mlYukle(); mlCiz(); await mnYukle(); mnCiz();
-};
+// İlk açılışta: gönderdiğiniz Mayapaz HGM teklifi (19.12.2026) hazır gelir
+const MAYAPAZ = [
+  [&#x27;GİRİŞ ARKA&#x27;, [[&#x27;4 RADYANLI DÖNER OCAĞI ALTTAN MOTORLU CE BELGELİ D.GAZLI&#x27;, &#x27;4 LÜ&#x27;, 1, &#x27;38.400&#x27;], [&#x27;DÖNER ALT DOLAPLI SÜRGÜ KAPILI EKMEK DEVİRLİ ÇALIŞMA TEZGAHI (ÖZEL ÜRETİM)&#x27;, &#x27;2600*700*850&#x27;, 1, &#x27;46.500&#x27;], [&#x27;DUVAR TİPİ FİLTRELİ DAVLUMBAZ&#x27;, &#x27;1500*850*500&#x27;, 1, &#x27;28.500&#x27;], [&#x27;TEK KAPILI İÇECEK DOLABI&#x27;, &#x27;60 CM&#x27;, 1, &#x27;34.500&#x27;]]],
+  [&#x27;GİRİŞ ÖN HAT&#x27;, [[&#x27;ÖN SALATA BAR HATTI 2 KAPILI BUZDOLABI -0 +8, ÜZERİ 1/6-150 – 6 ADET GN KÜVETLİ (ÖZEL ÜRETİM)&#x27;, &#x27;1200*700*850&#x27;, 1, &#x27;52.500&#x27;], [&#x27;BENMARİ PİLAVLIK VE ÇORBALIK SULU SİSTEM ELEKTRİKLİ TEK KAZAN (ÖZEL ÜRETİM)&#x27;, &#x27;700*700*850&#x27;, 1, &#x27;44.500&#x27;], [&#x27;PLEYT ISITICI SİSTEM 2.2MM TEZGAHA MONTELİ, ALT TABAN RAFLI YALITIMLI (ÖZEL ÜRETİM)&#x27;, &#x27;500*700*850&#x27;, 1, &#x27;53.500&#x27;], [&#x27;SERVİS İLE KASA TEZGAHI TEK TABAN VE ARA RAFLI, TEK ÇEKMECELİ, ÖNÜ YÜKSELTİLMİŞ KASA DETAYI (ÖZEL ÜRETİM)&#x27;, &#x27;1100*700*850&#x27;, 1, &#x27;38.500&#x27;], [&#x27;DEKORATİF LAMBRİ CAM KENARI LED AYDINLATMALI PASLANMAZ BAZALI (ÖZEL ÜRETİM) — renk/model belirlenecek&#x27;, &#x27;220 CM&#x27;, 1, &#x27;17.500&#x27;], [&#x27;DEKORATİF ÖN HAT LAMBRİ LED AYDINLATMALI PASLANMAZ BAZALI (ÖZEL ÜRETİM) — salatbar + benmari ve ısıtıcı + servis ve kasa bölümü&#x27;, &#x27;350 CM&#x27;, 1, &#x27;34.500&#x27;]]],
+  [&#x27;ARKA MUTFAK&#x27;, [[&#x27;DOLAPLI ÇALIŞMA TEZGAHI TABAN VE ARA RAFLI SÜRGÜ KAPILI, ÜZERİ YARI KIRMIZI ET PLASTİKLİ (ÖZEL ÜRETİM)&#x27;, &#x27;1400 CM&#x27;, 1, &#x27;38.600&#x27;], [&#x27;TEKLİ EVYE DOLAPLI&#x27;, &#x27;600 CM&#x27;, 1, &#x27;26.700&#x27;], [&#x27;DOLAPLI ÇALIŞMA TEZGAHI TABAN VE ARA RAFLI SÜRGÜ KAPILI, YARI SEBZE HAZIRLIK BÖLÜMÜ (ÖZEL ÜRETİM)&#x27;, &#x27;1200 CM&#x27;, 1, &#x27;34.700&#x27;], [&#x27;TEKLİ EVYE, SOL BULAŞIK MAKİNE GİRİŞ YERİ 500*500 EVYE&#x27;, &#x27;1380 CM&#x27;, 1, &#x27;33.500&#x27;], [&#x27;4 KATLI ETAJER&#x27;, &#x27;900 CM&#x27;, 1, &#x27;22.290&#x27;], [&#x27;SET ÜSTÜ 2\&#x27;Lİ OCAK&#x27;, &#x27;38 CM SNACK SERİSİ&#x27;, 1, &#x27;17.500&#x27;], [&#x27;TEKLİ FRİTÖZ 8 LİTRE ELEKTRİKLİ&#x27;, &#x27;38 CM SNACK SERİSİ&#x27;, 1, &#x27;24.500&#x27;]]],
+];
+const ML_TABLO = karsilastirma({ anahtar: &#x27;doner_malzeme_tablo&#x27;, tablo: &#x27;mlTablo&#x27;, toplam: &#x27;mlToplam&#x27;, durum: &#x27;mlDurum&#x27;, ara: &#x27;mlAra&#x27;, firmaBtn: &#x27;mlFirma&#x27;, bolumBtn: &#x27;mlBolum&#x27;, tur: &#x27;malzeme&#x27;,
+  ilkVeri: async () =&gt; {
+    const eski = eskiyiTasi(await ortakOku(&#x27;doner_malzemeler&#x27;), true);
+    const f = { id: yeniId(), ad: &#x27;MAYAPAZ HGM&#x27; }, f2 = { id: yeniId(), ad: &#x27;&#x27; };
+    const mayapaz = { firmalar: [f, f2], kdv: 20, bolumler: MAYAPAZ.map(([ad, l]) =&gt; ({ id: yeniId(), ad, satirlar: l.map(([u, olcu, adet, fiyat]) =&gt; ({ id: yeniId(), ad: u, olcu, adet: String(adet), fiyat: { [f.id]: fiyat } })) })) };
+    if (eski) { eski.firmalar.forEach(x =&gt; mayapaz.firmalar.splice(mayapaz.firmalar.length - 1, 0, x)); mayapaz.bolumler.push(...eski.bolumler); }
+    return mayapaz;
+  } });
+const MN_TABLO = karsilastirma({ anahtar: &#x27;doner_menu_tablo&#x27;, tablo: &#x27;mnTablo&#x27;, toplam: &#x27;mnToplam&#x27;, durum: &#x27;mnDurum&#x27;, ara: &#x27;mnAra&#x27;, firmaBtn: &#x27;mnFirma&#x27;, bolumBtn: &#x27;mnBolum&#x27;, tur: &#x27;menu&#x27;,
+  ilkVeri: async () =&gt; eskiyiTasi(await ortakOku(&#x27;doner_menu&#x27;), false) || { firmalar: [{ id: yeniId(), ad: &#x27;&#x27; }, { id: yeniId(), ad: &#x27;&#x27; }], kdv: 20, bolumler: [{ id: yeniId(), ad: &#x27;DÖNERLER&#x27;, satirlar: [{ id: yeniId(), ad: &#x27;Lavaş döner&#x27;, olcu: &#x27;100 gr&#x27;, adet: &#x27;&#x27;, fiyat: {} }] }] } });
+window.malzemeMenuYenile = async () =&gt; { await ML_TABLO.yenile(); await MN_TABLO.yenile(); };
 // Sekmeler
 const SEKME_BASLIK = { fiyat: &#x27;Döner Fiyat Hesaplama Aracı&#x27;, odeme: &#x27;Ödeme Listesi&#x27;, yap: &#x27;Yapılacaklar Listesi&#x27;, malz: &#x27;Malzeme Listesi&#x27;, menu: &#x27;Menü ve Rakip Fiyatları&#x27; };
 function sekmeAc(ad) {
@@ -3580,6 +3614,7 @@ function sekmeAc(ad) {
   document.querySelectorAll(&#x27;.sekmeler button&#x27;).forEach(b =&gt; b.setAttribute(&#x27;aria-selected&#x27;, String(b.dataset.sekme === ad)));
   $(&#x27;ustBaslik&#x27;).textContent = SEKME_BASLIK[ad];
   $(&#x27;ustAciklama&#x27;).hidden = !fiyat;
+  try { if (ad === &#x27;malz&#x27;) ML_TABLO.boyutla(); if (ad === &#x27;menu&#x27;) MN_TABLO.boyutla(); } catch (e) {}
   try { localStorage.setItem(&#x27;doner-sekme&#x27;, ad); } catch (e) {}
 }
 document.querySelectorAll(&#x27;.sekmeler button&#x27;).forEach(b =&gt; b.addEventListener(&#x27;click&#x27;, () =&gt; sekmeAc(b.dataset.sekme)));
