@@ -1,4 +1,4 @@
-<!-- SURUM-V206-SAGLAMOGLU-GECMIS --><!DOCTYPE html>
+<!-- SURUM-V207-BAYI-PANEL-V2-HAZIRLIK --><!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -1979,6 +1979,7 @@ body.gizli-mod .gizle-rakam { filter: blur(7px); user-select: none; transition: 
         </div>
         <div style="display:flex;gap:8px;">
           <button class="btn btn-sm gb-ku-btn" id="gbKargoUcretBtn" onclick="gbKargoUcretDegistir()" style="display:none" title="Bu bayiden kargo ücreti alınıyor mu? Değiştirmek için tıklayın"></button>
+          <button class="btn btn-sm" id="b2Btn" onclick="b2Ac()" style="display:none" title="Bayi paneli v2 (hazırlık): yeni siparişler, çıktı takibi, haber panosu, mağaza ürünleri, şifreli giriş">🧪 Bayi paneli v2</button>
           <button class="btn btn-sm" id="gbKargoFiyatBtn" onclick="gbKargoFiyatAc()" style="display:none" title="Her gönderide otomatik yazılacak kargo maliyeti ve satış fiyatı">🏷 Kargo fiyatı</button>
           <button class="btn btn-sm" id="gbLinkBtn" onclick="bayiLinkModalAc()" style="display:none">🔗 Bayi Linki</button>
           <button class="btn btn-sm" onclick="gbJpgIndir()">📤 WhatsApp Gönder</button>
@@ -9135,6 +9136,7 @@ function gbKargoUcretDugmeleri() {
   }
   // takip kapalı mağazalarda kargo ücreti ayrı düğmeyle yazılır (takip açıksa "Kargoya Ver" ekranında)
   if (e) e.style.display = u && !gbKargoTakip() ? '' : 'none';
+  const b2 = document.getElementById('b2Btn'); if (b2) b2.style.display = menuAdminMi() ? '' : 'none';
   const f = document.getElementById('gbKargoFiyatBtn');
   if (f) { f.style.display = menuAdminMi() ? '' : 'none'; const k = gbKargoFiyat(); f.textContent = k ? '🏷 Kargo: ' + gbUsd(k.maliyet) + (u ? ' → ' + gbUsd(k.musteri) : '') : '🏷 Kargo fiyatı'; }
 }
@@ -10128,6 +10130,11 @@ async function gbFisPdfSec(input) {
     const gorulen = new Set();
     const siparisler = parcalar.map((t, i) => { const c = gbFisCozumle(t, parcaOge[i]); if (c) c.fotolar = parcaFoto[i] || []; return c; })
       .filter(c => c && !gorulen.has(c.siparisNo) && gorulen.add(c.siparisNo));
+    await gbSiparisOnizle(siparisler, file);
+  } catch (e) { alert('PDF okunamadı: ' + e.message); }
+}
+// V207: fişten (PDF) ya da mailden gelen siparişleri aynı gram/önizleme ekranına hazırlar
+async function gbSiparisOnizle(siparisler, file) {
     if (gbFotoVar === null) { try { await api('platform_siparisler?select=foto&limit=1'); gbFotoVar = true; } catch (e) { gbFotoVar = false; } }
     if (!siparisler.length) throw new Error('PDF\'te sipariş bulunamadı (Etsy sipariş fişi biçiminde olmalı).');
     // Daha önce eklenmiş mi? (harici_no)
@@ -10181,7 +10188,6 @@ async function gbFisPdfSec(input) {
     await gbPdfStokHazirla();
     await gbPdfMagazaKontrol();
     gbPdfOnizle(file.name);
-  } catch (e) { alert('PDF okunamadı: ' + e.message); }
 }
 // V155: fişteki Etsy mağazası bu mağazaya mı ait? (önceki kayıtlardan öğrenilir)
 let gbPdfMagazaUyari = null;
@@ -10317,6 +10323,7 @@ async function gbGelenAc(idler) {
 }
 // Fiş ekranında eklenen (ya da zaten kayıtlı) siparişlerin gelen fişlerini "eklendi" yap
 async function gbGelenIsle(eklenenNolar) {
+  try { if (window.b2IslemSonrasi) await window.b2IslemSonrasi(eklenenNolar); } catch (e) {}
   const a = gbGelenAcilan; gbGelenAcilan = null;
   if (!a || a.platform !== aktifPlatformB) return;
   const set = new Set([...eklenenNolar].map(String));
@@ -18220,6 +18227,338 @@ function gbSiparisKartKopyala(id) {
 }
 
 </script>
+<!-- ===== V207: BAYİ PANELİ v2 — YÖNETİM (hazırlık; sadece kendi düğmesinden açılır, mevcut ekranlara dokunmaz) ===== -->
+<style>
+#b2Kaplama{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:1200;display:none;align-items:flex-start;justify-content:center;padding:24px 14px;overflow:auto}
+#b2Kaplama.acik{display:flex}
+.b2-kutu{background:var(--bg2,#14110D);border:1px solid var(--border,rgba(212,175,55,.25));border-radius:18px;width:min(1240px,100%);padding:18px 20px 22px;color:var(--text,#F2ECDD)}
+.b2-ust{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.b2-ust h2{font-size:20px;margin:0}.b2-ust .b2-not{color:var(--text2,#A39A85);font-size:13px}
+.b2-ust .b2-x{margin-left:auto;background:transparent;border:1px solid var(--border,#444);color:inherit;border-radius:10px;min-width:40px;min-height:40px;font-size:18px;cursor:pointer}
+.b2-sekme{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.b2-sekme button{background:transparent;border:1px solid var(--border,#444);color:inherit;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;min-height:40px}
+.b2-sekme button[aria-selected=true]{background:var(--gold,#D4AF37);color:#1A1408;border-color:transparent}
+.b2-bolum{border:1px solid var(--border,#333);border-radius:14px;padding:14px;margin-bottom:14px}
+.b2-bolum h3{font-size:16px;margin:0 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.b2-arac{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.b2-arac .b2-sayac{color:var(--text2,#A39A85);font-size:13px}
+.b2-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.b2-kart{border:1px solid var(--border,#333);border-radius:14px;overflow:hidden;background:rgba(255,255,255,.02);position:relative;display:flex;flex-direction:column}
+.b2-kart.secili{outline:2px solid var(--gold,#D4AF37)}
+.b2-kart .f{aspect-ratio:4/3;background:#0E0C09;display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden}
+.b2-kart .f img{width:100%;height:100%;object-fit:cover}
+.b2-kart .i{padding:9px 11px;font-size:13px;display:flex;flex-direction:column;gap:3px}
+.b2-kart .i b{font-size:13.5px;line-height:1.3}.b2-kart .s{color:var(--text2,#A39A85);font-size:12px}
+.b2-kart .cb{position:absolute;top:8px;left:8px;width:22px;height:22px;accent-color:var(--gold,#D4AF37);cursor:pointer}
+.b2-rozet{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;margin-right:4px}
+.b2-r-islem{background:rgba(96,165,250,.15);color:#60A5FA}.b2-r-cikti{background:rgba(52,211,153,.15);color:#34D399}.b2-r-yok{background:rgba(248,113,113,.14);color:#F87171}
+.b2-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.b2-form label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--text2,#A39A85)}
+.b2-form .tam{grid-column:1/-1}
+.b2-haber{border:1px solid var(--border,#333);border-left:4px solid #60A5FA;border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start}
+.b2-haber.uyari{border-left-color:#FBBF24}.b2-haber.onemli{border-left-color:#F87171}.b2-haber.kapali{opacity:.5}
+.b2-haber .m{white-space:pre-line;font-size:13.5px;color:var(--text2,#CFC6B2)}
+.b2-haber .t{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.b2-ur{cursor:pointer}.b2-ur.var{outline:2px solid #34D399}.b2-ur .tik{position:absolute;top:8px;right:8px;background:#34D399;color:#062;border-radius:999px;font-weight:900;padding:2px 8px;font-size:12px;display:none}
+.b2-ur.var .tik{display:block}
+.b2-kod{font-family:ui-monospace,Consolas,monospace;background:rgba(0,0,0,.35);border:1px solid var(--border,#333);border-radius:8px;padding:8px 10px;word-break:break-all;font-size:12.5px}
+.b2-liste li{margin:6px 0 6px 18px;font-size:13.5px}
+@media(max-width:700px){.b2-form{grid-template-columns:1fr}}
+</style>
+<div id="b2Kaplama" role="dialog" aria-modal="true" aria-label="Bayi paneli v2"></div>
+<script>
+(() => {
+  const B2 = { sekme: 'yeni', veriVar: null, ayar: { mail_adresi: '', etsy_magazalar: {} }, link: null, mailler: [], siparisler: [], secili: new Set(), mailSecili: new Set(), filtre: 'hepsi', haberler: [], urunSet: new Set(), urunAra: '', sadeceSecili: false, haberDuzen: null };
+  window.B2 = B2;
+  const esc = s => gbEsc(s);
+  const plat = () => aktifPlatformB;
+  const platAd = p => (PLATFORM_LABELS[p || plat()] || p || plat());
+  const tarihSaat = t => t ? new Date(t).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+  const kap = () => document.getElementById('b2Kaplama');
+  async function ayarOku() {
+    try { const r = await api('genel_ayarlar?anahtar=eq.bayi2_ayar&select=deger'); B2.ayar = Object.assign({ mail_adresi: '', etsy_magazalar: {} }, (r && r[0] && r[0].deger) || {}); } catch (e) {}
+  }
+  async function ayarYaz() {
+    const r = await api('genel_ayarlar?anahtar=eq.bayi2_ayar&select=anahtar');
+    if (r && r.length) await api('genel_ayarlar?anahtar=eq.bayi2_ayar', 'PATCH', { deger: B2.ayar, guncelleme: new Date().toISOString() });
+    else await api('genel_ayarlar', 'POST', { anahtar: 'bayi2_ayar', deger: B2.ayar });
+  }
+  window.b2Ac = async function () {
+    if (!menuAdminMi()) { alert('Bu bölüm sadece yöneticiye açık.'); return; }
+    kap().classList.add('acik'); kap().innerHTML = '<div class="b2-kutu">Yükleniyor…</div>';
+    try { await api('bayi_haberler?select=id&limit=1'); B2.veriVar = true; } catch (e) { B2.veriVar = false; }
+    if (!B2.veriVar) { kap().innerHTML = `<div class="b2-kutu"><div class="b2-ust"><h2>🧪 Bayi paneli v2</h2><button class="b2-x" onclick="b2Kapat()">✕</button></div>
+      <p>Önce Supabase › SQL Editor'de <b>bayi-panel-v2.sql</b> dosyasını bir kez çalıştırın. Bu dosya mevcut verilere dokunmaz; sadece yeni tablo ve alanlar ekler.</p></div>`; return; }
+    await ayarOku(); await b2Yukle(); b2Ciz();
+  };
+  window.b2Kapat = () => { kap().classList.remove('acik'); kap().innerHTML = ''; };
+  kap().addEventListener('click', e => { if (e.target === kap()) b2Kapat(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && kap().classList.contains('acik')) b2Kapat(); });
+  async function b2Yukle() {
+    const p = plat();
+    try { const r = await api(`bayi_linkleri?platform=eq.${encodeURIComponent(p)}&select=platform,token,aktif,ad,giris_sayisi,son_giris,sifre_hash,sifre_degisti`); B2.link = r && r[0] || null; } catch (e) { B2.link = null; }
+    if (B2.sekme === 'yeni') await yeniYukle();
+    if (B2.sekme === 'haber') await haberYukle();
+    if (B2.sekme === 'urun') await urunYukle();
+  }
+  function b2Ciz() {
+    const sifreli = B2.link && B2.link.sifre_hash;
+    kap().innerHTML = `<div class="b2-kutu">
+      <div class="b2-ust"><h2>🧪 Bayi paneli v2 — ${esc(platAd())}</h2>
+        <span class="b2-not">${sifreli ? '🟢 Bu mağazada yeni panel açık (şifre belirlenmiş)' : '⚪ Hazırlık — mağaza henüz eski linki kullanıyor'}</span>
+        <button class="b2-x" onclick="b2Kapat()" aria-label="Kapat">✕</button></div>
+      <nav class="b2-sekme">${[['yeni', '🆕 Yeni & işlem'], ['haber', '📰 Haber panosu'], ['urun', '💎 Mağaza ürünleri'], ['ayar', '🔑 Giriş & ayarlar']].map(([k, t]) =>
+        `<button aria-selected="${B2.sekme === k}" onclick="b2Sekme('${k}')">${t}</button>`).join('')}</nav>
+      <div id="b2Icerik"></div></div>`;
+    ({ yeni: yeniCiz, haber: haberCiz, urun: urunCiz, ayar: ayarCiz })[B2.sekme]();
+  }
+  window.b2Sekme = async k => { B2.sekme = k; await b2Yukle(); b2Ciz(); };
+
+  // ================= 🆕 YENİ & İŞLEM =================
+  function etsyAdi() { return String(B2.ayar.etsy_magazalar[plat()] || '').trim(); }
+  async function yeniYukle() {
+    B2.mailler = []; B2.mailSecili.clear();
+    const ad = etsyAdi().toLowerCase().replace(/\s+/g, '');
+    if (ad) {
+      try {
+        const r = await api('gelen_mailler?durum=eq.yeni&select=*&order=mail_tarih.desc&limit=200');
+        B2.mailler = (r || []).map(m => ({ m, c: gelenCozumle(m) })).filter(x => String(x.c.magaza || '').toLowerCase().replace(/\s+/g, '').includes(ad));
+      } catch (e) {}
+    }
+    try {
+      const r = await api(`platform_siparisler?platform=eq.${encodeURIComponent(plat())}&durum=neq.kargolandi&tarih=gte.${new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10)}&select=id,tarih,urun_adi,adet,gram,notlar,foto,harici_no,musteri_adi,islem_at,cikti_at,durum&order=tarih.desc,id.desc`);
+      B2.siparisler = r || [];
+    } catch (e) { B2.siparisler = []; }
+    B2.secili = new Set([...B2.secili].filter(id => B2.siparisler.some(s => String(s.id) === id)));
+    try { const r = await api(`bayi_gelen_fisler?platform=eq.${encodeURIComponent(plat())}&durum=eq.yeni&select=id`); B2.fisSay = (r || []).length; } catch (e) { B2.fisSay = 0; }
+  }
+  function yeniCiz() {
+    const S = B2.siparisler.filter(s => B2.filtre === 'hepsi' || (B2.filtre === 'yok' ? !s.cikti_at : !!s.cikti_at));
+    const ciktisiz = B2.siparisler.filter(s => !s.cikti_at).length;
+    document.getElementById('b2Icerik').innerHTML = `
+      <div class="b2-bolum"><h3>📥 Yeni gelenler <span class="b2-not" style="font-weight:500">— "İşleme al" deyince her zamanki gram ekranı açılır, sipariş oradan eklenir</span></h3>
+        <div class="b2-arac"><b>📄 Fişle gelen: ${B2.fisSay}</b>${B2.fisSay ? '<button class="btn btn-sm" onclick="b2FisAc()">⚙️ Fişleri işleme al</button>' : ''}
+          <span class="b2-sayac">·</span><b>📧 Mailden gelen: ${B2.mailler.length}</b>
+          ${B2.mailler.length ? `<button class="btn btn-sm" onclick="b2MailTumu()">Tümünü seç</button><button class="btn btn-sm btn-primary" onclick="b2MailIsle()">⚙️ Seçilenleri işleme al (${B2.mailSecili.size})</button>` : ''}
+          ${etsyAdi() ? '' : '<span class="b2-sayac">Mailden gelenleri görmek için "🔑 Giriş & ayarlar"da bu mağazanın Etsy adını yazın.</span>'}</div>
+        ${B2.mailler.length ? `<div class="b2-izgara">${B2.mailler.map(({ m, c }) => `<div class="b2-kart${B2.mailSecili.has(m.id) ? ' secili' : ''}">
+            <input type="checkbox" class="cb" ${B2.mailSecili.has(m.id) ? 'checked' : ''} onchange="b2MailSec(${m.id},this.checked)" aria-label="Seç">
+            <div class="f">${c.urunler[0] && c.urunler[0].foto ? `<img src="${esc(c.urunler[0].foto)}" alt="" loading="lazy">` : '📧'}</div>
+            <div class="i"><b>${esc(c.urunler.map(u => u.baslik.split(/[,|]/)[0] + (u.adet > 1 ? ' ×' + u.adet : '')).join(' + ') || m.konu)}</b>
+              <span class="s">#${esc(c.siparisNo)} · ${esc(c.tarih)}${c.sonGonderim ? ' · son ' + esc(c.sonGonderim) : ''}</span>
+              <span class="s">${esc(c.urunler.map(u => u.varyasyon.join(', ')).join(' | ')).slice(0, 160)}</span></div></div>`).join('')}</div>` : ''}
+      </div>
+      <div class="b2-bolum"><h3>🧾 Siparişler <span class="b2-not" style="font-weight:500">— kargolanmamış, son 90 gün · çıktısı alınmamış: ${ciktisiz}</span></h3>
+        <div class="b2-arac">
+          ${[['hepsi', 'Hepsi ' + B2.siparisler.length], ['yok', '🖨 Çıktı alınmadı ' + ciktisiz], ['var', '✓ Çıktı alındı ' + (B2.siparisler.length - ciktisiz)]].map(([k, t]) => `<button class="btn btn-sm${B2.filtre === k ? ' btn-primary' : ''}" onclick="b2Filtre('${k}')">${t}</button>`).join('')}
+          <span class="b2-sayac">Seçili: ${B2.secili.size}</span>
+          <button class="btn btn-sm" onclick="b2Tumu()">Görünenleri seç</button><button class="btn btn-sm" onclick="b2Temizle()">Seçimi kaldır</button>
+          <button class="btn btn-sm" onclick="b2Isaret('islem_at',true)">⚙️ İşleme alındı</button>
+          <button class="btn btn-sm btn-primary" onclick="b2Isaret('cikti_at',true)">🖨 Çıktı alındı</button>
+          <button class="btn btn-sm" onclick="b2Isaret('cikti_at',false)">↩ Çıktı işaretini kaldır</button>
+          <button class="btn btn-sm" onclick="b2KartYazdir()">🖨 Seçilenlerin kartını yazdır</button></div>
+        <div class="b2-izgara">${S.map(s => { const id = String(s.id); return `<div class="b2-kart${B2.secili.has(id) ? ' secili' : ''}">
+            <input type="checkbox" class="cb" ${B2.secili.has(id) ? 'checked' : ''} onchange="b2Sec('${id}',this.checked)" aria-label="Seç">
+            <div class="f">${s.foto ? `<img src="${esc(s.foto)}" alt="" loading="lazy">` : '💍'}</div>
+            <div class="i"><b>${esc(s.urun_adi || '')}${s.adet > 1 ? ' ×' + s.adet : ''}</b>
+              <span class="s">${s.musteri_adi ? 'No ' + esc(s.musteri_adi) + ' · ' : ''}${s.harici_no ? '#' + esc(s.harici_no) + ' · ' : ''}${esc(s.tarih)}</span>
+              <span class="s">${gbTipHtml ? gbTipHtml(s.notlar || '') : esc(s.notlar || '')}${s.gram ? ' · ' + Number(s.gram).toLocaleString('tr-TR') + ' gr' : ''}</span>
+              <span>${s.islem_at ? `<span class="b2-rozet b2-r-islem">⚙️ İşlemde</span>` : ''}${s.cikti_at ? `<span class="b2-rozet b2-r-cikti" title="${esc(tarihSaat(s.cikti_at))}">✓ Çıktı ${esc(tarihSaat(s.cikti_at))}</span>` : '<span class="b2-rozet b2-r-yok">🖨 Çıktı alınmadı</span>'}</span></div></div>`; }).join('') || '<div class="b2-sayac">Bu filtrede sipariş yok.</div>'}</div></div>`;
+  }
+  window.b2Filtre = k => { B2.filtre = k; yeniCiz(); };
+  window.b2Sec = (id, v) => { v ? B2.secili.add(id) : B2.secili.delete(id); yeniCiz(); };
+  window.b2Tumu = () => { B2.siparisler.filter(s => B2.filtre === 'hepsi' || (B2.filtre === 'yok' ? !s.cikti_at : !!s.cikti_at)).forEach(s => B2.secili.add(String(s.id))); yeniCiz(); };
+  window.b2Temizle = () => { B2.secili.clear(); yeniCiz(); };
+  window.b2MailSec = (id, v) => { v ? B2.mailSecili.add(id) : B2.mailSecili.delete(id); yeniCiz(); };
+  window.b2MailTumu = () => { B2.mailler.forEach(x => B2.mailSecili.add(x.m.id)); yeniCiz(); };
+  window.b2Isaret = async (alan, deger) => {
+    const ids = [...B2.secili]; if (!ids.length) { alert('Önce sipariş seçin.'); return; }
+    try {
+      await api(`platform_siparisler?id=in.(${ids.join(',')})`, 'PATCH', { [alan]: deger ? new Date().toISOString() : null });
+      showToast(`✓ ${ids.length} sipariş: ${alan === 'cikti_at' ? (deger ? 'çıktı alındı' : 'çıktı işareti kaldırıldı') : 'işleme alındı'}`);
+      if (alan === 'cikti_at' && deger) B2.secili.clear();
+      await yeniYukle(); yeniCiz();
+    } catch (e) { alert('Kaydedilemedi: ' + e.message + (/column/.test(e.message) ? '\n\nbayi-panel-v2.sql çalıştırılmış mı?' : '')); }
+  };
+  window.b2KartYazdir = async () => {
+    const ids = [...B2.secili]; if (!ids.length) { alert('Önce sipariş seçin.'); return; }
+    const eksik = ids.filter(id => !gbSiparisBul(id));
+    if (eksik.length) { alert(eksik.length + ' sipariş bu ayın listesinde değil; kartı yazdırmak için Platformlar ekranında ilgili ayı açın.'); if (eksik.length === ids.length) return; }
+    const adet = Number(prompt('Bir A4 sayfaya kaç kart? (1, 2 ya da 4)', '2')) || 2;
+    b2Kapat();
+    await gbKartlariYazdir(ids.filter(id => gbSiparisBul(id)), [1, 2, 4].includes(adet) ? adet : 2);
+    setTimeout(async () => {
+      if (!confirm('Kartlar yazdırıldı mı?\n"Tamam" derseniz bu siparişler "🖨 Çıktı alındı" olarak işaretlenir.')) return;
+      try { await api(`platform_siparisler?id=in.(${ids.join(',')})`, 'PATCH', { cikti_at: new Date().toISOString() }); showToast('✓ Çıktı alındı olarak işaretlendi'); } catch (e) { alert(e.message); }
+    }, 800);
+  };
+  window.b2FisAc = async () => {
+    const r = await api(`bayi_gelen_fisler?platform=eq.${encodeURIComponent(plat())}&durum=eq.yeni&select=id`).catch(() => []);
+    if (!r || !r.length) return;
+    b2Kapat(); window._b2IslemSonra = true; gbGelenAc(r.map(x => x.id));
+  };
+  // Mail → fiş ekranındaki sipariş yapısı (gram ekranı aynen kullanılır)
+  async function fotoVeri(url) {
+    if (!url || /^data:/.test(url)) return url || '';
+    try {
+      const b = await (await fetch(url)).blob(), bm = await createImageBitmap(b), o = Math.min(1, 480 / Math.max(bm.width, bm.height));
+      const c = document.createElement('canvas'); c.width = Math.round(bm.width * o); c.height = Math.round(bm.height * o); c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.82);
+    } catch (e) { return url; }   // tarayıcı izin vermezse adresi saklanır
+  }
+  window.b2MailSiparis = async function (m) {
+    const c = gelenCozumle(m), adres = String(c.adres || '').split('\n').map(x => x.trim()).filter(Boolean);
+    const urunler = c.urunler.map(u => {
+      const oz = {}; (u.varyasyon || []).forEach(v => { const k = v.match(/^([^:]+):\s*(.*)$/); if (k) oz[k[1].trim().toLowerCase()] = k[2].trim(); });
+      const renkK = Object.keys(oz).find(k => /colou?r|renk|metal|material/.test(k)), renk = renkK ? oz[renkK] : '';
+      const ayar = (renk.match(/(10|14|18|22)\s*K/i) || [])[1] || '';   // ayar SADECE seçimden; başlığa bakılmaz
+      const uzK = Object.keys(oz).find(k => /length|uzunluk/.test(k)), sku = oz['sku'] || '';
+      return { baslik: u.baslik, sku, gram: 0, fisGram: typeof gbFisGram === 'function' ? gbFisGram(sku) : 0, adet: u.adet || 1, parca: 1, adetMetin: String(u.adet || 1),
+        renk, renkKod: typeof gbRenkKod === 'function' ? gbRenkKod(renk) : '', ayar: ayar ? ayar + 'K' : (/silver|925/i.test(renk) ? '925' : ''), uzunluk: uzK ? oz[uzK] : '', ozellik: oz };
+    });
+    const fotolar = []; for (const u of c.urunler) fotolar.push(await fotoVeri(u.foto));
+    return { siparisNo: c.siparisNo, alici: adres[0] || c.alici || '', adresSatirlari: adres, ulke: adres[adres.length - 1] || c.ulke || '', sonGonderim: c.sonGonderim, tarih: c.tarih,
+      magaza: c.magaza, urunler, notlar: c.not ? [c.not] : [], hediye: false, fotolar };
+  };
+  window.b2MailIsle = async () => {
+    const sec = B2.mailler.filter(x => B2.mailSecili.has(x.m.id)); if (!sec.length) { alert('Önce mail seçin.'); return; }
+    showToast('📧 ' + sec.length + ' sipariş hazırlanıyor…');
+    const siparisler = []; for (const x of sec) siparisler.push(await b2MailSiparis(x.m));
+    window._b2MailAcilan = { platform: plat(), mailler: sec.map(x => ({ id: x.m.id, no: String(x.c.siparisNo) })) };
+    window._b2IslemSonra = true;
+    b2Kapat();
+    try { await gbSiparisOnizle(siparisler, { name: 'Mailden ' + siparisler.length + ' sipariş' }); } catch (e) { alert('Hazırlanamadı: ' + e.message); }
+  };
+  // Fiş/mail ekranında siparişler eklenince: mailleri "eklendi" yap, yeni siparişleri "İşleme alındı" işaretle
+  window.b2IslemSonrasi = async function (nolar) {
+    const set = new Set([...nolar].map(String)), p = plat();
+    const ma = window._b2MailAcilan; window._b2MailAcilan = null;
+    if (ma && ma.platform === p) {
+      const biten = ma.mailler.filter(x => set.has(x.no)).map(x => x.id);
+      if (biten.length) { try { await api(`gelen_mailler?id=in.(${biten.join(',')})`, 'PATCH', { durum: 'eklendi' }); } catch (e) {} }
+    }
+    if (window._b2IslemSonra && set.size) {
+      window._b2IslemSonra = false;
+      try { await api(`platform_siparisler?platform=eq.${encodeURIComponent(p)}&harici_no=in.(${[...set].join(',')})&islem_at=is.null`, 'PATCH', { islem_at: new Date().toISOString(), kaynak: ma ? 'mail' : 'fis' }); } catch (e) {}
+    }
+  };
+
+  // ================= 📰 HABER PANOSU =================
+  async function haberYukle() { try { B2.haberler = await api('bayi_haberler?select=*&order=sabit.desc,zaman.desc') || []; } catch (e) { B2.haberler = []; } }
+  function magazalar() { return typeof blBayiMagazalari === 'function' ? blBayiMagazalari() : [plat()]; }
+  function haberCiz() {
+    const d = B2.haberDuzen || { baslik: '', metin: '', onem: 'bilgi', platformlar: null, sabit: false, yayinda: true };
+    const hedefTum = !d.platformlar;
+    document.getElementById('b2Icerik').innerHTML = `<div class="b2-bolum"><h3>${d.id ? '✏️ Duyuruyu düzenle' : '＋ Yeni duyuru'}</h3>
+        <div class="b2-form">
+          <label class="tam">Başlık<input class="form-control" id="b2hBaslik" value="${esc(d.baslik)}" placeholder="ör. Yılbaşı kargo takvimi"></label>
+          <label class="tam">Metin<textarea class="form-control" id="b2hMetin" rows="4" placeholder="Mağazaların göreceği açıklama">${esc(d.metin)}</textarea></label>
+          <label>Önem<select class="form-control" id="b2hOnem">${[['bilgi', 'ℹ️ Bilgi'], ['uyari', '⚠️ Uyarı'], ['onemli', '❗ Önemli']].map(([k, t]) => `<option value="${k}" ${d.onem === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+          <label>Kime<select class="form-control" id="b2hHedef" onchange="document.getElementById('b2hMag').style.display=this.value==='sec'?'flex':'none'"><option value="tum" ${hedefTum ? 'selected' : ''}>Tüm mağazalar</option><option value="sec" ${hedefTum ? '' : 'selected'}>Seçtiğim mağazalar</option></select></label>
+          <div class="tam" id="b2hMag" style="display:${hedefTum ? 'none' : 'flex'};gap:10px;flex-wrap:wrap">${magazalar().map(k => `<label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" class="b2hMagCb" value="${esc(k)}" ${d.platformlar && d.platformlar.includes(k) ? 'checked' : ''}> ${esc(platAd(k))}</label>`).join('')}</div>
+          <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="b2hSabit" ${d.sabit ? 'checked' : ''}> 📌 En üstte sabit kalsın</label>
+          <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="b2hYayin" ${d.yayinda !== false ? 'checked' : ''}> Yayında</label>
+        </div>
+        <div class="b2-arac" style="margin-top:10px"><button class="btn btn-primary" onclick="b2HaberKaydet()">${d.id ? '💾 Kaydet' : '📣 Yayınla'}</button>${d.id ? '<button class="btn" onclick="B2.haberDuzen=null;b2Sekme(\'haber\')">Vazgeç</button>' : ''}</div></div>
+      <div class="b2-bolum"><h3>Duyurular (${B2.haberler.length})</h3>${B2.haberler.map(h => `<div class="b2-haber ${esc(h.onem)}${h.yayinda ? '' : ' kapali'}">
+          <div><b>${h.sabit ? '📌 ' : ''}${esc(h.baslik)}</b> <span class="b2-sayac">· ${esc(tarihSaat(h.zaman))} · ${h.platformlar ? esc(h.platformlar.map(platAd).join(', ')) : 'Tüm mağazalar'}${h.yayinda ? '' : ' · yayında değil'}</span><div class="m">${esc(h.metin)}</div></div>
+          <div class="t"><button class="btn btn-sm" onclick="b2HaberDuzenle(${h.id})">Düzenle</button><button class="btn btn-sm" onclick="b2HaberYayin(${h.id},${!h.yayinda})">${h.yayinda ? 'Yayından kaldır' : 'Yayınla'}</button><button class="btn btn-sm" onclick="b2HaberSil(${h.id})">🗑</button></div></div>`).join('') || '<div class="b2-sayac">Henüz duyuru yok.</div>'}</div>`;
+  }
+  window.b2HaberKaydet = async () => {
+    const baslik = document.getElementById('b2hBaslik').value.trim(); if (!baslik) { alert('Başlık yazın.'); return; }
+    const sec = [...document.querySelectorAll('.b2hMagCb:checked')].map(x => x.value);
+    const tum = document.getElementById('b2hHedef').value === 'tum';
+    if (!tum && !sec.length) { alert('En az bir mağaza seçin.'); return; }
+    const v = { baslik, metin: document.getElementById('b2hMetin').value.trim(), onem: document.getElementById('b2hOnem').value, platformlar: tum ? null : sec,
+      sabit: document.getElementById('b2hSabit').checked, yayinda: document.getElementById('b2hYayin').checked };
+    try {
+      if (B2.haberDuzen && B2.haberDuzen.id) await api('bayi_haberler?id=eq.' + B2.haberDuzen.id, 'PATCH', v); else await api('bayi_haberler', 'POST', v);
+      B2.haberDuzen = null; showToast('✓ Duyuru kaydedildi'); await b2Sekme('haber');
+    } catch (e) { alert('Kaydedilemedi: ' + e.message); }
+  };
+  window.b2HaberDuzenle = id => { B2.haberDuzen = Object.assign({}, B2.haberler.find(h => h.id === id)); haberCiz(); kap().scrollTo({ top: 0, behavior: 'smooth' }); };
+  window.b2HaberYayin = async (id, v) => { try { await api('bayi_haberler?id=eq.' + id, 'PATCH', { yayinda: v }); await b2Sekme('haber'); } catch (e) { alert(e.message); } };
+  window.b2HaberSil = async id => { if (!confirm('Duyuru silinsin mi?')) return; try { await api('bayi_haberler?id=eq.' + id, 'DELETE'); await b2Sekme('haber'); } catch (e) { alert(e.message); } };
+
+  // ================= 💎 MAĞAZA ÜRÜNLERİ =================
+  async function urunYukle() {
+    try { const r = await api(`urun_bayi?platform=eq.${encodeURIComponent(plat())}&select=urun_id`); B2.urunSet = new Set((r || []).map(x => String(x.urun_id))); } catch (e) { B2.urunSet = new Set(); }
+  }
+  function urunCiz() {
+    const ara = B2.urunAra.toLocaleLowerCase('tr-TR');
+    const L = (allUrunler || []).filter(u => (!B2.sadeceSecili || B2.urunSet.has(String(u.id))) && (!ara || [u.ad, u.kod, u.sku].join(' ').toLocaleLowerCase('tr-TR').includes(ara)));
+    document.getElementById('b2Icerik').innerHTML = `<div class="b2-bolum"><h3>💎 ${esc(platAd())} hangi ürünlerimizi satıyor? <span class="b2-not" style="font-weight:500">— seçili: ${B2.urunSet.size} · mağaza panelinde sadece foto, gram ve ölçü görünür</span></h3>
+      <div class="b2-arac"><input class="form-control" style="max-width:280px" placeholder="🔍 Ürün ara (ad, kod)" value="${esc(B2.urunAra)}" oninput="B2.urunAra=this.value;b2UrunCizGecik()">
+        <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" ${B2.sadeceSecili ? 'checked' : ''} onchange="B2.sadeceSecili=this.checked;b2UrunCiz()"> Sadece seçililer</label>
+        <span class="b2-sayac">${allUrunler && allUrunler.length ? 'Karta tıklayarak ekleyin / çıkarın' : 'Ürünler henüz yüklenmedi — önce Ürünler sayfasını bir kez açın.'}</span></div>
+      <div class="b2-izgara">${L.slice(0, 400).map(u => { const id = String(u.id), g = (allVaryantlar || []).filter(v => String(v.urun_id) === id && v.gram).map(v => v.ayar + ' ' + Number(v.gram).toLocaleString('tr-TR') + ' gr').join(' · ');
+        return `<div class="b2-kart b2-ur${B2.urunSet.has(id) ? ' var' : ''}" onclick="b2UrunTik('${esc(id)}')"><span class="tik">✓ ${esc(platAd())}</span>
+          <div class="f" style="background:#fff">${u.fotograf_url ? `<img src="${esc(fotoKucukUrl(u.fotograf_url))}" alt="" loading="lazy" style="object-fit:contain">` : '💍'}</div>
+          <div class="i"><b>${esc(u.kod || '')} ${esc(u.ad || '')}</b><span class="s">${esc(g || 'gram yok')}</span></div></div>`; }).join('') || '<div class="b2-sayac">Ürün bulunamadı.</div>'}</div>
+      ${L.length > 400 ? '<div class="b2-sayac">İlk 400 ürün gösteriliyor; aramayı daraltın.</div>' : ''}</div>`;
+  }
+  window.b2UrunCiz = urunCiz;
+  let gecikT; window.b2UrunCizGecik = () => { clearTimeout(gecikT); gecikT = setTimeout(() => { const a = document.activeElement, pos = a && a.selectionStart; urunCiz(); const i = document.querySelector('#b2Icerik input.form-control'); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch (e) {} } }, 250); };
+  window.b2UrunTik = async id => {
+    const p = plat(), var_ = B2.urunSet.has(id);
+    try {
+      if (var_) await api(`urun_bayi?urun_id=eq.${encodeURIComponent(id)}&platform=eq.${encodeURIComponent(p)}`, 'DELETE');
+      else await api('urun_bayi', 'POST', { urun_id: id, platform: p });
+      var_ ? B2.urunSet.delete(id) : B2.urunSet.add(id); urunCiz();
+    } catch (e) { alert('Kaydedilemedi: ' + e.message); }
+  };
+
+  // ================= 🔑 GİRİŞ & AYARLAR =================
+  function ayarCiz() {
+    const L = B2.link, link = L ? location.href.replace(/[^/]*([?#].*)?$/, '') + 'bayi2.html?k=' + L.token : '';
+    document.getElementById('b2Icerik').innerHTML = `
+      <div class="b2-bolum"><h3>🔑 ${esc(platAd())} — yeni panel girişi</h3>
+        ${L ? `<p class="b2-sayac">Yeni panelin linki (eski linkle aynı anahtar, sadece sayfa farklı):</p><div class="b2-kod">${esc(link)}</div>
+          <div class="b2-arac" style="margin-top:8px"><button class="btn btn-sm" onclick="navigator.clipboard.writeText('${esc(link)}').then(()=>showToast('✓ Link kopyalandı'))">📋 Linki kopyala</button><a class="btn btn-sm" href="${esc(link)}" target="_blank" rel="noopener">↗ Aç</a></div>
+          <p style="margin:10px 0 6px">Şifre: <b>${L.sifre_hash ? '🟢 belirlenmiş' + (L.sifre_degisti ? ' (' + esc(tarihSaat(L.sifre_degisti)) + ')' : '') : '⚪ yok — bu mağaza yeni panele giremez'}</b>${L.son_giris ? ` · son giriş ${esc(tarihSaat(L.son_giris))}` : ''}</p>
+          <div class="b2-arac"><input class="form-control" type="text" id="b2Sifre" placeholder="Yeni şifre (en az 6 karakter)" style="max-width:260px" autocomplete="off">
+            <button class="btn btn-sm" onclick="document.getElementById('b2Sifre').value=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('')">🎲 Üret</button>
+            <button class="btn btn-sm btn-primary" onclick="b2SifreKaydet()">💾 Şifreyi kaydet</button>${L.sifre_hash ? '<button class="btn btn-sm" onclick="b2SifreKaldir()">Şifreyi kaldır (paneli kapat)</button>' : ''}</div>
+          <p class="b2-sayac">Şifre sistemde şifrelenmiş saklanır; kaydettikten sonra kimse göremez. Mağazaya linkle birlikte iletin.</p>`
+        : '<p>Bu mağazanın henüz linki yok. Platformlar ekranındaki "🔗 Bayi linki" düğmesinden oluşturun.</p>'}</div>
+      <div class="b2-bolum"><h3>📧 Mailden otomatik sipariş</h3>
+        <div class="b2-form">
+          <label>Mağazaların yönlendireceği adres (tüm mağazalar için, sizin Gmail otomasyonunun okuduğu adres)<input class="form-control" id="b2Mail" value="${esc(B2.ayar.mail_adresi || '')}" placeholder="ör. siparis@…"></label>
+          <label>${esc(platAd())} mağazasının Etsy adı (maildeki "Shop:" satırı)<input class="form-control" id="b2Etsy" value="${esc(etsyAdi())}" placeholder="ör. BaileysFineJewelry"></label>
+        </div>
+        <div class="b2-arac" style="margin-top:10px"><button class="btn btn-sm btn-primary" onclick="b2AyarKaydet()">💾 Kaydet</button></div>
+        <p class="b2-sayac">Mağaza Gmail'inde, sadece Etsy'nin "You made a sale" maillerini bu adrese ileten bir filtre kurar (talimat panelinde). Gmail adresi doğrulamak için bu adrese bir onay kodu yollar; kodu mağazaya iletin.</p></div>
+      <div class="b2-bolum"><h3>📦 Otomatik stok düşümü <span class="b2-rozet ${B2.ayar._stok ? 'b2-r-cikti' : 'b2-r-yok'}" id="b2StokRozet">…</span></h3>
+        <p class="b2-sayac">Açılınca: sipariş "İşleme alındı" olduğunda, siparişte ürün (stok kodu) ve ayar belliyse stoktan otomatik düşer. Stok kodları tamamlanınca açın.</p>
+        <div class="b2-arac"><button class="btn btn-sm" onclick="b2Stok(true)">Aç</button><button class="btn btn-sm" onclick="b2Stok(false)">Kapat</button></div></div>
+      <div class="b2-bolum"><h3>🚀 Canlıya alma adımları</h3><ol class="b2-liste">
+        <li>Ürünlerini "💎 Mağaza ürünleri"nden seçin, ilk duyuruyu "📰 Haber panosu"ndan yazın.</li>
+        <li>Buradan şifre belirleyin; yeni linki ve şifreyi mağazaya iletin.</li>
+        <li>Mail adresini ve mağazanın Etsy adını kaydedin; mağaza paneldeki talimatla Gmail filtresini kursun.</li>
+        <li>Yeni link eski linkle aynı anahtarı kullanır; Bayi linki'ni kapatırsanız ikisi birden kapanır. Eski sayfa (bayi.html) şifresiz açılmaya devam eder — mağaza yeni panele geçince eski sayfayı şifreye bağlamak için haber verin.</li></ol></div>`;
+    api('genel_ayarlar?anahtar=eq.bayi_otomatik_stok&select=deger').then(r => { const a = !!(r && r[0] && r[0].deger === true); const el = document.getElementById('b2StokRozet'); if (el) { el.textContent = a ? 'AÇIK' : 'KAPALI'; el.className = 'b2-rozet ' + (a ? 'b2-r-cikti' : 'b2-r-yok'); } }).catch(() => {});
+  }
+  window.b2SifreKaydet = async () => {
+    const s = document.getElementById('b2Sifre').value.trim(); if (s.length < 6) { alert('Şifre en az 6 karakter olmalı.'); return; }
+    try { await api('rpc/bayi2_sifre_ayarla', 'POST', { p_platform: plat(), p_sifre: s }); showToast('✓ Şifre kaydedildi — mağazaya iletin: ' + s); await b2Yukle(); b2Ciz(); B2.sekme = 'ayar'; }
+    catch (e) { alert('Kaydedilemedi: ' + e.message); }
+  };
+  window.b2SifreKaldir = async () => {
+    if (!confirm('Şifre kaldırılsın mı? Mağaza yeni panele giremez (eski link etkilenmez).')) return;
+    try { await api('rpc/bayi2_sifre_ayarla', 'POST', { p_platform: plat(), p_sifre: '' }); await b2Yukle(); b2Ciz(); } catch (e) { alert(e.message); }
+  };
+  window.b2AyarKaydet = async () => {
+    B2.ayar.mail_adresi = document.getElementById('b2Mail').value.trim();
+    B2.ayar.etsy_magazalar = Object.assign({}, B2.ayar.etsy_magazalar, { [plat()]: document.getElementById('b2Etsy').value.trim() });
+    try { await ayarYaz(); showToast('✓ Kaydedildi'); } catch (e) { alert('Kaydedilemedi: ' + e.message); }
+  };
+  window.b2Stok = async ac => {
+    if (ac && !confirm('Otomatik stok düşümü açılsın mı?\nİşleme alınan siparişler (ürün ve ayarı belli olanlar) stoktan düşer.')) return;
+    try { await api('genel_ayarlar?anahtar=eq.bayi_otomatik_stok', 'PATCH', { deger: ac, guncelleme: new Date().toISOString() }); showToast(ac ? '✓ Otomatik stok AÇIK' : 'Otomatik stok kapalı'); ayarCiz(); } catch (e) { alert(e.message); }
+  };
+})();
+</script>
+
 </body>
 </html>
 

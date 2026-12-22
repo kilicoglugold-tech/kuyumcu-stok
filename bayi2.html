@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Mağaza Paneli · Kılıçoğlu Kuyumculuk</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B0A09;--kart:#15130F;--kart2:#1C1912;--cizgi:rgba(212,175,55,.22);--metin:#F2ECDD;--soluk:#A39A85;--altin:#F5C451;--altin2:#C9A132;--yesil:#34D399;--mavi:#60A5FA;--kirmizi:#F87171;--sari:#FBBF24;--mor:#A5B4FC}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',system-ui,sans-serif;background:radial-gradient(900px 420px at 85% -10%,rgba(245,196,81,.10),transparent 60%),var(--bg);color:var(--metin);min-height:100vh;font-variant-numeric:tabular-nums}
+.sar{max-width:1120px;margin:0 auto;padding:18px 16px 60px}
+button{font:inherit;cursor:pointer}
+.btn{background:linear-gradient(135deg,#F3D27A,#C9A132);color:#1A1408;border:none;border-radius:10px;padding:10px 16px;font-weight:700;font-size:14px;min-height:44px}
+.btn.ince{background:transparent;color:var(--metin);border:1px solid var(--cizgi)}
+.btn:disabled{opacity:.6;cursor:default}
+header{display:flex;align-items:center;gap:14px;padding:6px 0 16px;border-bottom:1px solid var(--cizgi);margin-bottom:16px;flex-wrap:wrap}
+.logo{width:60px;height:54px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.logo img{max-width:54px;max-height:48px;object-fit:contain}
+.logo.harf{background:linear-gradient(135deg,#3A2E14,#8C6D23);color:#fff;font-weight:800;font-size:20px}
+.baslik h1{font-size:22px;font-weight:800}
+.baslik p{font-size:12.5px;color:var(--soluk);margin-top:2px}
+.baslik p b{font-family:'DM Serif Display',serif;font-weight:400;color:var(--altin);letter-spacing:.06em}
+.sag{margin-left:auto;display:flex;gap:8px;align-items:center}
+/* giriş */
+.giris{max-width:420px;margin:12vh auto 0;background:var(--kart);border:1px solid var(--cizgi);border-radius:20px;padding:28px 24px;text-align:center}
+.giris h1{font-family:'DM Serif Display',serif;font-weight:400;font-size:28px;color:var(--altin);margin-bottom:6px}
+.giris p{color:var(--soluk);font-size:14px;margin-bottom:18px}
+.giris input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--cizgi);background:#0F0D0A;color:var(--metin);margin-bottom:12px}
+.giris .btn{width:100%}
+.giris .hata{color:var(--kirmizi);font-size:13.5px;min-height:20px;margin-top:10px}
+/* sekmeler */
+.sekmeler{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.sekmeler button{background:var(--kart);border:1px solid var(--cizgi);color:var(--metin);border-radius:999px;padding:10px 16px;font-weight:700;font-size:14px;min-height:44px;position:relative}
+.sekmeler button[aria-selected=true]{background:linear-gradient(135deg,#F3D27A,#C9A132);color:#1A1408;border-color:transparent}
+.rozet{display:inline-block;min-width:20px;padding:1px 6px;border-radius:999px;background:var(--kirmizi);color:#fff;font-size:11.5px;margin-left:6px}
+.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:16px;padding:16px}
+.bos{color:var(--soluk);padding:24px;text-align:center}
+/* haberler */
+.haber{background:var(--kart);border:1px solid var(--cizgi);border-left:4px solid var(--mavi);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.haber.uyari{border-left-color:var(--sari)}.haber.onemli{border-left-color:var(--kirmizi);background:linear-gradient(90deg,rgba(248,113,113,.08),var(--kart) 40%)}
+.haber h3{font-size:16px;margin-bottom:4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.haber .zaman{font-size:12px;color:var(--soluk);font-weight:500}
+.haber .metin{white-space:pre-line;color:#E5DECB;font-size:14.5px;line-height:1.5}
+.etiket{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.08)}
+.etiket.yeni{background:var(--kirmizi);color:#fff}
+/* siparişler */
+.filtre{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filtre button{background:transparent;border:1px solid var(--cizgi);color:var(--soluk);border-radius:999px;padding:7px 12px;font-weight:700;font-size:13px;min-height:36px}
+.filtre button[aria-pressed=true]{color:var(--metin);border-color:var(--altin);background:rgba(245,196,81,.08)}
+.siparisler{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.sp{background:var(--kart);border:1px solid var(--cizgi);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.sp .foto{aspect-ratio:4/3;background:#0F0D0A;display:flex;align-items:center;justify-content:center;color:var(--soluk);font-size:34px;overflow:hidden}
+.sp .foto img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.sp .ic{padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.sp .ad{font-weight:700;font-size:14.5px;line-height:1.35}
+.sp .alt{font-size:12.5px;color:var(--soluk)}
+.durum{align-self:flex-start;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;margin-top:4px}
+.d-yeni{background:rgba(248,113,113,.15);color:var(--kirmizi)}.d-islem{background:rgba(96,165,250,.15);color:var(--mavi)}
+.d-uretim{background:rgba(165,180,252,.15);color:var(--mor)}.d-kargo{background:rgba(52,211,153,.15);color:var(--yesil)}
+/* sipariş ekle */
+.secenekler{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.secenekler{grid-template-columns:1fr}}
+.secenek h2{font-size:18px;margin-bottom:6px}.secenek p{color:var(--soluk);font-size:14px;line-height:1.5;margin-bottom:12px}
+.birak{border:2px dashed var(--cizgi);border-radius:14px;padding:26px 14px;text-align:center;color:var(--soluk);cursor:pointer;display:block}
+.birak.uzerinde{border-color:var(--altin);background:rgba(245,196,81,.06);color:var(--metin)}
+.yukleme{margin-top:12px;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.yukleme div{display:flex;justify-content:space-between;gap:10px;background:var(--kart2);border-radius:10px;padding:8px 10px}
+.adimlar{counter-reset:a;list-style:none;display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.adimlar li{counter-increment:a;position:relative;padding-left:34px;font-size:14px;line-height:1.5}
+.adimlar li::before{content:counter(a);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--altin);color:#1A1408;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.kod{font-family:ui-monospace,Consolas,monospace;background:#0F0D0A;border:1px solid var(--cizgi);border-radius:8px;padding:6px 8px;display:inline-flex;gap:8px;align-items:center;word-break:break-all}
+.kod button{background:transparent;border:1px solid var(--cizgi);color:var(--altin);border-radius:6px;padding:2px 8px;font-size:12px}
+.guven{background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.3);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.55;margin-top:10px}
+.guven b{color:var(--yesil)}
+/* ürünler */
+.urunler{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.ur{background:var(--kart);border:1px solid var(--cizgi);border-radius:16px;overflow:hidden}
+.ur .foto{aspect-ratio:1;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ur .foto img{width:100%;height:100%;object-fit:contain;cursor:zoom-in}
+.ur .ic{padding:10px 12px;font-size:13.5px;display:flex;flex-direction:column;gap:3px}
+.ur .gr{display:flex;flex-wrap:wrap;gap:6px}.ur .gr span{background:var(--kart2);border-radius:8px;padding:3px 8px;font-weight:700}
+.ur .olcu{color:var(--soluk)}
+.buyuk{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:50;cursor:zoom-out;padding:16px}
+.buyuk img{max-width:100%;max-height:100%;border-radius:12px;background:#fff}
+.ozet{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+@media(max-width:760px){.ozet{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ozet div{background:var(--kart);border:1px solid var(--cizgi);border-radius:14px;padding:12px 14px}
+.ozet span{display:block;font-size:12.5px;color:var(--soluk)}.ozet b{font-size:24px}
+</style>
+</head>
+<body>
+<div class="sar" id="kok"></div>
+<script>
+// =====================================================================
+//  KILIÇOĞLU — MAĞAZA PANELİ v2 (şifreli)
+//  Link: bayi2.html?k=<link anahtarı>  ·  Şifreyi Kılıçoğlu belirler.
+//  Bu sayfa yalnızca bayi2_* fonksiyonlarını çağırır; her çağrıda link + şifre doğrulanır
+//  ve sadece bu mağazanın verisi döner (fiyat / maliyet / başka mağaza bilgisi gelmez).
+// =====================================================================
+const SUPABASE_URL = 'https://xufyzwioeguudrynkjvc.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_jQeVQUHMze43X1cwak2ELA_VHTCMqyV';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = id => document.getElementById(id);
+const tipHtml = t => /[iİ][şŞsS][çÇcC][iİ]l[iİ]ks[iİ]z/i.test(t || '') ? '<b style="color:#F87171">' + esc(t) + '</b>' : esc(t || '');
+const TOKEN = new URLSearchParams(location.search).get('k') || '';
+let SIFRE = sessionStorage.getItem('b2s_' + TOKEN.slice(0, 8)) || '', M = null, V = null, sekme = localStorage.getItem('b2_sekme') || 'siparis', filtre = 'hepsi';
+
+async function rpc(ad, govde) {
+  const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + ad, { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(govde) });
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw new Error((j && (j.message || j.hint)) || ('Sunucu hatası (' + r.status + ')'));
+  return j;
+}
+// ---------- Giriş ----------
+function girisCiz(mesaj) {
+  $('kok').innerHTML = `<form class="giris" id="girisForm" autocomplete="on">
+    <h1>Kılıçoğlu</h1><p>Mağaza paneline giriş</p>
+    <input type="password" id="sifre" placeholder="Şifre" autocomplete="current-password" aria-label="Şifre" required>
+    <button class="btn" type="submit" id="girBtn">Giriş yap</button>
+    <div class="hata" id="girisHata">${esc(mesaj || '')}</div></form>`;
+  $('girisForm').onsubmit = async e => { e.preventDefault(); await gir($('sifre').value); };
+  $('sifre').focus();
+}
+async function gir(sifre) {
+  const b = $('girBtn'); if (b) { b.disabled = true; b.textContent = 'Kontrol ediliyor…'; }
+  try {
+    const r = await rpc('bayi2_giris', { p_token: TOKEN, p_sifre: sifre });
+    if (!r || !r.tamam) { girisCiz((r && r.mesaj) || 'Şifre hatalı'); return; }
+    SIFRE = sifre; M = r; sessionStorage.setItem('b2s_' + TOKEN.slice(0, 8), sifre);
+    await yukle();
+  } catch (e) { girisCiz(e.message); }
+}
+function cikis() { sessionStorage.removeItem('b2s_' + TOKEN.slice(0, 8)); SIFRE = ''; M = V = null; girisCiz(); }
+// ---------- Veri ----------
+async function yukle() {
+  try { V = await rpc('bayi2_veri', { p_token: TOKEN, p_sifre: SIFRE }); }
+  catch (e) { if (/Oturum|şifre/i.test(e.message)) return cikis(); $('kok').innerHTML = `<div class="kart bos">⚠️ ${esc(e.message)}</div>`; return; }
+  ciz();
+}
+const okunanHaber = () => Number(localStorage.getItem('b2_haber_' + TOKEN.slice(0, 8)) || 0);
+function durumBul(s) {
+  if (s.durum === 'kargolandi') return ['kargo', '📦 Kargolandı'];
+  if (s.uretimde) return ['uretim', '🛠 Üretimde'];
+  if (s.islemde) return ['islem', '⚙️ İşleme alındı'];
+  return ['yeni', '🆕 Yeni'];
+}
+// ---------- Çizim ----------
+function ciz() {
+  const yeniHaber = (V.haberler || []).filter(h => new Date(h.zaman).getTime() > okunanHaber()).length;
+  const bekleyenFis = (V.fisler || []).filter(f => f.durum === 'yeni').length;
+  const ad = M.ad || M.platform;
+  $('kok').innerHTML = `<header>
+      <div class="logo${M.logo ? '' : ' harf'}">${M.logo ? `<img src="${esc(M.logo)}" alt="">` : esc(String(ad).slice(0, 1).toUpperCase())}</div>
+      <div class="baslik"><h1>${esc(ad)}</h1><p>Sipariş paneli · <b>KILIÇOĞLU</b></p></div>
+      <div class="sag"><button class="btn ince" onclick="yukle()" title="Yenile">↻</button><button class="btn ince" onclick="cikis()">Çıkış</button></div>
+    </header>
+    <nav class="sekmeler" role="tablist">
+      ${[['siparis', '🧾 Siparişlerim'], ['ekle', '＋ Sipariş ekle'], ['haber', '📰 Haber panosu', yeniHaber], ['urun', '💎 Ürünlerimiz']].map(([k, t, n]) =>
+        `<button role="tab" aria-selected="${sekme === k}" onclick="sekmeAc('${k}')">${t}${n ? `<span class="rozet">${n}</span>` : ''}</button>`).join('')}
+    </nav>
+    <section id="icerik"></section>`;
+  ({ siparis: siparisCiz, ekle: ekleCiz, haber: haberCiz, urun: urunCiz })[sekme]();
+}
+function sekmeAc(k) { sekme = k; localStorage.setItem('b2_sekme', k); ciz(); }
+function buyut(src) { const d = document.createElement('div'); d.className = 'buyuk'; d.onclick = () => d.remove(); d.innerHTML = `<img src="${esc(src)}" alt="">`; document.body.appendChild(d); }
+
+function siparisCiz() {
+  const S = V.siparisler || [], F = (V.fisler || []).filter(f => f.durum === 'yeni');
+  const bu = new Date().toISOString().slice(0, 7), buAy = S.filter(s => String(s.tarih || '').slice(0, 7) === bu);
+  const say = k => S.filter(s => durumBul(s)[0] === k).length;
+  const liste = S.filter(s => filtre === 'hepsi' || durumBul(s)[0] === filtre);
+  $('icerik').innerHTML = `<div class="ozet">
+      <div><span>Bu ay sipariş</span><b>${buAy.length}</b></div>
+      <div><span>Kargolanan (bu ay)</span><b>${buAy.filter(s => s.durum === 'kargolandi').length} / ${buAy.length}</b></div>
+      <div><span>Üretimde</span><b>${say('uretim')}</b></div>
+      <div><span>Bize ulaşan, işleme bekleyen fiş</span><b>${F.length}</b></div></div>
+    ${F.length ? `<div class="kart" style="margin-bottom:14px"><b>🆕 Gönderdiğiniz yeni fişler</b> <span class="alt" style="color:var(--soluk);font-size:13px">— henüz işleme alınmadı</span>
+      <div class="yukleme">${F.map(f => `<div><span>📄 ${esc(f.siparis_no ? '#' + f.siparis_no.split(',').join(', #') : f.dosya_adi)}${f.alici ? ' · ' + esc(f.alici) : ''}</span><button class="btn ince" style="min-height:32px;padding:4px 10px" onclick="fisIptal(${f.id})">Geri çek</button></div>`).join('')}</div></div>` : ''}
+    <div class="filtre">${[['hepsi', 'Hepsi ' + S.length], ['yeni', '🆕 Yeni ' + say('yeni')], ['islem', '⚙️ İşlemde ' + say('islem')], ['uretim', '🛠 Üretimde ' + say('uretim')], ['kargo', '📦 Kargolandı ' + say('kargo')]]
+      .map(([k, t]) => `<button aria-pressed="${filtre === k}" onclick="filtre='${k}';siparisCiz()">${t}</button>`).join('')}</div>
+    <div class="siparisler">${liste.map(s => { const [dk, dt] = durumBul(s); return `<div class="sp">
+        <div class="foto">${s.foto ? `<img src="${esc(s.foto)}" alt="" loading="lazy" onclick="buyut(this.src)">` : '💍'}</div>
+        <div class="ic"><div class="ad">${esc(s.urun_adi || 'Sipariş')}${s.adet > 1 ? ' × ' + s.adet : ''}</div>
+          <div class="alt">${tipHtml(s.tip)}${s.gram ? ' · ' + Number(s.gram).toLocaleString('tr-TR') + ' gr' : ''}</div>
+          <div class="alt">${s.siparis_no ? '#' + esc(s.siparis_no) + ' · ' : ''}${esc(s.tarih || '')}${s.son_gonderim ? ' · son gönderim ' + esc(s.son_gonderim) : ''}</div>
+          <span class="durum d-${dk}">${dt}</span></div></div>`; }).join('') || '<div class="bos">Bu filtrede sipariş yok.</div>'}</div>`;
+}
+async function fisIptal(id) {
+  if (!confirm('Bu fiş geri çekilsin mi?')) return;
+  try { await rpc('bayi2_fis_iptal', { p_token: TOKEN, p_sifre: SIFRE, p_id: id }); await yukle(); } catch (e) { alert(e.message); }
+}
+// ---------- Sipariş ekle: 1) fiş yükle  2) Gmail'den otomatik ----------
+let yuklemeler = [];
+function ekleCiz() {
+  const adres = V.mail_adresi || '';
+  $('icerik').innerHTML = `<div class="secenekler">
+    <div class="kart secenek"><h2>📄 1. Sipariş fişlerini yükle</h2>
+      <p>Etsy'den indirdiğiniz sipariş fişlerini (PDF) buraya sürükleyin ya da seçin. Fişler bize anında ulaşır ve "Siparişlerim"de 🆕 olarak görünür.</p>
+      <label class="birak" id="birakAlan"><input type="file" id="dosyaSec" accept="application/pdf,.pdf" multiple hidden>
+        <div style="font-size:40px">⬆️</div><b>PDF'leri buraya bırakın</b><br><span style="font-size:13px">ya da tıklayıp seçin · birden fazla olabilir</span></label>
+      <div class="yukleme" id="yukleme"></div></div>
+    <div class="kart secenek"><h2>📧 2. Siparişler mailinizden otomatik gelsin</h2>
+      <p>Bir kez kurarsınız; Etsy'nin <b>"You made a sale"</b> mailleri bize kendiliğinden iletilir, fiş yüklemenize gerek kalmaz.</p>
+      ${adres ? `<ol class="adimlar">
+        <li>Bilgisayardan Gmail'i açın → sağ üstte ⚙️ <b>Ayarlar</b> → <b>Tüm ayarları görün</b> → <b>Yönlendirme ve POP/IMAP</b> → <b>Yönlendirme adresi ekle</b>: <span class="kod">${esc(adres)} <button onclick="kopyala('${esc(adres)}',this)">Kopyala</button></span></li>
+        <li>Gmail bu adrese bir onay kodu gönderir; kodu biz size iletiriz, aynı ekrana girip onaylarsınız. (Bu sadece adresi doğrular, hiçbir mail iletilmez.)</li>
+        <li>Gmail arama kutusuna şunu yazıp aramanın sağındaki ayar simgesine basın: <span class="kod">from:(transaction@etsy.com) subject:("You made a sale") <button onclick="kopyala('from:(transaction@etsy.com) subject:(&quot;You made a sale&quot;)',this)">Kopyala</button></span></li>
+        <li><b>Filtre oluştur</b> → <b>"Şu adrese yönlendir"</b> kutusunu işaretleyip yukarıdaki adresi seçin → <b>Filtre oluştur</b>.</li>
+      </ol>` : `<p style="color:var(--sari)">Yönlendirme adresi henüz tanımlanmadı. Kılıçoğlu ile iletişime geçin.</p>`}
+      <div class="guven"><b>🔒 Güvenli mi?</b> Evet.<br>
+        • Mail hesabınıza <b>biz hiçbir şekilde erişmiyoruz</b>; şifre, uygulama ya da eklenti istemiyoruz.<br>
+        • Kurduğunuz filtre <b>yalnızca</b> Etsy'nin satış bildirimlerini (gönderen transaction@etsy.com, konu "You made a sale") iletir. Diğer hiçbir mailiniz bize gelmez.<br>
+        • İstediğiniz an Gmail › Ayarlar › Filtreler'den filtreyi silerek durdurabilirsiniz.</div></div></div>`;
+  const alan = $('birakAlan'), sec = $('dosyaSec');
+  sec.onchange = () => fisGonder(sec.files);
+  ['dragenter', 'dragover'].forEach(t => alan.addEventListener(t, e => { e.preventDefault(); alan.classList.add('uzerinde'); }));
+  ['dragleave', 'drop'].forEach(t => alan.addEventListener(t, e => { e.preventDefault(); alan.classList.remove('uzerinde'); }));
+  alan.addEventListener('drop', e => fisGonder(e.dataTransfer.files));
+  yuklemeCiz();
+}
+function kopyala(t, b) { navigator.clipboard.writeText(t).then(() => { b.textContent = '✓'; setTimeout(() => b.textContent = 'Kopyala', 1500); }); }
+function yuklemeCiz() {
+  const el = $('yukleme'); if (!el) return;
+  const D = { bek: '⏳ Sırada', oku: '🔎 Okunuyor', gon: '⬆️ Gönderiliyor', ok: '✅ Alındı', zaten: '↩︎ Zaten gönderilmiş', hata: '⚠️ Hata' };
+  el.innerHTML = yuklemeler.map(y => `<div><span>${esc(y.etiket || y.ad)}<br><small style="color:var(--soluk)">${esc(y.alt || '')}</small></span><b>${D[y.durum]}</b></div>`).join('');
+}
+let pdfjsSoz = null;
+function pdfjsYukle() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  return pdfjsSoz = pdfjsSoz || new Promise((ok, red) => {
+    const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    sc.onload = () => { pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; ok(pdfjsLib); };
+    sc.onerror = () => { pdfjsSoz = null; red(new Error('PDF okuyucu yüklenemedi')); }; document.head.appendChild(sc);
+  });
+}
+async function fisOzet(buf) {
+  const lib = await pdfjsYukle(), pdf = await lib.getDocument({ data: buf.slice(0) }).promise;
+  let metin = '';
+  for (let i = 1; i <= pdf.numPages; i++) { const c = await (await pdf.getPage(i)).getTextContent(); metin += c.items.map(x => x.str).join('\n') + '\n'; }
+  const nolar = [...new Set([...metin.matchAll(/Order\s*#\s*(\d{5,})/gi)].map(m => m[1]))];
+  const satir = metin.split('\n').map(x => x.trim()).filter(Boolean), i = satir.findIndex(x => /^ship to$/i.test(x));
+  const urun = [...metin.matchAll(/(\d+)\s+items?\b/gi)].reduce((t, m) => t + Number(m[1]), 0);
+  return { nolar, alici: nolar.length > 1 ? nolar.length + ' sipariş' : (i >= 0 ? satir[i + 1] || '' : ''), urun };
+}
+const b64 = buf => { const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
+async function fisGonder(liste) {
+  const dosyalar = [...(liste || [])].filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf');
+  if (!dosyalar.length) { alert('Lütfen Etsy sipariş fişi (PDF) seçin.'); return; }
+  const yeni = dosyalar.map(f => ({ ad: f.name, dosya: f, durum: 'bek' })); yuklemeler.unshift(...yeni); yuklemeCiz();
+  for (const y of yeni) {
+    try {
+      if (y.dosya.size > 8 * 1024 * 1024) throw new Error("8 MB'tan büyük");
+      y.durum = 'oku'; yuklemeCiz();
+      const buf = await y.dosya.arrayBuffer();
+      let oz = { nolar: [], alici: '', urun: 0 }; try { oz = await fisOzet(buf); } catch (e) {}
+      y.etiket = oz.nolar.length ? oz.nolar.map(x => '#' + x).join(', ') : y.ad;
+      y.alt = [oz.alici, oz.urun ? oz.urun + ' ürün' : '', y.ad].filter(Boolean).join(' · ');
+      y.durum = 'gon'; yuklemeCiz();
+      const r = await rpc('bayi2_fis_gonder', { p_token: TOKEN, p_sifre: SIFRE, p_dosya_adi: y.ad, p_pdf: b64(buf), p_siparis_no: oz.nolar.join(',') || null, p_alici: oz.alici || null, p_urun_sayisi: oz.urun || null });
+      if (r && r.durum === 'tamam') y.durum = 'ok'; else if (r && r.durum === 'mevcut') y.durum = 'zaten'; else { y.durum = 'hata'; y.alt = (r && r.mesaj) || y.alt; }
+    } catch (e) { y.durum = 'hata'; y.alt = e.message; }
+    yuklemeCiz();
+  }
+  try { V = await rpc('bayi2_veri', { p_token: TOKEN, p_sifre: SIFRE }); } catch (e) {}
+}
+// ---------- Haber panosu ----------
+function haberCiz() {
+  const H = V.haberler || [], once = okunanHaber();
+  $('icerik').innerHTML = H.map(h => `<article class="haber ${h.onem}">
+      <h3>${h.sabit ? '📌 ' : ''}${h.onem === 'onemli' ? '❗ ' : h.onem === 'uyari' ? '⚠️ ' : ''}${esc(h.baslik)}${new Date(h.zaman).getTime() > once ? '<span class="etiket yeni">YENİ</span>' : ''}
+        <span class="zaman">${new Date(h.zaman).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}</span></h3>
+      <div class="metin">${esc(h.metin)}</div></article>`).join('') || '<div class="kart bos">Henüz duyuru yok.</div>';
+  if (H.length) localStorage.setItem('b2_haber_' + TOKEN.slice(0, 8), String(Math.max(...H.map(h => new Date(h.zaman).getTime()))));
+}
+// ---------- Ürünlerimiz (sadece foto, gram, ölçü) ----------
+function urunCiz() {
+  const U = V.urunler || [];
+  $('icerik').innerHTML = U.length ? `<div class="urunler">${U.map(u => {
+      const o = u.olcu || {}, y = o.yukseklik || o.boy;
+      const olcu = [o.en ? 'En ' + o.en + ' mm' : '', y ? 'Boy ' + y + ' mm' : '', o.kalinlik ? 'Kalınlık ' + o.kalinlik + ' mm' : ''].filter(Boolean).join(' · ');
+      return `<div class="ur"><div class="foto">${u.foto ? `<img src="${esc(u.foto)}" alt="" loading="lazy" onclick="buyut(this.src)">` : '💍'}</div>
+        <div class="ic"><div class="gr">${(u.gramlar || []).filter(g => g.gram).map(g => `<span>${esc(g.ayar)} · ${Number(g.gram).toLocaleString('tr-TR')} gr</span>`).join('') || '<span>Gram bilgisi yok</span>'}</div>
+        ${olcu ? `<div class="olcu">📏 ${esc(olcu)}</div>` : ''}</div></div>`; }).join('')}</div>`
+    : '<div class="kart bos">Size tanımlı ürün henüz yok.</div>';
+}
+// ---------- Başlat ----------
+if (!TOKEN || TOKEN.length < 32) $('kok').innerHTML = '<div class="giris"><h1>Kılıçoğlu</h1><p>Bu link geçersiz. Size gönderilen linki kullanın.</p></div>';
+else if (SIFRE) gir(SIFRE); else girisCiz();
+setInterval(() => { if (V && document.visibilityState === 'visible' && !document.querySelector('.giris')) rpc('bayi2_veri', { p_token: TOKEN, p_sifre: SIFRE }).then(v => { V = v; if (sekme !== 'ekle') ciz(); }).catch(() => {}); }, 120000);
+</script>
+</body>
+</html>
