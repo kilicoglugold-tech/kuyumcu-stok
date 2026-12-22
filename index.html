@@ -1,4 +1,4 @@
-<!-- SURUM-V204-DONER-TL-NOKTA --><!DOCTYPE html>
+<!-- SURUM-V206-SAGLAMOGLU-GECMIS --><!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -2335,7 +2335,7 @@ body.gizli-mod .gizle-rakam { filter: blur(7px); user-select: none; transition: 
     </div>
     <div style="display:flex;gap:10px;align-items:center;">
       <button class="btn btn-primary" onclick="saveParametre()">Kaydet ↵</button>
-      <button class="btn" onclick="haremKurDoldur('paramKur','paramAltin',this,null,'paramAy')" title="Seçili ayın dolar kuru ve has $/gr değerini Harem Altın satış fiyatından doldurur (bu ay: canlı, geçmiş ay: ayın son günü kapanışı). Kaydetmek için Kaydet'e basın.">🔄 Harem'den getir</button>
+      <button class="btn" onclick="haremKurDoldur('paramKur','paramAltin',this,null,'paramAy')" title="Seçili ayın dolar kuru ve has $/gr değerini Sağlamoğlu Altın satış fiyatından doldurur (bu ay: canlı, geçmiş ay: ayın son günü kapanışı). Kaydetmek için Kaydet'e basın.">🔄 Kuru getir</button>
       <button class="btn" onclick="loadParametre()">Bu Ayı Yükle</button>
       <span id="paramMsg" style="font-size:13px;color:var(--green);display:none;">✓ Kaydedildi!</span>
     </div>
@@ -2535,7 +2535,7 @@ body.gizli-mod .gizle-rakam { filter: blur(7px); user-select: none; transition: 
     <span style="display:flex;align-items:center;gap:5px;">Altın Fiyatı ($/gr)
       <input type="number" step="0.01" id="syAltinGirdi" placeholder="0" style="width:70px;padding:3px 6px;border:1px solid var(--border);border-radius:6px;font-size:12px;font-family:inherit;" onchange="saveSayimParametre()">
     </span>
-    <button class="btn btn-sm" onclick="haremKurDoldur('syDolarKuruGirdi','syAltinGirdi',this,saveSayimParametre,'sayimAy')">🔄 Harem'den getir</button>
+    <button class="btn btn-sm" onclick="haremKurDoldur('syDolarKuruGirdi','syAltinGirdi',this,saveSayimParametre,'sayimAy')">🔄 Kuru getir</button>
     <span>Has Karşılığı: <strong id="syHasTL">-</strong></span>
   </div>
 
@@ -4846,7 +4846,7 @@ ciz();
       <div class="ft-baslik">Ürün</div>
       <div class="ft-satir4">
         <label>Stok<select id="ftAyar" class="form-control" onchange="ftHesapla()"><option value="14">14 Ayar Altın (585)</option><option value="22">22 Ayar Altın (916)</option><option value="24">24 Ayar Altın (995)</option><option value="10">10 Ayar Altın (417)</option><option value="18">18 Ayar Altın (750)</option></select></label>
-        <label>Has altın kuru (TL/gr)<div style="display:flex;gap:6px"><input type="number" step="0.01" id="ftHas" class="form-control" oninput="this.dataset.elle='1';ftHesapla()"><button class="btn btn-sm" type="button" onclick="ftHasYukle(true)" title="Harem Altın has satış fiyatını al">↻</button></div><small id="ftHasKaynak" class="ft-kucuk"></small></label>
+        <label>Has altın kuru (TL/gr)<div style="display:flex;gap:6px"><input type="number" step="0.01" id="ftHas" class="form-control" oninput="this.dataset.elle='1';ftHesapla()"><button class="btn btn-sm" type="button" onclick="ftHasYukle(true)" title="Sağlamoğlu Altın has satış fiyatını al">↻</button></div><small id="ftHasKaynak" class="ft-kucuk"></small></label>
         <label>İşçilik (TL/gr, KDV hariç)<input type="number" step="0.01" id="ftIscilik" class="form-control" value="10" oninput="ftHesapla()"></label>
         <label>Fatura tutarı (TL)<input type="number" step="0.01" id="ftToplam" class="form-control" oninput="ftHesapla()" placeholder="10000"></label>
       </div>
@@ -12785,9 +12785,8 @@ async function dokumSiparisVerildiIsaretle() {
 }
 
 
-// ===== CANLI KUR (Harem Altın) =====
-// Canlı: tarayıcı doğrudan Harem'in fiyat yayınına (socket) bağlanır, her değişiklik anında gelir.
-// Geçmiş: Harem'in "Geçmiş Kurlar" verisi Cloudflare köprüsü üzerinden alınır (/kur-gecmis).
+// ===== CANLI KUR (Sağlamoğlu Altın; fonksiyon adları eski 'harem' adıyla kaldı) =====
+// Canlı ve geçmiş fiyatlar Cloudflare köprüsü üzerinden alınır (/kur-canli, /kur-gecmis).
 const HAREM_SOCKET = 'wss://hrmsocketonly.haremaltin.com/socket.io/?EIO=4&transport=websocket';
 let haremCanli = {}, haremCanliZaman = 0, haremWs = null, haremWsDeneme = 0, haremCizZamanlayici = null, haremGecmisTarih = '';
 function haremSayi(v) {
@@ -12796,50 +12795,51 @@ function haremSayi(v) {
   if (s.includes(',') && s.includes('.')) s = s.replace(/\./g, '').replace(',', '.'); else if (s.includes(',')) s = s.replace(',', '.');
   const n = parseFloat(s); return isFinite(n) && n !== 0 ? n : null;
 }
-let haremSonMesaj = 0, haremBekciSaat = null, haremBaglantiBas = 0;
-function haremBaglan() {
-  if (haremWs && (haremWs.readyState === 0 || haremWs.readyState === 1)) return;
-  try { haremWs = new WebSocket(HAREM_SOCKET); } catch (e) { return; }
-  const ws = haremWs;
-  haremBaglantiBas = Date.now();
-  // Bekçi: bağlantı takılır ya da veri kesilirse kapatıp yeniden bağlan
-  if (!haremBekciSaat) haremBekciSaat = setInterval(() => {
-    if (!haremWs) return;
-    const sessiz = Date.now() - Math.max(haremSonMesaj, haremBaglantiBas);
-    if (sessiz > (haremCanliZaman ? 45000 : 10000)) {
-      const eski = haremWs; haremWs = null;
-      try { eski.close(); } catch (_) {}
-      if (!haremCanliZaman) { const el = document.getElementById('haremKurKutu'); if (el) el.innerHTML = '<div class="hk-bos">Harem Altın\'a bağlanılamadı, yeniden deneniyor… <button class="btn btn-sm" onclick="haremBaglan()">Tekrar dene</button></div>'; }
-      const sayfa = document.getElementById('page-anasayfa');
-      if (document.visibilityState === 'visible' && sayfa && sayfa.classList.contains('active')) haremBaglan();
+// V205: Harem canlı yayına giriş anahtarı (Cloudflare doğrulamalı) ekledi; canlı fiyatlar artık
+// Sağlamoğlu Altın'dan, Cloudflare köprüsü (/kur-canli) üzerinden 5 saniyede bir alınır.
+// Kartlar ve "Tüm Kurlar" aynı kalsın diye Sağlamoğlu ürün adları eski kodlara eşlenir.
+const SG_ESLE = {
+  'HAS ALTIN': 'ALTIN', '1 gr 24k': 'KULCEALTIN', 'ALTIN/ONS': 'ONS', 'USD/KG': 'USDKG', 'EUR/KG': 'EURKG',
+  'Çeyrek': 'CEYREK_ESKI', 'Y. Çeyrek': 'CEYREK_YENI', 'Yarım': 'YARIM_ESKI', 'Y. Yarım': 'YARIM_YENI', 'Tam': 'TEK_ESKI', 'Y. Tam': 'TEK_YENI',
+  'Gremse': 'GREMESE_ESKI', 'Y. Gremse': 'GREMESE_YENI', 'Ata Lira': 'ATA_ESKI', 'Y. Ata Lira': 'ATA_YENI', 'Ata 5': 'ATA5_ESKI', 'Y. Ata 5': 'ATA5_YENI',
+  'USD/TL': 'USDTRY', 'EUR/TL': 'EURTRY', 'GBP/TRY': 'GBPTRY', 'CHF/TRY': 'CHFTRY', 'AUD/TRY': 'AUDTRY', 'CAD/TRY': 'CADTRY', 'SAR/TRY': 'SARTRY', 'JPY/TRY': 'JPYTRY',
+  'EUR/USD': 'EURUSD', 'GBP/USD': 'GBPUSD', 'AUD/USD': 'AUDUSD', 'USD/CHF': 'USDCHF', 'USD/CAD': 'USDCAD', 'USD/JPY': 'USDJPY', 'USD/SAR': 'USDSAR',
+  'GÜM/TL': 'GUMUSTRY', 'GÜM/ONS': 'XAGUSD', 'GÜM/USD': 'GUMUSUSD'
+};
+const KUR_KAYNAK = 'Sağlamoğlu Altın';
+let haremSonMesaj = 0, haremBekciSaat = null, haremBaglantiBas = 0, kurCekiliyor = false, kurHata = '';
+async function kurCanliCek() {
+  if (kurCekiliyor) return; kurCekiliyor = true;
+  try {
+    const ses = await ensureValidSession(); if (!ses) throw new Error('Oturum bulunamadı');
+    const r = await fetch(STL_URL + '/kur-canli', { headers: { Authorization: 'Bearer ' + ses.access_token }, cache: 'no-store' });
+    let j = null; try { j = await r.json(); } catch (_) {}
+    if (r.status === 404 && j && /Bilinmeyen/.test(j.hata || '')) throw new Error('Cloudflare köprüsü güncellenmemiş (yeni Worker kodunu yapıştırıp Deploy edin).');
+    if (!r.ok || !j || !Array.isArray(j.fiyatlar)) throw new Error((j && j.hata) || ('Fiyatlar alınamadı (' + r.status + ')'));
+    for (const x of j.fiyatlar) {
+      const k = SG_ESLE[x.ad] || x.ad, alis = haremSayi(x.alis), satis = haremSayi(x.satis);
+      if (alis == null && satis == null) continue;
+      const once = haremCanli[k];
+      const yon = once && once.satis != null && satis != null && satis !== once.satis ? (satis > once.satis ? 'up' : 'down') : (once ? once.yon : '');
+      haremCanli[k] = { alis, satis, yon, tarih: x.guncel || '' };
     }
-  }, 5000);
-  ws.onmessage = e => {
-    haremSonMesaj = Date.now();
-    const d = String(e.data);
-    if (d[0] === '0') { ws.send('40'); return; }
-    if (d === '2') { ws.send('3'); return; }
-    if (!d.startsWith('42')) return;
-    try {
-      const [ad, veri] = JSON.parse(d.slice(2));
-      if (ad !== 'price_changed' || !veri || !veri.data) return;
-      haremWsDeneme = 0;
-      for (const [k, x] of Object.entries(veri.data)) {
-        const alis = haremSayi(x.alis), satis = haremSayi(x.satis);
-        if (alis == null && satis == null) continue;
-        const yon = (x.dir && (x.dir.satis_dir || x.dir.alis_dir)) || (haremCanli[k] && haremCanli[k].yon) || '';
-        haremCanli[k] = { alis, satis, yon, tarih: x.tarih || '' };
-      }
-      haremCanliZaman = Date.now();
-      if (!haremCizZamanlayici) haremCizZamanlayici = setTimeout(() => { haremCizZamanlayici = null; if (!haremGecmisTarih) haremKurCiz(); }, 400);
-    } catch (_) {}
-  };
-  ws.onclose = () => {
-    if (haremWs !== ws) return;
-    haremWs = null;
+    haremCanliZaman = j.zaman || Date.now(); haremSonMesaj = Date.now(); kurHata = '';
+    if (!haremGecmisTarih) haremKurCiz();
+  } catch (e) {
+    kurHata = e.message;
+    if (!haremCanliZaman) { const el = document.getElementById('haremKurKutu'); if (el) el.innerHTML = `<div class="hk-bos">${KUR_KAYNAK} fiyatları alınamadı: ${String(e.message).replace(/</g, '&lt;')} <button class="btn btn-sm" onclick="haremBaglan()">Tekrar dene</button></div>`; }
+  } finally { kurCekiliyor = false; }
+}
+// Eski adı korunuyor (çağıran yerler değişmesin): ana sayfa açıkken 5 sn'de bir yeniler
+function haremBaglan() {
+  kurCanliCek();
+  if (haremBekciSaat) return;
+  haremBekciSaat = setInterval(() => {
     const sayfa = document.getElementById('page-anasayfa');
-    if (sayfa && sayfa.classList.contains('active')) setTimeout(haremBaglan, Math.min(30000, 2000 * Math.pow(2, haremWsDeneme++)));
-  };
+    const gorunur = document.visibilityState === 'visible' && ((sayfa && sayfa.classList.contains('active')) || haremTumAcik);
+    if (!gorunur) { clearInterval(haremBekciSaat); haremBekciSaat = null; return; }
+    kurCanliCek();
+  }, 5000);
 }
 function haremCanliBekle(ms = 8000) {
   haremBaglan();
@@ -12847,7 +12847,7 @@ function haremCanliBekle(ms = 8000) {
     const t0 = Date.now();
     (function bak() {
       if (haremCanli.USDTRY && haremCanli.ALTIN) return ok(haremCanli);
-      if (Date.now() - t0 > ms) return hata(new Error('Harem Altın canlı fiyatlarına bağlanılamadı'));
+      if (Date.now() - t0 > ms) return hata(new Error(KUR_KAYNAK + ' canlı fiyatları alınamadı' + (kurHata ? ': ' + kurHata : '')));
       setTimeout(bak, 200);
     })();
   });
@@ -12942,14 +12942,14 @@ async function haremKurCiz() {
     try {
       const g = await haremGecmisGetir(haremGecmisTarih);
       el.innerHTML = haremKartlarHtml(g.fiyatlar || {}, false) || '<div class="hk-bos">Bu tarih için kayıt yok.</div>';
-      if (durum) durum.textContent = 'Harem Altın · ' + haremGecmisTarih.replace(/-/g, '.') + ' kapanış';
-      haremTumCiz(g.fiyatlar || {}, false, 'Harem Altın · ' + haremGecmisTarih.replace(/-/g, '.') + ' kapanış');
+      if (durum) durum.textContent = (g.kaynak || KUR_KAYNAK) + ' · ' + haremGecmisTarih.replace(/-/g, '.') + ' kapanış';
+      haremTumCiz(g.fiyatlar || {}, false, (g.kaynak || KUR_KAYNAK) + ' · ' + haremGecmisTarih.replace(/-/g, '.') + ' kapanış');
     } catch (e) { if (durum) durum.textContent = ''; el.innerHTML = `<div class="hk-bos">⚠️ ${String(e.message).replace(/</g, '&lt;')}</div>`; }
     return;
   }
-  if (!haremCanliZaman) { el.innerHTML = '<div class="hk-bos">Harem Altın\'a bağlanılıyor…</div>'; if (durum) durum.textContent = ''; return; }
+  if (!haremCanliZaman) { el.innerHTML = '<div class="hk-bos">' + KUR_KAYNAK + ' fiyatları alınıyor…</div>'; if (durum) durum.textContent = ''; return; }
   el.innerHTML = haremKartlarHtml(haremCanli, true);
-  const canliYazi = '<span class="hk-canli"></span>Canlı · Harem Altın · ' + new Date(haremCanliZaman).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const canliYazi = '<span class="hk-canli"></span>Canlı · ' + KUR_KAYNAK + ' · ' + new Date(haremCanliZaman).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   if (durum) durum.innerHTML = canliYazi;
   haremTumCiz(haremCanli, true, canliYazi);
 }
@@ -12979,7 +12979,7 @@ async function haremKurDoldur(kurId, altinId, btn, sonra, ayId) {
     const h = await haremAyFiyat(ay);
     document.getElementById(kurId).value = h.usd.toFixed(2);
     if (h.altin) document.getElementById(altinId).value = h.altin.toFixed(2);
-    showToast('✓ Harem (' + h.aciklama + ', satış): $ ' + haremFmt(h.usd, 4) + ' ₺' + (h.altin ? ' · has ' + haremFmt(h.altin * h.usd, 2) + ' ₺/gr' : ''));
+    showToast('✓ ' + KUR_KAYNAK + ' (' + h.aciklama + ', satış): $ ' + haremFmt(h.usd, 4) + ' ₺' + (h.altin ? ' · has ' + haremFmt(h.altin * h.usd, 2) + ' ₺/gr' : ''));
     if (sonra) sonra();
   } catch (e) { alert('Kur alınamadı: ' + e.message); }
   if (btn) { btn.textContent = eski; btn.disabled = false; }
@@ -13658,13 +13658,13 @@ async function ftMusteriOtoKaydet(alici, adTam) {
 async function ftHasYukle(zorla) {
   const inp = ftEl('ftHas'), k = ftEl('ftHasKaynak'); if (!inp) return;
   if (!zorla && inp.value && inp.dataset.elle) return;
-  k.textContent = 'Harem Altın\'dan alınıyor…';
+  k.textContent = KUR_KAYNAK + '\'dan alınıyor…';
   try {
     const c = await haremCanliBekle(8000), h = c.ALTIN && (c.ALTIN.satis || c.ALTIN.alis);
     if (!h) throw new Error('fiyat yok');
     inp.value = h.toFixed(2); delete inp.dataset.elle;
-    k.textContent = 'Harem has satış · ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-  } catch (e) { k.textContent = 'Harem\'e ulaşılamadı — kuru elle yazın'; }
+    k.textContent = KUR_KAYNAK + ' has satış · ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+  } catch (e) { k.textContent = KUR_KAYNAK + '\'a ulaşılamadı — kuru elle yazın'; }
   ftHesapla();
 }
 function ftHesap() {
@@ -13678,7 +13678,7 @@ function ftHesap() {
 }
 function ftHesapla() {
   const h = ftHesap(), el = ftEl('ftOnizleme');
-  if (!h.has) { el.innerHTML = '<span class="hk-bos">Has altın kurunu girin (↻ ile Harem\'den alınır).</span>'; return; }
+  if (!h.has) { el.innerHTML = '<span class="hk-bos">Has altın kurunu girin (↻ ile Sağlamoğlu\'ndan alınır).</span>'; return; }
   if (!h.toplam) { el.innerHTML = '<span class="hk-bos">Fatura tutarını yazın — gram ve işçilik otomatik hesaplanır.</span>'; return; }
   if (h.altin <= 0 || h.gram <= 0) { el.innerHTML = '<span style="color:#F87171">Tutar çok küçük.</span>'; return; }
   const g = v => v.toLocaleString('tr-TR', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
