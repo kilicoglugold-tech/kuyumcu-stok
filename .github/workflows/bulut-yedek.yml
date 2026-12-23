@@ -1,0 +1,164 @@
+# Kılıçoğlu — her gece otomatik yedek → Backblaze B2
+# Gizli bilgiler bu dosyada YOKTUR; GitHub › Settings › Secrets and variables › Actions içinden gelir.
+name: Bulut yedek (Backblaze)
+on:
+  schedule:
+    - cron: '23 0 * * *'     # her gün 03:23 (Türkiye saati)
+  workflow_dispatch:          # Actions sekmesinden elle "Run workflow" ile de çalışır
+permissions:
+  contents: read
+concurrency:
+  group: bulut-yedek
+  cancel-in-progress: false
+jobs:
+  yedek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: index.html
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Yedek al ve Backblaze'e yükle
+        env:
+          YEDEK_SIRRI: ${{ secrets.YEDEK_SIRRI }}
+          B2_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          B2_APP_KEY: ${{ secrets.B2_APP_KEY }}
+          B2_BUCKET: ${{ secrets.B2_BUCKET }}
+          B2_ENDPOINT: ${{ secrets.B2_ENDPOINT }}
+        run: |
+          cat > "$RUNNER_TEMP/bulut-yedek.mjs" <<'KILICOGLU_JS'
+          // Kılıçoğlu — gece otomatik yedek → Backblaze B2 (S3 uyumlu API)
+          // GitHub Actions çalıştırır. Gizli bilgiler SADECE GitHub "Secrets" içinden gelir; bu dosyada yoktur.
+          //   YEDEK_SIRRI  : Stok sisteminde "☁️ Bulut yedeği → Anahtar oluştur" ile üretilen anahtar (sadece okuma yetkisi)
+          //   B2_KEY_ID    : Backblaze Application Key ID
+          //   B2_APP_KEY   : Backblaze Application Key
+          //   B2_BUCKET    : Kova adı (Private olmalı)
+          //   B2_ENDPOINT  : Kovanın "Endpoint" adresi, ör. s3.eu-central-003.backblazeb2.com
+          import fs from 'node:fs';
+          import zlib from 'node:zlib';
+          import crypto from 'node:crypto';
+
+          const env = process.env;
+          const html = fs.existsSync('index.html') ? fs.readFileSync('index.html', 'utf8') : '';
+          const SUPABASE_URL = env.SUPABASE_URL || (html.match(/const SUPABASE_URL = '([^']+)'/) || [])[1];
+          const SUPABASE_KEY = env.SUPABASE_KEY || (html.match(/const SUPABASE_KEY = '([^']+)'/) || [])[1];
+          const SAKLA_GUN = Number(env.SAKLA_GUN || 30);
+          const SAYFA = 1000;
+
+          function gerekli(ad) { if (!env[ad]) throw new Error(`GitHub Secrets içinde ${ad} tanımlı değil.`); return env[ad].trim(); }
+
+          // ---------------- Supabase ----------------
+          async function rpc(ad, govde, deneme = 3) {
+            for (let i = 1; ; i++) {
+              try {
+                const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${ad}`, {
+                  method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(govde)
+                });
+                const t = await r.text();
+                if (!r.ok) { let m = t; try { m = JSON.parse(t).message || t; } catch (_) {} const e = new Error(`${ad}: ${m}`); e.kalici = r.status < 500; throw e; }
+                return t ? JSON.parse(t) : null;
+              } catch (e) {
+                if (e.kalici || i >= deneme) throw e;
+                await new Promise(r => setTimeout(r, 2000 * i));
+              }
+            }
+          }
+
+          // ---------------- S3 imzası (AWS Signature V4) ----------------
+          const sha256 = d => crypto.createHash('sha256').update(d).digest('hex');
+          const hmac = (k, d) => crypto.createHmac('sha256', k).update(d).digest();
+          const enc = s => encodeURIComponent(s).replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+          export function imzala({ method, host, path, query = {}, headers = {}, body = '', region, keyId, secret, zaman = new Date() }) {
+            const amzDate = zaman.toISOString().replace(/[:-]|\.\d{3}/g, '');
+            const gun = amzDate.slice(0, 8);
+            const govdeOzet = sha256(body);
+            const h = Object.assign({}, headers, { host, 'x-amz-date': amzDate, 'x-amz-content-sha256': govdeOzet });
+            const adlar = Object.keys(h).map(k => k.toLowerCase()).sort();
+            const hk = Object.fromEntries(Object.entries(h).map(([k, v]) => [k.toLowerCase(), String(v).trim().replace(/\s+/g, ' ')]));
+            const kanonikYol = path.split('/').map(enc).join('/');
+            const kanonikSorgu = Object.keys(query).sort().map(k => `${enc(k)}=${enc(query[k])}`).join('&');
+            const kanonik = [method, kanonikYol, kanonikSorgu, adlar.map(k => `${k}:${hk[k]}\n`).join(''), adlar.join(';'), govdeOzet].join('\n');
+            const kapsam = `${gun}/${region}/s3/aws4_request`;
+            const imzalanacak = ['AWS4-HMAC-SHA256', amzDate, kapsam, sha256(kanonik)].join('\n');
+            const kImza = hmac(hmac(hmac(hmac('AWS4' + secret, gun), region), 's3'), 'aws4_request');
+            const imza = crypto.createHmac('sha256', kImza).update(imzalanacak).digest('hex');
+            h.Authorization = `AWS4-HMAC-SHA256 Credential=${keyId}/${kapsam}, SignedHeaders=${adlar.join(';')}, Signature=${imza}`;
+            return { headers: h, url: `https://${host}${kanonikYol}${kanonikSorgu ? '?' + kanonikSorgu : ''}`, kanonik };
+          }
+          function b2() {
+            const endpoint = gerekli('B2_ENDPOINT').replace(/^https?:\/\//, '').replace(/\/+$/, '');
+            const region = (endpoint.match(/^s3\.([^.]+)\./) || [])[1];
+            if (!region) throw new Error('B2_ENDPOINT "s3.<bölge>.backblazeb2.com" biçiminde olmalı.');
+            return { host: endpoint, region, bucket: gerekli('B2_BUCKET'), keyId: gerekli('B2_KEY_ID'), secret: gerekli('B2_APP_KEY'), sema: env.B2_SEMA || 'https' };
+          }
+          async function s3(B, method, key, { query, body = '', headers } = {}) {
+            const path = '/' + B.bucket + (key ? '/' + key : '');
+            const s = imzala({ method, host: B.host, path, query, headers, body, region: B.region, keyId: B.keyId, secret: B.secret });
+            const url = s.url.replace(/^https:/, B.sema + ':');
+            const r = await fetch(url, { method, headers: Object.fromEntries(Object.entries(s.headers).filter(([k]) => k !== 'host')), body: method === 'GET' || method === 'DELETE' ? undefined : body });
+            const t = await r.text();
+            if (!r.ok) throw new Error(`Backblaze ${method} ${key || ''}: ${r.status} ${(t.match(/<Message>([^<]*)/) || [])[1] || t.slice(0, 200)}`);
+            return t;
+          }
+
+          // ---------------- Yedek ----------------
+          const istanbulGun = (d = new Date()) => new Date(d.getTime() + 3 * 3600e3).toISOString().slice(0, 10);
+
+          async function yedekle() {
+            if (!SUPABASE_URL || !SUPABASE_KEY) throw new Error('Supabase adresi index.html içinde bulunamadı.');
+            const SIR = gerekli('YEDEK_SIRRI'), B = b2();
+            const tablolar = await rpc('bulut_yedek_tablolari', { p_sir: SIR });
+            const yedek = { tur: 'kilicoglu-yedek', surum: 1, uygulama: 'bulut', tarih: new Date().toISOString(), olusturan: 'Otomatik (Backblaze)', tablolar: {} };
+            let toplam = 0; const eksik = [];
+            for (const t of tablolar) {
+              let satirlar = [];
+              for (let off = 0; ; off += SAYFA) {
+                const r = (await rpc('bulut_yedek_oku', { p_sir: SIR, p_tablo: t.tablo, p_offset: off, p_limit: SAYFA })) || [];
+                satirlar = satirlar.concat(r);
+                if (r.length < SAYFA) break;
+              }
+              if (satirlar.length < Number(t.satir)) eksik.push(`${t.tablo} (${satirlar.length}/${t.satir})`);
+              yedek.tablolar[t.tablo] = { pk: t.pk, sira: 0, satirlar };
+              toplam += satirlar.length;
+              console.log(`  ${t.tablo}: ${satirlar.length} satır${t.gizli && t.gizli.length ? ' (gizli alanlar hariç: ' + t.gizli.join(', ') + ')' : ''}`);
+            }
+            yedek.ozet = { tablo: tablolar.length, satir: toplam };
+            const ham = Buffer.from(JSON.stringify(yedek));
+            const gz = zlib.gzipSync(ham, { level: 9 });
+            const gun = istanbulGun();
+            const anahtar = `gunluk/kilicoglu-yedek-${gun}.json.gz`;
+            await s3(B, 'PUT', anahtar, { body: gz, headers: { 'content-type': 'application/gzip' } });
+            console.log(`✓ Yüklendi: ${anahtar} (${(gz.length / 1048576).toFixed(2)} MB, ham ${(ham.length / 1048576).toFixed(2)} MB)`);
+            if (gun.endsWith('-01')) {   // her ayın ilk günü kalıcı aylık kopya
+              await s3(B, 'PUT', `aylik/kilicoglu-yedek-${gun.slice(0, 7)}.json.gz`, { body: gz, headers: { 'content-type': 'application/gzip' } });
+              console.log('✓ Aylık kopya da alındı');
+            }
+            // Eski günlük yedekleri sil (aylıklar kalır)
+            let silinen = 0;
+            try {
+              const liste = await s3(B, 'GET', '', { query: { 'list-type': '2', prefix: 'gunluk/', 'max-keys': '1000' } });
+              const sinir = Date.now() - SAKLA_GUN * 864e5;
+              for (const m of liste.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g)) {
+                const k = (m[1].match(/<Key>([^<]+)<\/Key>/) || [])[1], z = Date.parse((m[1].match(/<LastModified>([^<]+)/) || [])[1]);
+                if (k && k !== anahtar && z && z < sinir) { await s3(B, 'DELETE', k); silinen++; }
+              }
+            } catch (e) { console.log('! Eski yedekler temizlenemedi: ' + e.message); }
+            if (silinen) console.log(`✓ ${SAKLA_GUN} günden eski ${silinen} yedek silindi`);
+            await rpc('bulut_yedek_bitti', { p_sir: SIR, p_bilgi: { durum: eksik.length ? 'eksik' : 'tamam', dosya: anahtar, boyut: gz.length, ham: ham.length, tablo: tablolar.length, satir: toplam, eksik } });
+            if (eksik.length) console.log('! Okunurken değişen tablolar: ' + eksik.join(', '));
+          }
+
+          if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
+            yedekle().catch(async e => {
+              console.error('✗ Yedek alınamadı: ' + e.message);
+              try { if (env.YEDEK_SIRRI) await rpc('bulut_yedek_bitti', { p_sir: env.YEDEK_SIRRI.trim(), p_bilgi: { durum: 'hata', mesaj: String(e.message).slice(0, 300) } }, 1); } catch (_) {}
+              process.exit(1);
+            });
+          }
+
+          KILICOGLU_JS
+          node "$RUNNER_TEMP/bulut-yedek.mjs"
