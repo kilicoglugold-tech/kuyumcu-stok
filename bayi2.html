@@ -85,10 +85,36 @@ header{display:flex;align-items:center;gap:14px;padding:6px 0 16px;border-bottom
 .ur .olcu{color:var(--soluk)}
 .buyuk{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:50;cursor:zoom-out;padding:16px}
 .buyuk img{max-width:100%;max-height:100%;border-radius:12px;background:#fff}
-.ozet{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
-@media(max-width:760px){.ozet{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.ozet div{background:var(--kart);border:1px solid var(--cizgi);border-radius:14px;padding:12px 14px}
-.ozet span{display:block;font-size:12.5px;color:var(--soluk)}.ozet b{font-size:24px}
+.ozet{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.rk{position:relative;overflow:hidden;border-radius:18px;padding:16px 18px;min-height:132px;border:1px solid rgba(255,255,255,.12);color:#fff;text-align:left;font:inherit;display:flex;flex-direction:column;gap:4px}
+.rk::after{content:attr(data-ikon);position:absolute;right:-6px;bottom:-22px;font-size:96px;opacity:.13;line-height:1}
+.rk .bas{display:flex;align-items:center;gap:10px;font-weight:800;font-size:13.5px;letter-spacing:.04em}
+.rk .bas i{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:16px;background:rgba(255,255,255,.18)}
+.rk b{font-family:'DM Sans',sans-serif;font-size:32px;font-weight:800;line-height:1.1;margin-top:4px}.rk b small{font-size:15px;font-weight:700;opacity:.85;margin-left:4px}
+.rk .alt2{font-size:12.5px;opacity:.85}
+.rk .bas,.rk .alt2,.rk .hap{display:flex;color:#fff}.rk .alt2,.rk .hap{display:block}.rk .hap{align-self:flex-start;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);margin-top:2px}
+.rk.altin{background:linear-gradient(135deg,#6B4E12,#B8892A 55%,#D9AE48);border-color:#E6C364}
+.rk.yesil{background:linear-gradient(135deg,#065F46,#0E9F6E 60%,#18B57F)}
+.rk.mavi{background:linear-gradient(135deg,#1E3A8A,#2563EB 65%,#3B82F6)}
+.rk.mor{background:linear-gradient(135deg,#3B0764,#6D28D9 60%,#7C3AED)}
+.rk.tik{cursor:pointer;transition:transform .15s}.rk.tik:hover{transform:translateY(-2px)}
+.rk .bar{height:6px;border-radius:6px;background:rgba(255,255,255,.22);margin-top:8px;overflow:hidden}.rk .bar i{display:block;height:100%;background:#fff;border-radius:6px}
+.grup-bas{display:flex;align-items:center;gap:10px;margin:18px 0 10px;font-weight:800;font-size:16px}
+.grup-bas span{font-size:12.5px;font-weight:700;padding:2px 10px;border-radius:999px}
+.sp{border-width:1px;border-style:solid}
+.sp.d-yeni-k{border-color:rgba(248,113,113,.55);box-shadow:inset 0 4px 0 #F87171}.sp.d-islem-k,.sp.d-uretim-k{border-color:rgba(96,165,250,.5);box-shadow:inset 0 4px 0 #60A5FA}
+.sp.d-kargo-k{border-color:rgba(52,211,153,.45);box-shadow:inset 0 4px 0 #34D399}
+.filtre button.f-yeni[aria-pressed=true]{border-color:#F87171;background:rgba(248,113,113,.12)}.filtre button.f-islem[aria-pressed=true]{border-color:#60A5FA;background:rgba(96,165,250,.12)}
+.filtre button.f-kargo[aria-pressed=true]{border-color:#34D399;background:rgba(52,211,153,.12)}
+/* cari penceresi */
+.pencere{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:40;display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+.pencere .ic{background:var(--kart);border:1px solid var(--cizgi);border-radius:18px;width:min(820px,100%);padding:18px}
+.pencere h2{font-size:19px;display:flex;align-items:center;gap:10px}.pencere h2 button{margin-left:auto}
+.pencere table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}
+.pencere th,.pencere td{padding:8px 6px;border-bottom:1px solid rgba(212,175,55,.12);text-align:left}
+.pencere th{color:var(--soluk);font-weight:700;font-size:12.5px}.pencere td.s,.pencere th.s{text-align:right;white-space:nowrap}
+.arti{color:#F87171;font-weight:700}.eksi{color:#34D399;font-weight:700}
+@media(max-width:900px){.ozet{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.ozet{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -104,9 +130,10 @@ const SUPABASE_URL = 'https://xufyzwioeguudrynkjvc.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_jQeVQUHMze43X1cwak2ELA_VHTCMqyV';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
-const tipHtml = t => /[iİ][şŞsS][çÇcC][iİ]l[iİ]ks[iİ]z/i.test(t || '') ? '<b style="color:#F87171">' + esc(t) + '</b>' : esc(t || '');
+const tipHtml = t0 => { const t = String(t0 || '').split(/\s*\n+\s*/).filter(Boolean).join(' · '); return tipHtml0(t); };
+const tipHtml0 = t => /[iİ][şŞsS][çÇcC][iİ]l[iİ]ks[iİ]z/i.test(t || '') ? '<b style="color:#F87171">' + esc(t) + '</b>' : esc(t || '');
 const TOKEN = new URLSearchParams(location.search).get('k') || '';
-let SIFRE = sessionStorage.getItem('b2s_' + TOKEN.slice(0, 8)) || '', M = null, V = null, sekme = localStorage.getItem('b2_sekme') || 'siparis', filtre = 'hepsi';
+let SIFRE = sessionStorage.getItem('b2s_' + TOKEN.slice(0, 8)) || '', M = null, V = null, sekme = localStorage.getItem('b2_sekme') || 'siparis', filtre = 'ilk';
 
 async function rpc(ad, govde) {
   const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + ad, { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(govde) });
@@ -143,10 +170,13 @@ async function yukle() {
 const okunanHaber = () => Number(localStorage.getItem('b2_haber_' + TOKEN.slice(0, 8)) || 0);
 function durumBul(s) {
   if (s.durum === 'kargolandi') return ['kargo', '📦 Kargolandı'];
-  if (s.uretimde) return ['uretim', '🛠 Üretimde'];
+  if (s.uretimde) return ['islem', '🛠 Üretimde'];
   if (s.islemde) return ['islem', '⚙️ İşleme alındı'];
   return ['yeni', '🆕 Yeni'];
 }
+const hasF = v => Number(v || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 3 });
+const usdF = v => '$' + Number(v || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const tarihF = t => t ? new Date(String(t).slice(0, 10) + 'T12:00:00').toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
 // ---------- Çizim ----------
 function ciz() {
   const yeniHaber = (V.haberler || []).filter(h => new Date(h.zaman).getTime() > okunanHaber()).length;
@@ -167,26 +197,64 @@ function ciz() {
 function sekmeAc(k) { sekme = k; localStorage.setItem('b2_sekme', k); ciz(); }
 function buyut(src) { const d = document.createElement('div'); d.className = 'buyuk'; d.onclick = () => d.remove(); d.innerHTML = `<img src="${esc(src)}" alt="">`; document.body.appendChild(d); }
 
+function spKart(s) {
+  const [dk, dt] = durumBul(s), kargo = s.durum === 'kargolandi';
+  return `<div class="sp d-${dk}-k">
+    <div class="foto">${s.foto ? `<img src="${esc(s.foto)}" alt="" loading="lazy" onclick="buyut(this.src)">` : '💍'}</div>
+    <div class="ic"><div class="ad">${esc(s.urun_adi || 'Sipariş')}${s.adet > 1 ? ' × ' + s.adet : ''}</div>
+      <div class="alt">${tipHtml(s.tip)}${kargo && s.gram ? ' · ' + Number(s.gram).toLocaleString('tr-TR') + ' gr' : ''}${kargo && s.has ? ' · ' + hasF(s.has) + ' has' : ''}</div>
+      <div class="alt">${s.siparis_no ? '#' + esc(s.siparis_no) + ' · ' : ''}${esc(tarihF(s.tarih))}${!kargo && s.son_gonderim ? ' · son gönderim ' + esc(tarihF(s.son_gonderim)) : ''}${kargo && s.kargo_tarihi ? ' · kargo ' + esc(tarihF(s.kargo_tarihi)) : ''}</div>
+      <span class="durum d-${dk === 'islem' && s.uretimde ? 'uretim' : dk}">${dt}</span></div></div>`;
+}
 function siparisCiz() {
-  const S = V.siparisler || [], F = (V.fisler || []).filter(f => f.durum === 'yeni');
-  const bu = new Date().toISOString().slice(0, 7), buAy = S.filter(s => String(s.tarih || '').slice(0, 7) === bu);
-  const say = k => S.filter(s => durumBul(s)[0] === k).length;
-  const liste = S.filter(s => filtre === 'hepsi' || durumBul(s)[0] === filtre);
+  const S = V.siparisler || [], F = (V.fisler || []).filter(f => f.durum === 'yeni'), B = V.borc || { has: 0, usd: 0 };
+  const bu = new Date().toISOString().slice(0, 7), buAy = S.filter(s => String(s.tarih || '').slice(0, 7) === bu), kargoAy = buAy.filter(s => s.durum === 'kargolandi').length;
+  const grup = k => S.filter(s => durumBul(s)[0] === k);
+  if (!['yeni', 'islem', 'hepsi', 'kargo'].includes(filtre) || filtre === 'ilk') filtre = grup('yeni').length ? 'yeni' : grup('islem').length ? 'islem' : 'hepsi';
+  const GRUP = [['yeni', '🆕 Yeni', '#F87171'], ['islem', '⚙️ İşlemde', '#60A5FA'], ['kargo', '📦 Kargolandı', '#34D399']];
+  const liste = k => grup(k).map(spKart).join('');
+  const govde = filtre === 'hepsi'
+    ? GRUP.map(([k, t, r]) => grup(k).length ? `<div class="grup-bas" style="color:${r}">${t}<span style="background:${r}22;color:${r}">${grup(k).length}</span></div><div class="siparisler">${liste(k)}</div>` : '').join('') || '<div class="bos">Sipariş yok.</div>'
+    : `<div class="siparisler">${liste(filtre) || '<div class="bos">Bu bölümde sipariş yok.</div>'}</div>`;
   $('icerik').innerHTML = `<div class="ozet">
-      <div><span>Bu ay sipariş</span><b>${buAy.length}</b></div>
-      <div><span>Kargolanan (bu ay)</span><b>${buAy.filter(s => s.durum === 'kargolandi').length} / ${buAy.length}</b></div>
-      <div><span>Üretimde</span><b>${say('uretim')}</b></div>
-      <div><span>Bize ulaşan, işleme bekleyen fiş</span><b>${F.length}</b></div></div>
-    ${F.length ? `<div class="kart" style="margin-bottom:14px"><b>🆕 Gönderdiğiniz yeni fişler</b> <span class="alt" style="color:var(--soluk);font-size:13px">— henüz işleme alınmadı</span>
+      <button class="rk altin tik" data-ikon="▰" onclick="cariAc('borc')" title="Borç ve ödeme detayı">
+        <span class="bas"><i>🥇</i>HAS ALTIN BORCU</span><b>${hasF(B.has)}<small>gr</small></b>
+        <span class="hap">${Number(B.has) > 0.0005 ? '▲ Borç' : Number(B.has) < -0.0005 ? '▼ Alacak' : 'Borç yok'}</span><span class="alt2">Kargolanan siparişler · tıklayın: borç & ödemeler</span></button>
+      ${Number(B.usd) ? `<button class="rk yesil tik" data-ikon="$" onclick="cariAc('borc')"><span class="bas"><i>$</i>DOLAR BORCU</span><b>${usdF(B.usd)}</b><span class="alt2">Kargo ücretleri</span></button>` : ''}
+      <div class="rk mavi" data-ikon="✦"><span class="bas"><i>🧾</i>BU AY SİPARİŞ</span><b>${buAy.length}</b><span class="alt2">Kargolanan ${kargoAy} / ${buAy.length}</span><div class="bar"><i style="width:${buAy.length ? kargoAy / buAy.length * 100 : 0}%"></i></div></div>
+      <div class="rk mor" data-ikon="⚙"><span class="bas"><i>⚙️</i>YENİ & İŞLEMDE</span><b>${grup('yeni').length + grup('islem').length}</b><span class="alt2">${grup('yeni').length} yeni · ${grup('islem').length} işlemde${F.length ? ' · ' + F.length + ' fiş bekliyor' : ''}</span></div></div>
+    ${F.length ? `<div class="kart" style="margin-bottom:14px"><b>📄 Gönderdiğiniz yeni fişler</b> <span style="color:var(--soluk);font-size:13px">— henüz işleme alınmadı</span>
       <div class="yukleme">${F.map(f => `<div><span>📄 ${esc(f.siparis_no ? '#' + f.siparis_no.split(',').join(', #') : f.dosya_adi)}${f.alici ? ' · ' + esc(f.alici) : ''}</span><button class="btn ince" style="min-height:32px;padding:4px 10px" onclick="fisIptal(${f.id})">Geri çek</button></div>`).join('')}</div></div>` : ''}
-    <div class="filtre">${[['hepsi', 'Hepsi ' + S.length], ['yeni', '🆕 Yeni ' + say('yeni')], ['islem', '⚙️ İşlemde ' + say('islem')], ['uretim', '🛠 Üretimde ' + say('uretim')], ['kargo', '📦 Kargolandı ' + say('kargo')]]
-      .map(([k, t]) => `<button aria-pressed="${filtre === k}" onclick="filtre='${k}';siparisCiz()">${t}</button>`).join('')}</div>
-    <div class="siparisler">${liste.map(s => { const [dk, dt] = durumBul(s); return `<div class="sp">
-        <div class="foto">${s.foto ? `<img src="${esc(s.foto)}" alt="" loading="lazy" onclick="buyut(this.src)">` : '💍'}</div>
-        <div class="ic"><div class="ad">${esc(s.urun_adi || 'Sipariş')}${s.adet > 1 ? ' × ' + s.adet : ''}</div>
-          <div class="alt">${tipHtml(s.tip)}${s.gram ? ' · ' + Number(s.gram).toLocaleString('tr-TR') + ' gr' : ''}</div>
-          <div class="alt">${s.siparis_no ? '#' + esc(s.siparis_no) + ' · ' : ''}${esc(s.tarih || '')}${s.son_gonderim ? ' · son gönderim ' + esc(s.son_gonderim) : ''}</div>
-          <span class="durum d-${dk}">${dt}</span></div></div>`; }).join('') || '<div class="bos">Bu filtrede sipariş yok.</div>'}</div>`;
+    <div class="filtre">${[['yeni', '🆕 Yeni ' + grup('yeni').length, 'f-yeni'], ['islem', '⚙️ İşlemde ' + grup('islem').length, 'f-islem'], ['hepsi', 'Hepsi ' + S.length, ''], ['kargo', '📦 Kargolandı ' + grup('kargo').length, 'f-kargo']]
+      .map(([k, t, c]) => `<button class="${c}" aria-pressed="${filtre === k}" onclick="filtre='${k}';siparisCiz()">${t}</button>`).join('')}</div>
+    ${govde}`;
+}
+// Borç & ödemeler penceresi
+function cariAc(sekmeK) {
+  const B = V.borc || { kalemler: [], odemeler: [], kargolar: [] }, d = document.createElement('div'); d.className = 'pencere';
+  const ciz = k => {
+    const borclar = [...(B.kalemler || []).map(x => ({ t: x.tarih, ac: (x.urun_adi || 'Sipariş') + (x.siparis_no ? ' · #' + x.siparis_no : '') + (x.tip ? ' · ' + x.tip : '') + (x.gram ? ' · ' + Number(x.gram).toLocaleString('tr-TR') + ' gr' : ''), has: Number(x.has) || 0, usd: 0 })),
+      ...(B.kargolar || []).map(g => ({ t: g.tarih, ac: 'Kargo' + (g.firma ? ' · ' + g.firma : '') + (g.takip_no ? ' ' + g.takip_no : '') + (g.siparis_sayisi ? ' · ' + g.siparis_sayisi + ' sipariş' : ''), has: 0, usd: Number(g.usd) || 0 })),
+      ...(B.odemeler || []).filter(o => Number(o.has) < 0 || Number(o.usd) < 0).map(o => ({ t: o.tarih, ac: (o.aciklama || 'Ek borç'), has: -Number(o.has) || 0, usd: -Number(o.usd) || 0 }))]
+      .sort((a, b) => String(b.t).localeCompare(String(a.t)));
+    const odemeler = (B.odemeler || []).filter(o => Number(o.has) > 0 || Number(o.usd) > 0).map(o => ({ t: o.tarih, ac: o.aciklama || 'Ödeme', has: Number(o.has) || 0, usd: Number(o.usd) || 0 }));
+    const L = k === 'borc' ? borclar : odemeler, top = L.reduce((t, x) => ({ has: t.has + x.has, usd: t.usd + x.usd }), { has: 0, usd: 0 });
+    const usdVar = L.some(x => x.usd);
+    d.innerHTML = `<div class="ic"><h2>🥇 Cari hesap <button class="btn ince" onclick="this.closest('.pencere').remove()">Kapat</button></h2>
+      <div class="ozet" style="grid-template-columns:repeat(${Number(B.usd) ? 3 : 2},minmax(0,1fr));margin:12px 0">
+        <div class="rk altin" data-ikon="▰" style="min-height:0"><span class="bas">HAS BAKİYE</span><b>${hasF(B.has)}<small>gr</small></b></div>
+        ${Number(B.usd) ? `<div class="rk yesil" data-ikon="$" style="min-height:0"><span class="bas">DOLAR BAKİYE</span><b>${usdF(B.usd)}</b></div>` : ''}
+        <div class="rk mavi" data-ikon="✓" style="min-height:0"><span class="bas">TOPLAM ÖDEME</span><b>${hasF(odemeler.reduce((t, x) => t + x.has, 0))}<small>gr</small></b></div></div>
+      <div class="filtre"><button aria-pressed="${k === 'borc'}" data-k="borc">📦 Borç listesi (${borclar.length})</button><button aria-pressed="${k === 'odeme'}" data-k="odeme">💸 Ödemeler (${odemeler.length})</button></div>
+      ${L.length ? `<table><tr><th>Tarih</th><th>Açıklama</th><th class="s">Has (gr)</th>${usdVar ? '<th class="s">Dolar</th>' : ''}</tr>
+        ${L.map(x => `<tr><td style="white-space:nowrap">${esc(tarihF(x.t))}</td><td>${esc(x.ac)}</td><td class="s ${k === 'borc' ? 'arti' : 'eksi'}">${x.has ? hasF(x.has) : '—'}</td>${usdVar ? `<td class="s ${k === 'borc' ? 'arti' : 'eksi'}">${x.usd ? usdF(x.usd) : '—'}</td>` : ''}</tr>`).join('')}
+        <tr><th colspan="2">Toplam</th><th class="s">${hasF(top.has)}</th>${usdVar ? `<th class="s">${usdF(top.usd)}</th>` : ''}</tr></table>`
+        : `<div class="bos">${k === 'borc' ? 'Henüz kargolanan sipariş yok.' : 'Henüz ödeme kaydı yok.'}</div>`}
+      <p style="color:var(--soluk);font-size:12.5px;margin-top:10px">Siparişler kargolandığında has karşılığı borca eklenir. Kargolanmamış siparişler borca yansımaz.</p></div>`;
+    d.querySelectorAll('[data-k]').forEach(b => b.onclick = () => ciz(b.dataset.k));
+  };
+  d.onclick = e => { if (e.target === d) d.remove(); };
+  document.body.appendChild(d); ciz(sekmeK || 'borc');
 }
 async function fisIptal(id) {
   if (!confirm('Bu fiş geri çekilsin mi?')) return;
