@@ -8,10 +8,10 @@
 <title>Mağaza Paneli · Kılıçoğlu Kuyumculuk</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0B0A09;--kart:#15130F;--kart2:#1C1912;--cizgi:rgba(212,175,55,.22);--metin:#F2ECDD;--soluk:#A39A85;--altin:#F5C451;--altin2:#C9A132;--yesil:#34D399;--mavi:#60A5FA;--kirmizi:#F87171;--sari:#FBBF24;--mor:#A5B4FC}
+:root{--bg:#F7F2E6;--kart:#FFFFFF;--kart2:#F6EFDD;--cizgi:rgba(150,112,30,.22);--metin:#2B2312;--soluk:#7B705A;--altin:#A87B12;--altin2:#C9A132;--yesil:#047857;--mavi:#1D4ED8;--kirmizi:#DC2626;--sari:#B45309;--mor:#6D28D9;color-scheme:light}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'DM Sans',system-ui,sans-serif;background:radial-gradient(900px 420px at 85% -10%,rgba(245,196,81,.10),transparent 60%),var(--bg);color:var(--metin);min-height:100vh;font-variant-numeric:tabular-nums}
-.sar{max-width:1120px;margin:0 auto;padding:18px 16px 60px}
+body{font-family:'DM Sans',system-ui,sans-serif;background:radial-gradient(900px 420px at 85% -10%,rgba(214,170,60,.16),transparent 60%),var(--bg);color:var(--metin);min-height:100vh;font-variant-numeric:tabular-nums}
+.sar{max-width:1400px;margin:0 auto;padding:18px 16px 60px}
 button{font:inherit;cursor:pointer}
 .btn{background:linear-gradient(135deg,#F3D27A,#C9A132);color:#1A1408;border:none;border-radius:10px;padding:10px 16px;font-weight:700;font-size:14px;min-height:44px}
 .btn.ince{background:transparent;color:var(--metin);border:1px solid var(--cizgi)}
@@ -28,7 +28,7 @@ header{display:flex;align-items:center;gap:14px;padding:6px 0 16px;border-bottom
 .giris{max-width:420px;margin:12vh auto 0;background:var(--kart);border:1px solid var(--cizgi);border-radius:20px;padding:28px 24px;text-align:center}
 .giris h1{font-family:'DM Serif Display',serif;font-weight:400;font-size:28px;color:var(--altin);margin-bottom:6px}
 .giris p{color:var(--soluk);font-size:14px;margin-bottom:18px}
-.giris input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--cizgi);background:#0F0D0A;color:var(--metin);margin-bottom:12px}
+.giris input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--cizgi);background:#FFFDF7;color:var(--metin);margin-bottom:12px}
 .giris .btn{width:100%}
 .giris .hata{color:var(--kirmizi);font-size:13.5px;min-height:20px;margin-top:10px}
 /* sekmeler */
@@ -43,8 +43,8 @@ header{display:flex;align-items:center;gap:14px;padding:6px 0 16px;border-bottom
 .haber.uyari{border-left-color:var(--sari)}.haber.onemli{border-left-color:var(--kirmizi);background:linear-gradient(90deg,rgba(248,113,113,.08),var(--kart) 40%)}
 .haber h3{font-size:16px;margin-bottom:4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .haber .zaman{font-size:12px;color:var(--soluk);font-weight:500}
-.haber .metin{white-space:pre-line;color:#E5DECB;font-size:14.5px;line-height:1.5}
-.etiket{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.08)}
+.haber .metin{white-space:pre-line;color:var(--metin);font-size:14.5px;line-height:1.5}
+.etiket{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.06)}
 .etiket.yeni{background:var(--kirmizi);color:#fff}
 /* siparişler */
 .filtre{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
@@ -52,7 +52,7 @@ header{display:flex;align-items:center;gap:14px;padding:6px 0 16px;border-bottom
 .filtre button[aria-pressed=true]{color:var(--metin);border-color:var(--altin);background:rgba(245,196,81,.08)}
 .siparisler{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .sp{background:var(--kart);border:1px solid var(--cizgi);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
-.sp .foto{aspect-ratio:4/3;background:#0F0D0A;display:flex;align-items:center;justify-content:center;color:var(--soluk);font-size:34px;overflow:hidden}
+.sp .foto{aspect-ratio:4/3;background:#FFFDF7;display:flex;align-items:center;justify-content:center;color:var(--soluk);font-size:34px;overflow:hidden}
 .sp .foto img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
 .sp .ic{padding:12px 14px;display:flex;flex-direction:column;gap:4px}
 .sp .ad{font-weight:700;font-size:14.5px;line-height:1.35}
@@ -71,7 +71,7 @@ header{display:flex;align-items:center;gap:14px;padding:6px 0 16px;border-bottom
 .adimlar{counter-reset:a;list-style:none;display:flex;flex-direction:column;gap:10px;margin:10px 0}
 .adimlar li{counter-increment:a;position:relative;padding-left:34px;font-size:14px;line-height:1.5}
 .adimlar li::before{content:counter(a);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--altin);color:#1A1408;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
-.kod{font-family:ui-monospace,Consolas,monospace;background:#0F0D0A;border:1px solid var(--cizgi);border-radius:8px;padding:6px 8px;display:inline-flex;gap:8px;align-items:center;word-break:break-all}
+.kod{font-family:ui-monospace,Consolas,monospace;background:#FFFDF7;border:1px solid var(--cizgi);border-radius:8px;padding:6px 8px;display:inline-flex;gap:8px;align-items:center;word-break:break-all}
 .kod button{background:transparent;border:1px solid var(--cizgi);color:var(--altin);border-radius:6px;padding:2px 8px;font-size:12px}
 .guven{background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.3);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.55;margin-top:10px}
 .guven b{color:var(--yesil)}
@@ -115,6 +115,33 @@ header{display:flex;align-items:center;gap:14px;padding:6px 0 16px;border-bottom
 .pencere th{color:var(--soluk);font-weight:700;font-size:12.5px}.pencere td.s,.pencere th.s{text-align:right;white-space:nowrap}
 .arti{color:#F87171;font-weight:700}.eksi{color:#34D399;font-weight:700}
 @media(max-width:900px){.ozet{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.ozet{grid-template-columns:1fr}}
+/* açık tema ayrıntıları */
+.kart,.sp,.ur,.haber,.giris,.sekmeler button,.pencere .ic{box-shadow:0 1px 3px rgba(90,70,20,.08)}
+.sekmeler button[aria-selected=true],.btn{color:#2A1E05}
+.filtre button{background:#fff}
+.filtre button.f-yeni[aria-pressed=true]{border-color:var(--kirmizi);background:rgba(220,38,38,.08);color:var(--kirmizi)}.filtre button.f-islem[aria-pressed=true]{border-color:var(--mavi);background:rgba(29,78,216,.08);color:var(--mavi)}
+.filtre button.f-kargo[aria-pressed=true]{border-color:var(--yesil);background:rgba(4,120,87,.08);color:var(--yesil)}
+.pencere{background:rgba(40,30,10,.45)}.pencere th,.pencere td{border-bottom-color:rgba(150,112,30,.15)}
+.arti{color:var(--kirmizi)}.eksi{color:var(--yesil)}
+/* sipariş tablosu */
+.tablo-kap{background:#fff;border:1px solid var(--cizgi);border-radius:14px;overflow-x:auto;box-shadow:0 1px 3px rgba(90,70,20,.08)}
+table.st{width:100%;border-collapse:collapse;font-size:14px;min-width:860px}
+table.st th{background:#FBF6E9;color:#8A6A1C;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;text-align:left;padding:12px 12px;border-bottom:1px solid var(--cizgi);white-space:nowrap;position:sticky;top:0}
+table.st td{padding:9px 12px;border-bottom:1px solid rgba(150,112,30,.12);vertical-align:middle}
+table.st tr:last-child td{border-bottom:none}
+table.st tbody tr:hover td{background:#FFF8E6}
+table.st td.no{font-weight:800;color:var(--soluk);width:44px}
+table.st td.s,table.st th.s{text-align:right;white-space:nowrap}
+table.st td.t{white-space:nowrap;color:#4A402B}
+table.st .ad{font-weight:700}
+table.st .kucuk{font-size:12px;color:var(--soluk)}
+table.st .mini{width:44px;height:44px;border-radius:8px;background:#F6EFDD;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:20px}
+table.st .mini img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.tip{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#E3F6EE;color:#05664A}
+.tip.isciliksiz{background:#FDE7E7;color:#B91C1C}
+table.st .durum{margin-top:0;white-space:nowrap}
+.gizli{color:#C4B89C}
+.grup-bas{margin:16px 0 8px}
 </style>
 </head>
 <body>
@@ -197,6 +224,27 @@ function ciz() {
 function sekmeAc(k) { sekme = k; localStorage.setItem('b2_sekme', k); ciz(); }
 function buyut(src) { const d = document.createElement('div'); d.className = 'buyuk'; d.onclick = () => d.remove(); d.innerHTML = `<img src="${esc(src)}" alt="">`; document.body.appendChild(d); }
 
+function spSatir(s, i) {
+  const [dk, dt] = durumBul(s), kargo = s.durum === 'kargolandi', tip = String(s.tip || '').split(/\s*\n+\s*/).filter(Boolean).join(' · ');
+  const isc = /[iİ][şŞsS][çÇcC][iİ]l[iİ]ks[iİ]z/i.test(tip);
+  return `<tr><td class="no">${i + 1}.</td>
+    <td><span class="durum d-${dk === 'islem' && s.uretimde ? 'uretim' : dk}">${dt}</span></td>
+    <td class="t">${esc(tarihF(s.tarih))}</td>
+    <td><div class="mini">${s.foto ? `<img src="${esc(s.foto)}" alt="" loading="lazy" onclick="buyut(this.src)">` : '💍'}</div></td>
+    <td><span class="ad">${esc(s.urun_adi || 'Sipariş')}</span>${s.adet > 1 ? ' <b>× ' + s.adet + '</b>' : ''}</td>
+    <td>${tip ? `<span class="tip${isc ? ' isciliksiz' : ''}">${esc(tip)}</span>` : ''}</td>
+    <td class="t">${s.siparis_no ? '#' + esc(s.siparis_no) : '<span class="gizli">—</span>'}</td>
+    <td class="s">${kargo && s.gram ? Number(s.gram).toLocaleString('tr-TR') : '<span class="gizli">—</span>'}</td>
+    <td class="s">${kargo && s.has ? hasF(s.has) : '<span class="gizli">—</span>'}</td>
+    <td class="t">${kargo ? (s.kargo_tarihi ? esc(tarihF(s.kargo_tarihi)) : '') : s.son_gonderim ? '<span class="kucuk">son gönd.</span> ' + esc(tarihF(s.son_gonderim)) : ''}</td></tr>`;
+}
+function tablo(L) {
+  if (!L.length) return '<div class="bos">Bu bölümde sipariş yok.</div>';
+  const kg = L.filter(s => s.durum === 'kargolandi'), tg = kg.reduce((t, s) => t + (Number(s.gram) || 0), 0), th = kg.reduce((t, s) => t + (Number(s.has) || 0), 0);
+  return `<div class="tablo-kap"><table class="st"><thead><tr><th>#</th><th>Durum</th><th>Tarih</th><th>Foto</th><th>Ürün</th><th>Tip</th><th>Sipariş no</th><th class="s">Gram</th><th class="s">Has</th><th>Kargo</th></tr></thead>
+    <tbody>${L.map(spSatir).join('')}</tbody>
+    ${kg.length ? `<tfoot><tr><td></td><td colspan="6" style="font-weight:800">Toplam (kargolanan ${kg.length})</td><td class="s"><b>${tg.toLocaleString('tr-TR', { maximumFractionDigits: 2 })}</b></td><td class="s"><b>${hasF(th)}</b></td><td></td></tr></tfoot>` : ''}</table></div>`;
+}
 function spKart(s) {
   const [dk, dt] = durumBul(s), kargo = s.durum === 'kargolandi';
   return `<div class="sp d-${dk}-k">
@@ -211,11 +259,11 @@ function siparisCiz() {
   const bu = new Date().toISOString().slice(0, 7), buAy = S.filter(s => String(s.tarih || '').slice(0, 7) === bu), kargoAy = buAy.filter(s => s.durum === 'kargolandi').length;
   const grup = k => S.filter(s => durumBul(s)[0] === k);
   if (!['yeni', 'islem', 'hepsi', 'kargo'].includes(filtre) || filtre === 'ilk') filtre = grup('yeni').length ? 'yeni' : grup('islem').length ? 'islem' : 'hepsi';
-  const GRUP = [['yeni', '🆕 Yeni', '#F87171'], ['islem', '⚙️ İşlemde', '#60A5FA'], ['kargo', '📦 Kargolandı', '#34D399']];
-  const liste = k => grup(k).map(spKart).join('');
+  const GRUP = [['yeni', '🆕 Yeni', '#DC2626'], ['islem', '⚙️ İşlemde', '#1D4ED8'], ['kargo', '📦 Kargolandı', '#047857']];
+  
   const govde = filtre === 'hepsi'
-    ? GRUP.map(([k, t, r]) => grup(k).length ? `<div class="grup-bas" style="color:${r}">${t}<span style="background:${r}22;color:${r}">${grup(k).length}</span></div><div class="siparisler">${liste(k)}</div>` : '').join('') || '<div class="bos">Sipariş yok.</div>'
-    : `<div class="siparisler">${liste(filtre) || '<div class="bos">Bu bölümde sipariş yok.</div>'}</div>`;
+    ? GRUP.map(([k, t, r]) => grup(k).length ? `<div class="grup-bas" style="color:${r}">${t}<span style="background:${r}22;color:${r}">${grup(k).length}</span></div>${tablo(grup(k))}` : '').join('') || '<div class="bos">Sipariş yok.</div>'
+    : tablo(grup(filtre));
   $('icerik').innerHTML = `<div class="ozet">
       <button class="rk altin tik" data-ikon="▰" onclick="cariAc('borc')" title="Borç ve ödeme detayı">
         <span class="bas"><i>🥇</i>HAS ALTIN BORCU</span><b>${hasF(B.has)}<small>gr</small></b>
