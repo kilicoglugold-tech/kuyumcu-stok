@@ -97,6 +97,14 @@ header{display:flex;align-items:center;gap:14px;padding:6px 0 16px;border-bottom
 .rk.yesil{background:linear-gradient(135deg,#065F46,#0E9F6E 60%,#18B57F)}
 .rk.mavi{background:linear-gradient(135deg,#1E3A8A,#2563EB 65%,#3B82F6)}
 .rk.mor{background:linear-gradient(135deg,#3B0764,#6D28D9 60%,#7C3AED)}
+.odeme-btn{position:relative;z-index:1;align-self:flex-start;margin-top:8px;background:#fff;color:#6B4E12;border:none;border-radius:999px;padding:7px 14px;font-weight:800;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.odeme-btn:hover{background:#FFF6DC}
+.form-sat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.form-sat label,.form-tam{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--soluk)}
+.form-tam{margin-top:10px}
+.form-sat input,.form-sat select,.form-tam input{font:inherit;font-size:15px;padding:10px 12px;border-radius:10px;border:1px solid var(--cizgi);background:#FFFDF7;color:var(--metin);min-height:44px}
+.bildirim{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#FFF8E6;border:1px solid rgba(180,83,9,.25);border-radius:10px;padding:8px 12px;margin-top:6px;font-size:13.5px}
+.bildirim.red{background:#FDECEC;border-color:rgba(220,38,38,.25)}.bildirim.ok{background:#E9F7F1;border-color:rgba(4,120,87,.25)}
 .rk.tik{cursor:pointer;transition:transform .15s}.rk.tik:hover{transform:translateY(-2px)}
 .rk .bar{height:6px;border-radius:6px;background:rgba(255,255,255,.22);margin-top:8px;overflow:hidden}.rk .bar i{display:block;height:100%;background:#fff;border-radius:6px}
 .grup-bas{display:flex;align-items:center;gap:10px;margin:18px 0 10px;font-weight:800;font-size:16px}
@@ -265,9 +273,11 @@ function siparisCiz() {
     ? GRUP.map(([k, t, r]) => grup(k).length ? `<div class="grup-bas" style="color:${r}">${t}<span style="background:${r}22;color:${r}">${grup(k).length}</span></div>${tablo(grup(k))}` : '').join('') || '<div class="bos">Sipariş yok.</div>'
     : tablo(grup(filtre));
   $('icerik').innerHTML = `<div class="ozet">
-      <button class="rk altin tik" data-ikon="▰" onclick="cariAc('borc')" title="Borç ve ödeme detayı">
+      <div class="rk altin tik" data-ikon="▰" role="button" tabindex="0" onclick="cariAc('borc')" onkeydown="if(event.key==='Enter')cariAc('borc')" title="Borç ve ödeme detayı">
         <span class="bas"><i>🥇</i>HAS ALTIN BORCU</span><b>${hasF(B.has)}<small>gr</small></b>
-        <span class="hap">${Number(B.has) > 0.0005 ? '▲ Borç' : Number(B.has) < -0.0005 ? '▼ Alacak' : 'Borç yok'}</span><span class="alt2">Kargolanan siparişler · tıklayın: borç & ödemeler</span></button>
+        <span class="hap">${Number(B.has) > 0.0005 ? '▲ Borç' : Number(B.has) < -0.0005 ? '▼ Alacak' : 'Borç yok'}</span><span class="alt2">Kargolanan siparişler · tıklayın: borç & ödemeler</span>
+        ${bekleyenOdeme().length ? `<span class="alt2">⏳ ${bekleyenOdeme().length} ödeme bildirimi onay bekliyor</span>` : ''}
+        <button class="odeme-btn" onclick="event.stopPropagation();odemeBildirAc()">💸 Ödeme bildir</button></div>
       ${Number(B.usd) ? `<button class="rk yesil tik" data-ikon="$" onclick="cariAc('borc')"><span class="bas"><i>$</i>DOLAR BORCU</span><b>${usdF(B.usd)}</b><span class="alt2">Kargo ücretleri</span></button>` : ''}
       <div class="rk mavi" data-ikon="✦"><span class="bas"><i>🧾</i>BU AY SİPARİŞ</span><b>${buAy.length}</b><span class="alt2">Kargolanan ${kargoAy} / ${buAy.length}</span><div class="bar"><i style="width:${buAy.length ? kargoAy / buAy.length * 100 : 0}%"></i></div></div>
       <div class="rk mor" data-ikon="⚙"><span class="bas"><i>⚙️</i>YENİ & İŞLEMDE</span><b>${grup('yeni').length + grup('islem').length}</b><span class="alt2">${grup('yeni').length} yeni · ${grup('islem').length} işlemde${F.length ? ' · ' + F.length + ' fiş bekliyor' : ''}</span></div></div>
@@ -276,6 +286,36 @@ function siparisCiz() {
     <div class="filtre">${[['yeni', '🆕 Yeni ' + grup('yeni').length, 'f-yeni'], ['islem', '⚙️ İşlemde ' + grup('islem').length, 'f-islem'], ['hepsi', 'Hepsi ' + S.length, ''], ['kargo', '📦 Kargolandı ' + grup('kargo').length, 'f-kargo']]
       .map(([k, t, c]) => `<button class="${c}" aria-pressed="${filtre === k}" onclick="filtre='${k}';siparisCiz()">${t}</button>`).join('')}</div>
     ${govde}`;
+}
+const bekleyenOdeme = () => (V.odeme_bildirimleri || []).filter(b => b.durum === 'bekliyor');
+const tutarF = (t, b) => b === 'HAS' ? hasF(t) + ' gr has' : Number(t).toLocaleString('tr-TR', { maximumFractionDigits: 2 }) + ' ' + b;
+function odemeBildirAc() {
+  const d = document.createElement('div'); d.className = 'pencere';
+  d.innerHTML = `<form class="ic" style="max-width:480px" id="obForm"><h2>💸 Ödeme bildir <button type="button" class="btn ince" onclick="this.closest('.pencere').remove()">Kapat</button></h2>
+    <p style="color:var(--soluk);font-size:13.5px;line-height:1.5;margin-top:6px">Yaptığınız ödemeyi bize bildirin. Ödeme bize ulaştığında <b>o günkü kur</b> üzerinden has karşılığı hesaplanıp onaylanır ve borcunuzdan o zaman düşer.</p>
+    <div class="form-sat"><label>Tutar *<input type="number" id="obTutar" step="0.01" min="0.01" required inputmode="decimal" placeholder="0"></label>
+      <label>Birim<select id="obBirim"><option value="USD">$ Dolar</option><option value="TL">₺ TL</option><option value="EUR">€ Euro</option><option value="HAS">Has altın (gr)</option></select></label>
+      <label>Ödeme tarihi<input type="date" id="obTarih" value="${new Date().toISOString().slice(0, 10)}" max="${new Date().toISOString().slice(0, 10)}"></label>
+      <label>&nbsp;<span></span></label></div>
+    <label class="form-tam">Açıklama (banka, gönderen, referans no…)<input id="obAciklama" maxlength="300" placeholder="Örn. Wise transfer · ref 12345"></label>
+    <div class="hata" id="obHata" style="color:var(--kirmizi);font-size:13.5px;min-height:20px;margin-top:8px"></div>
+    <button class="btn" style="width:100%;margin-top:4px" id="obGonder">📨 Bildirimi gönder</button></form>`;
+  d.onclick = e => { if (e.target === d) d.remove(); };
+  document.body.appendChild(d); setTimeout(() => $('obTutar').focus(), 30);
+  $('obForm').onsubmit = async e => {
+    e.preventDefault(); const tutar = parseFloat($('obTutar').value);
+    if (!(tutar > 0)) { $('obHata').textContent = 'Tutarı girin.'; return; }
+    $('obGonder').disabled = true; $('obHata').textContent = '';
+    try {
+      await rpc('bayi2_odeme_bildir', { p_token: TOKEN, p_sifre: SIFRE, p_tarih: $('obTarih').value || null, p_tutar: tutar, p_birim: $('obBirim').value, p_aciklama: $('obAciklama').value.trim() || null });
+      V = await rpc('bayi2_veri', { p_token: TOKEN, p_sifre: SIFRE }); d.remove(); ciz(); cariAc('odeme');
+    } catch (er) { $('obGonder').disabled = false; $('obHata').textContent = er.message; }
+  };
+}
+async function odemeIptal(id) {
+  if (!confirm('Bu ödeme bildirimi geri çekilsin mi?')) return;
+  try { await rpc('bayi2_odeme_iptal', { p_token: TOKEN, p_sifre: SIFRE, p_id: id }); V = await rpc('bayi2_veri', { p_token: TOKEN, p_sifre: SIFRE }); document.querySelectorAll('.pencere').forEach(x => x.remove()); ciz(); cariAc('odeme'); }
+  catch (e) { alert(e.message); }
 }
 // Borç & ödemeler penceresi
 function cariAc(sekmeK) {
@@ -293,12 +333,16 @@ function cariAc(sekmeK) {
         <div class="rk altin" data-ikon="▰" style="min-height:0"><span class="bas">HAS BAKİYE</span><b>${hasF(B.has)}<small>gr</small></b></div>
         ${Number(B.usd) ? `<div class="rk yesil" data-ikon="$" style="min-height:0"><span class="bas">DOLAR BAKİYE</span><b>${usdF(B.usd)}</b></div>` : ''}
         <div class="rk mavi" data-ikon="✓" style="min-height:0"><span class="bas">TOPLAM ÖDEME</span><b>${hasF(odemeler.reduce((t, x) => t + x.has, 0))}<small>gr</small></b></div></div>
-      <div class="filtre"><button aria-pressed="${k === 'borc'}" data-k="borc">📦 Borç listesi (${borclar.length})</button><button aria-pressed="${k === 'odeme'}" data-k="odeme">💸 Ödemeler (${odemeler.length})</button></div>
+      <div class="filtre"><button aria-pressed="${k === 'borc'}" data-k="borc">📦 Borç listesi (${borclar.length})</button><button aria-pressed="${k === 'odeme'}" data-k="odeme">💸 Ödemeler (${odemeler.length})${bekleyenOdeme().length ? ' · ⏳ ' + bekleyenOdeme().length : ''}</button></div>
+      ${k === 'odeme' ? `<div style="display:flex;justify-content:flex-end"><button class="btn" style="min-height:38px;padding:6px 14px" onclick="this.closest('.pencere').remove();odemeBildirAc()">💸 Ödeme bildir</button></div>
+        ${(V.odeme_bildirimleri || []).filter(b => b.durum !== 'iptal' && b.durum !== 'onaylandi').map(b => `<div class="bildirim${b.durum === 'reddedildi' ? ' red' : ''}">
+          <span>${b.durum === 'bekliyor' ? '⏳ <b>Onay bekliyor</b>' : '✕ <b>Reddedildi</b>'} · ${esc(tarihF(b.tarih))} · <b>${esc(tutarF(b.tutar, b.birim))}</b>${b.aciklama ? ' · ' + esc(b.aciklama) : ''}${b.red_neden ? ' — ' + esc(b.red_neden) : ''}</span>
+          ${b.durum === 'bekliyor' ? `<button class="btn ince" style="min-height:32px;padding:4px 10px" onclick="odemeIptal(${b.id})">Geri çek</button>` : ''}</div>`).join('')}` : ''}
       ${L.length ? `<table><tr><th>Tarih</th><th>Açıklama</th><th class="s">Has (gr)</th>${usdVar ? '<th class="s">Dolar</th>' : ''}</tr>
         ${L.map(x => `<tr><td style="white-space:nowrap">${esc(tarihF(x.t))}</td><td>${esc(x.ac)}</td><td class="s ${k === 'borc' ? 'arti' : 'eksi'}">${x.has ? hasF(x.has) : '—'}</td>${usdVar ? `<td class="s ${k === 'borc' ? 'arti' : 'eksi'}">${x.usd ? usdF(x.usd) : '—'}</td>` : ''}</tr>`).join('')}
         <tr><th colspan="2">Toplam</th><th class="s">${hasF(top.has)}</th>${usdVar ? `<th class="s">${usdF(top.usd)}</th>` : ''}</tr></table>`
-        : `<div class="bos">${k === 'borc' ? 'Henüz kargolanan sipariş yok.' : 'Henüz ödeme kaydı yok.'}</div>`}
-      <p style="color:var(--soluk);font-size:12.5px;margin-top:10px">Siparişler kargolandığında has karşılığı borca eklenir. Kargolanmamış siparişler borca yansımaz.</p></div>`;
+        : `<div class="bos">${k === 'borc' ? 'Henüz kargolanan sipariş yok.' : 'Henüz onaylanmış ödeme yok.'}</div>`}
+      <p style="color:var(--soluk);font-size:12.5px;margin-top:10px">Siparişler kargolandığında has karşılığı borca eklenir. Kargolanmamış siparişler borca yansımaz. Bildirdiğiniz ödemeler, bize ulaştığı günün kuruyla onaylandığında borçtan düşer.</p></div>`;
     d.querySelectorAll('[data-k]').forEach(b => b.onclick = () => ciz(b.dataset.k));
   };
   d.onclick = e => { if (e.target === d) d.remove(); };
@@ -391,7 +435,7 @@ function haberCiz() {
       <div class="metin">${esc(h.metin)}</div></article>`).join('') || '<div class="kart bos">Henüz duyuru yok.</div>';
   if (H.length) localStorage.setItem('b2_haber_' + TOKEN.slice(0, 8), String(Math.max(...H.map(h => new Date(h.zaman).getTime()))));
 }
-// ---------- Ürünlerimiz (sadece foto, gram, ölçü) ----------
+// ---------- Ürünlerimiz (foto, gram, ölçü, taş özellikleri — taş ağırlığı yok) ----------
 function urunCiz() {
   const U = V.urunler || [];
   $('icerik').innerHTML = U.length ? `<div class="urunler">${U.map(u => {
@@ -399,7 +443,8 @@ function urunCiz() {
       const olcu = [o.en ? 'En ' + o.en + ' mm' : '', y ? 'Boy ' + y + ' mm' : '', o.kalinlik ? 'Kalınlık ' + o.kalinlik + ' mm' : ''].filter(Boolean).join(' · ');
       return `<div class="ur"><div class="foto">${u.foto ? `<img src="${esc(u.foto)}" alt="" loading="lazy" onclick="buyut(this.src)">` : '💍'}</div>
         <div class="ic"><div class="gr">${(u.gramlar || []).filter(g => g.gram).map(g => `<span>${esc(g.ayar)} · ${Number(g.gram).toLocaleString('tr-TR')} gr</span>`).join('') || '<span>Gram bilgisi yok</span>'}</div>
-        ${olcu ? `<div class="olcu">📏 ${esc(olcu)}</div>` : ''}</div></div>`; }).join('')}</div>`
+        ${olcu ? `<div class="olcu">📏 ${esc(olcu)}</div>` : ''}
+        ${u.tas ? (u.tas.tassiz ? '<div class="olcu">💎 Taşsız</div>' : u.tas.olculer ? `<div class="olcu">💎 Taş: ${esc(u.tas.olculer)}</div>` : '') : ''}</div></div>`; }).join('')}</div>`
     : '<div class="kart bos">Size tanımlı ürün henüz yok.</div>';
 }
 // ---------- Başlat ----------

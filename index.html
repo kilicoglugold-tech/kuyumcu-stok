@@ -1,4 +1,4 @@
-<!-- SURUM-V207-BAYI-PANEL-V2-HAZIRLIK --><!DOCTYPE html>
+<!-- SURUM-V208-BAYI-ODEME-URUN-MAGAZA --><!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -2395,7 +2395,7 @@ body.gizli-mod .gizle-rakam { filter: blur(7px); user-select: none; transition: 
         <button class="btn btn-primary" id="vkYedekBtn" onclick="yedekAl()">💾 Tüm verileri yedekle</button>
         <button class="btn" onclick="document.getElementById('vkYedekDosya').click()">📂 Yedekten geri yükle</button>
         <button class="btn" onclick="gecmisModalAc()">🕘 Geri yükle</button>
-        <input type="file" id="vkYedekDosya" accept=".json,application/json" style="display:none" onchange="yedekDosyaSecildi(this)">
+        <input type="file" id="vkYedekDosya" accept=".json,.gz,application/json,application/gzip" style="display:none" onchange="yedekDosyaSecildi(this)">
       </div>
       <div id="vkIlerleme" class="vk-ilerleme" style="display:none;"></div>
     </div>
@@ -5026,6 +5026,10 @@ ciz();
           <label><input type="checkbox" id="mec_alfred_amazon" style="accent-color:var(--gold)"> Amazon</label>
         </div>
       </div>
+      <div id="urunBayiBolum" style="display:none">
+        <div class="section-title">Bayi mağazaları <span style="font-weight:500;font-size:12px;color:var(--text2)">— tiklediğiniz mağaza bu ürünü kendi panelinde "Ürünlerimiz"de görür (foto, gram, ölçü, taş özellikleri; taş ağırlığı ve fiyat görünmez)</span></div>
+        <div id="urunBayiKutu" class="mecra-cb-row" style="display:flex;flex-wrap:wrap;gap:8px 16px;margin-bottom:14px"></div>
+      </div>
       <div class="section-title">Ayar & Varyantlar</div>
       <div style="background:var(--bg2);border-radius:8px;padding:12px 14px;margin-bottom:14px;">
         <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px;">🔗 Sarkaç (Pendant) Gramı — zincirsiz, sadece ucun kendi ağırlığı</div>
@@ -7468,6 +7472,7 @@ function openUrunModal() {
   resetDurumMecra();
   resetTasBilgisi();
   resetOlcuBilgisi();
+  urunBayiYukle(null);
   initVaryantEditors();
   document.getElementById('pendantGram10').value = '';
   document.getElementById('pendantGram14').value = '';
@@ -7475,6 +7480,35 @@ function openUrunModal() {
   openModal('urunModal');
 }
 
+// ---- Ürün kartı: hangi bayi mağazasında satılıyor (urun_bayi) ----
+let urunBayiIlk = null;
+async function urunBayiYukle(urunId) {
+  const bol = document.getElementById('urunBayiBolum'), kutu = document.getElementById('urunBayiKutu');
+  urunBayiIlk = null;
+  if (!bol || !kutu) return;
+  const mags = (typeof blBayiMagazalari === 'function' ? blBayiMagazalari() : []);
+  if (!menuAdminMi() || !mags.length) { bol.style.display = 'none'; return; }
+  bol.style.display = '';
+  kutu.innerHTML = '<span style="font-size:12px;color:var(--text2)">Yükleniyor…</span>';
+  let secili = new Set();
+  try {
+    if (urunId) secili = new Set(((await api('urun_bayi?urun_id=eq.' + encodeURIComponent(urunId) + '&select=platform')) || []).map(x => x.platform));
+    urunBayiIlk = new Set(secili);
+  } catch (e) { kutu.innerHTML = '<span style="font-size:12px;color:var(--text2)">Bu bölüm için Supabase\'de bayi-panel-v2.sql dosyasını çalıştırın.</span>'; bol.dataset.kapali = '1'; return; }
+  bol.dataset.kapali = '';
+  kutu.innerHTML = mags.map(p => `<label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type="checkbox" class="urun-bayi-cb" value="${gbEsc(p)}" ${secili.has(p) ? 'checked' : ''} style="accent-color:var(--gold)"> ${gbEsc(PLATFORM_LABELS[p] || p)}</label>`).join('');
+}
+async function urunBayiKaydet(urunId) {
+  const bol = document.getElementById('urunBayiBolum');
+  if (!urunId || !bol || bol.style.display === 'none' || bol.dataset.kapali === '1' || !urunBayiIlk) return;
+  const simdi = new Set([...document.querySelectorAll('.urun-bayi-cb:checked')].map(x => x.value));
+  const ekle = [...simdi].filter(p => !urunBayiIlk.has(p)), sil = [...urunBayiIlk].filter(p => !simdi.has(p));
+  try {
+    if (ekle.length) await api('urun_bayi', 'POST', ekle.map(p => ({ urun_id: String(urunId), platform: p })));
+    for (const p of sil) await api('urun_bayi?urun_id=eq.' + encodeURIComponent(urunId) + '&platform=eq.' + encodeURIComponent(p), 'DELETE');
+    if (ekle.length || sil.length) showToast('✓ Bayi mağazaları güncellendi');
+  } catch (e) { showToast('⚠️ Bayi mağazaları kaydedilemedi: ' + e.message); }
+}
 async function editUrun(urunId) {
   const u = allUrunler.find(x=>x.id===urunId);
   const vars = allVaryantlar.filter(v=>v.urun_id===urunId);
@@ -7492,6 +7526,7 @@ async function editUrun(urunId) {
   restoreDurumMecra(u);
   restoreTasBilgisi(getUrunMeta(u.id));
   restoreOlcuBilgisi(getUrunMeta(u.id));
+  urunBayiYukle(u.id);
   initVaryantEditors();
   document.getElementById('pendantGram10').value = '';
   document.getElementById('pendantGram14').value = '';
@@ -7554,6 +7589,7 @@ async function saveUrun() {
     if (/23505|duplicate key|urunler_kod_key/.test(e.message || '')) { urunKodCakisma(kod, null); return; }
     throw e;
   }
+  await urunBayiKaydet(urunId);
   setUrunMeta(urunId, Object.assign({}, getUrunMeta(urunId), { durum: getDurumValues(), tur: getTurValues(), mecralar: getMecraValues(), tas: getTasBilgisi(), olcu: getOlcuBilgisi(), kategori: document.getElementById('urunKategori').value || '' }));
   const tumVaryantlar = [];
   for (const ayar of ['925','10','14']) {
@@ -9136,7 +9172,7 @@ function gbKargoUcretDugmeleri() {
   }
   // takip kapalı mağazalarda kargo ücreti ayrı düğmeyle yazılır (takip açıksa "Kargoya Ver" ekranında)
   if (e) e.style.display = u && !gbKargoTakip() ? '' : 'none';
-  const b2 = document.getElementById('b2Btn'); if (b2) b2.style.display = menuAdminMi() ? '' : 'none';
+  const b2 = document.getElementById('b2Btn'); if (b2) { b2.style.display = menuAdminMi() ? '' : 'none'; if (menuAdminMi() && window.b2OdemeRozet) window.b2OdemeRozet(); }
   const f = document.getElementById('gbKargoFiyatBtn');
   if (f) { f.style.display = menuAdminMi() ? '' : 'none'; const k = gbKargoFiyat(); f.textContent = k ? '🏷 Kargo: ' + gbUsd(k.maliyet) + (u ? ' → ' + gbUsd(k.musteri) : '') : '🏷 Kargo fiyatı'; }
 }
@@ -16927,7 +16963,8 @@ async function veriKorumaPanelYukle() {
   const d = document.getElementById('vkDurum');
   try {
     vkDurumBilgi = await vkRpc('veri_koruma_durum');
-    d.innerHTML = vkDurumHtml(vkDurumBilgi);
+    d.innerHTML = vkDurumHtml(vkDurumBilgi) + '<div class="vk-satir" id="vkBulut"><span class="vk-ik">☁️</span><span class="vk-et">Bulut yedeği</span><span style="color:var(--text3)">Kontrol ediliyor…</span></div>';
+    bulutYedekDurumCiz();
   } catch (e) {
     vkDurumBilgi = null;
     d.innerHTML = vkKurulumYok(e)
@@ -16961,6 +16998,39 @@ async function bekciAc() {
   veriKorumaPanelYukle();
 }
 
+// ---------------- ☁️ Bulut yedeği (Backblaze, GitHub Actions her gece) ----------------
+async function bulutYedekDurumCiz() {
+  const el = document.getElementById('vkBulut'); if (!el) return;
+  let d;
+  try { d = await vkRpc('bulut_yedek_durum'); }
+  catch (e) { el.innerHTML = '<span class="vk-ik">☁️</span><span class="vk-et">Bulut yedeği</span><span style="color:var(--text3)">Kurulmadı — Supabase\'de <b>bulut-yedek.sql</b> dosyasını çalıştırın.</span>'; return; }
+  const son = d && d.son, gun = son && son.zaman ? vkGunOnce(son.zaman) : null;
+  let durum;
+  if (!d.anahtar_var) durum = '<b class="vk-uyari">Anahtar oluşturulmadı</b>';
+  else if (!son) durum = '<b class="vk-uyari">Henüz bulut yedeği yok</b> <span style="color:var(--text3)">· GitHub kurulumu bitince ilk gece alınır</span>';
+  else if (son.durum === 'hata') durum = `<b class="vk-kirmizi">Son deneme başarısız</b> <span style="color:var(--text3)">· ${vkTarih(son.zaman)} · ${vkEsc(son.mesaj || '')}</span>`;
+  else durum = `<b class="${gun >= 2 ? 'vk-uyari' : 'vk-yesil'}">${vkTarih(son.zaman)}</b> <span style="color:var(--text3)">· ${gun === 0 ? 'bugün' : gun + ' gün önce'} · ${vkSayi(son.satir)} kayıt · ${(Number(son.boyut || 0) / 1048576).toFixed(1)} MB${son.durum === 'eksik' ? ' · bazı tablolar okunurken değişti' : ''}</span>`;
+  el.innerHTML = `<span class="vk-ik">☁️</span><span class="vk-et">Bulut yedeği</span>${durum}<span class="vk-sag"><button class="btn btn-sm" onclick="bulutYedekAnahtarOlustur(${d.anahtar_var ? 'true' : 'false'})">🔑 ${d.anahtar_var ? 'Anahtarı yenile' : 'Anahtar oluştur'}</button></span>`;
+}
+async function bulutYedekAnahtarOlustur(varMi) {
+  if (!isAdmin()) { alert('Sadece yönetici.'); return; }
+  if (varMi && !confirm('Yeni anahtar oluşturulunca eskisi geçersiz olur; GitHub\'daki YEDEK_SIRRI değerini de yenisiyle değiştirmeniz gerekir. Devam edilsin mi?')) return;
+  const b = new Uint8Array(36); crypto.getRandomValues(b);
+  const sir = btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  try { await vkRpc('bulut_yedek_sir_ayarla', { p_sir: sir }); }
+  catch (e) { alert(vkKurulumYok(e) ? 'Önce Supabase\'de bulut-yedek.sql dosyasını çalıştırın.' : 'Kaydedilemedi: ' + vkHata(e)); return; }
+  const m = vkModal('vkBulutModal');
+  m.innerHTML = `<div class="modal-header"><div class="modal-title">🔑 Bulut yedek anahtarı</div><button class="modal-close" onclick="vkModalKapat('vkBulutModal')">×</button></div>
+    <div class="modal-body" style="font-size:14px;line-height:1.55">
+      <p>Bu anahtar <b>sadece şimdi</b> gösterilir; hiçbir yerde saklanmaz. Kopyalayıp GitHub'a ekleyin:</p>
+      <div style="display:flex;gap:8px;margin:10px 0"><input class="form-control" id="vkBulutSir" readonly value="${sir}" style="font-family:monospace"><button class="btn btn-primary" onclick="navigator.clipboard.writeText(document.getElementById('vkBulutSir').value).then(()=>showToast('✓ Kopyalandı'))">Kopyala</button></div>
+      <ol style="padding-left:20px;margin:0">
+        <li>GitHub › <b>kuyumcu-stok</b> › <b>Settings</b> › <b>Secrets and variables</b> › <b>Actions</b> › <b>New repository secret</b></li>
+        <li>Name: <code>YEDEK_SIRRI</code> · Secret: yukarıdaki anahtar → <b>Add secret</b></li></ol>
+      <p style="margin-top:10px;color:var(--text3)">Bu anahtarla veriler sadece <b>okunabilir</b>; değiştirme ya da silme yapılamaz. Bayi link anahtarları ve şifre özetleri yedeğe girmez.</p></div>`;
+  bulutYedekDurumCiz();
+}
+
 // ---------------- Ana Sayfa: yedek hatırlatması ----------------
 async function yedekHatirlatmaKontrol() {
   const kutu = document.getElementById('yedekHatirlatma');
@@ -16971,6 +17041,7 @@ async function yedekHatirlatmaKontrol() {
   vkDurumBilgi = d;
   const sy = d && d.son_yedek, gun = sy ? vkGunOnce(sy.zaman) : null;
   if (sy && gun < 7) { kutu.style.display = 'none'; return; }
+  try { const b = await vkRpc('bulut_yedek_durum'); if (b && b.son && b.son.durum !== 'hata' && vkGunOnce(b.son.zaman) < 2) { kutu.style.display = 'none'; return; } } catch (e) {}
   kutu.innerHTML = `<div class="vk-hatirlat"><span class="vk-hik">💾</span>
     <div class="vk-hmetin"><b>${sy ? 'Son yedek ' + gun + ' gün önce alındı' : 'Henüz hiç yedek alınmadı'}</b><span>Tüm verilerin yedeğini alıp dosyayı güvenli bir yerde saklayın (haftada bir önerilir).</span></div>
     <button class="btn btn-primary btn-sm" onclick="yedekAl()">💾 Şimdi yedekle</button>
@@ -17057,7 +17128,12 @@ async function yedekDosyaSecildi(input) {
   if (!f) return;
   if (!isAdmin()) { alert('Geri yükleme sadece yönetici içindir.'); return; }
   let y;
-  try { y = JSON.parse(await f.text()); } catch (e) { alert('Dosya okunamadı. Bu sistemin "💾 Tüm verileri yedekle" ile indirdiği .json dosyasını seçin.'); return; }
+  try {
+    let metin;
+    if (/\.gz$/i.test(f.name) && typeof DecompressionStream === 'function') metin = await new Response(f.stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    else metin = await f.text();
+    y = JSON.parse(metin);
+  } catch (e) { alert('Dosya okunamadı. Bu sistemin "💾 Tüm verileri yedekle" ile indirdiği .json dosyasını ya da Backblaze\'deki .json.gz bulut yedeğini seçin.'); return; }
   if (!y || y.tur !== 'kilicoglu-yedek' || !y.tablolar) { alert('Bu bir Kılıçoğlu yedek dosyası değil.'); return; }
   const m = vkModal('vkGeriModal');
   m.innerHTML = `<div class="modal-header"><div class="modal-title">📂 Yedekten geri yükle</div><button class="modal-close" onclick="vkModalKapat('vkGeriModal')">×</button></div>
@@ -18300,6 +18376,7 @@ function gbSiparisKartKopyala(id) {
     if (B2.sekme === 'yeni') await yeniYukle();
     if (B2.sekme === 'haber') await haberYukle();
     if (B2.sekme === 'urun') await urunYukle();
+    if (B2.sekme === 'odeme') await odemeYukle();
   }
   function b2Ciz() {
     const sifreli = B2.link && B2.link.sifre_hash;
@@ -18307,12 +18384,100 @@ function gbSiparisKartKopyala(id) {
       <div class="b2-ust"><h2>🧪 Bayi paneli v2 — ${esc(platAd())}</h2>
         <span class="b2-not">${sifreli ? '🟢 Bu mağazada yeni panel açık (şifre belirlenmiş)' : '⚪ Hazırlık — mağaza henüz eski linki kullanıyor'}</span>
         <button class="b2-x" onclick="b2Kapat()" aria-label="Kapat">✕</button></div>
-      <nav class="b2-sekme">${[['yeni', '🆕 Yeni & işlem'], ['haber', '📰 Haber panosu'], ['urun', '💎 Mağaza ürünleri'], ['ayar', '🔑 Giriş & ayarlar']].map(([k, t]) =>
+      <nav class="b2-sekme">${[['yeni', '🆕 Yeni & işlem'], ['odeme', '💸 Ödeme bildirimleri' + (B2.odemeSayi && B2.odemeSayi[plat()] ? ' (' + B2.odemeSayi[plat()] + ')' : '')], ['haber', '📰 Haber panosu'], ['urun', '💎 Mağaza ürünleri'], ['ayar', '🔑 Giriş & ayarlar']].map(([k, t]) =>
         `<button aria-selected="${B2.sekme === k}" onclick="b2Sekme('${k}')">${t}</button>`).join('')}</nav>
       <div id="b2Icerik"></div></div>`;
-    ({ yeni: yeniCiz, haber: haberCiz, urun: urunCiz, ayar: ayarCiz })[B2.sekme]();
+    ({ yeni: yeniCiz, odeme: odemeCiz, haber: haberCiz, urun: urunCiz, ayar: ayarCiz })[B2.sekme]();
   }
   window.b2Sekme = async k => { B2.sekme = k; await b2Yukle(); b2Ciz(); };
+
+  // ================= 💸 ÖDEME BİLDİRİMLERİ =================
+  // Bayi "ödeme yaptım" der; para ulaştığında o günün kuruyla has karşılığı yazılıp onaylanır → grupb_odemeler'e ödeme satırı (bayi2_odeme_onayla RPC).
+  async function odemeYukle() {
+    B2.odemeler = []; B2.odemeGecmis = [];
+    try {
+      B2.odemeler = await api(`bayi_odeme_bildirimleri?platform=eq.${encodeURIComponent(plat())}&durum=eq.bekliyor&select=*&order=zaman.asc`) || [];
+      B2.odemeGecmis = await api(`bayi_odeme_bildirimleri?platform=eq.${encodeURIComponent(plat())}&durum=in.(onaylandi,reddedildi,iptal)&select=*&order=zaman.desc&limit=20`) || [];
+      B2.odemeTablo = true;
+    } catch (e) { B2.odemeTablo = false; }
+    if (!haremCanliZaman && typeof kurCanliCek === 'function') { try { await kurCanliCek(); } catch (e) {} }
+    await b2OdemeRozet();
+  }
+  // 1 gr has kaç birim? (canlı Sağlamoğlu satış fiyatından öneri)
+  function hasKurOneri(birim) {
+    const a = (haremCanli && haremCanli.ALTIN) || {}, tl = a.satis || a.alis;
+    if (!tl) return '';
+    if (birim === 'TL') return Math.round(tl * 100) / 100;
+    const d = birim === 'USD' ? haremCanli.USDTRY : birim === 'EUR' ? haremCanli.EURTRY : null;
+    const dk = d && (d.alis || d.satis);
+    return dk ? Math.round(tl / dk * 100) / 100 : '';
+  }
+  const tutarYaz = (t, b) => b === 'HAS' ? gbHas(t) + ' gr has' : Number(t).toLocaleString('tr-TR', { maximumFractionDigits: 2 }) + ' ' + b;
+  function odemeCiz() {
+    const el = document.getElementById('b2Icerik');
+    if (!B2.odemeTablo) { el.innerHTML = '<p>Ödeme bildirimleri için Supabase\'de güncel <b>bayi-panel-v2.sql</b> dosyasını bir kez daha çalıştırın.</p>'; return; }
+    const bugun = bugunTarihStr();
+    el.innerHTML = `<p class="b2-not" style="margin-bottom:10px">Bayinin bildirdiği ödemeler borçtan <b>düşmez</b>. Para size ulaştığında o günün kurunu yazıp <b>Onayla</b>'ya basın; has karşılığı bayinin borcundan düşer ve bayi bunu "Ödemeler" listesinde görür.</p>
+      ${B2.odemeler.length ? B2.odemeler.map(b => {
+        const kur = b.birim === 'HAS' ? '' : hasKurOneri(b.birim);
+        return `<div class="b2-satir" style="display:block;padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:10px" data-ob="${b.id}">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:baseline"><b style="font-size:16px">${esc(tutarYaz(b.tutar, b.birim))}</b>
+            <span class="b2-not">Bildirim: ${esc(tarihSaat(b.zaman))} · ödeme tarihi ${esc(b.tarih)}</span>${b.aciklama ? `<span>· ${esc(b.aciklama)}</span>` : ''}</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:10px">
+            ${b.birim === 'HAS' ? '' : `<label class="mg-lbl" style="margin:0">1 gr has = ? ${b.birim}<input type="number" step="0.01" class="form-control" id="obKur${b.id}" value="${kur}" style="width:130px" oninput="b2OdemeHesap(${b.id})"></label>`}
+            <label class="mg-lbl" style="margin:0">Has karşılığı (gr)<input type="number" step="0.001" class="form-control" id="obHas${b.id}" value="${b.birim === 'HAS' ? b.tutar : kur ? (b.tutar / kur).toFixed(3) : ''}" style="width:130px"></label>
+            ${b.birim === 'USD' ? `<label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-bottom:10px"><input type="checkbox" id="obUsd${b.id}" onchange="b2OdemeHesap(${b.id})"> Dolar borcundan (kargo) düş</label>` : ''}
+            <label class="mg-lbl" style="margin:0">Ulaştığı tarih<input type="date" class="form-control" id="obTarih${b.id}" value="${bugun}" max="${bugun}"></label>
+            <button class="btn btn-primary" onclick="b2OdemeOnayla(${b.id})">✓ Onayla</button>
+            <button class="btn" onclick="b2OdemeReddet(${b.id})">✕ Reddet</button></div>
+          ${b.birim !== 'HAS' && kur ? `<div class="b2-not" style="margin-top:6px">Kur önerisi canlı ${esc(KUR_KAYNAK)} has satış fiyatından; parayı aldığınız günün kuruyla değiştirebilirsiniz.</div>` : ''}</div>`; }).join('')
+        : '<p style="padding:14px 0">Onay bekleyen ödeme bildirimi yok.</p>'}
+      ${B2.odemeGecmis.length ? `<h3 style="margin:16px 0 6px;font-size:15px">Son işlenenler</h3><table class="b2-tablo" style="width:100%;font-size:13px"><tr><th style="text-align:left">Bildirim</th><th style="text-align:left">Tutar</th><th style="text-align:left">Sonuç</th></tr>
+        ${B2.odemeGecmis.map(b => `<tr><td>${esc(tarihSaat(b.zaman))}</td><td>${esc(tutarYaz(b.tutar, b.birim))}${b.aciklama ? ' · ' + esc(b.aciklama) : ''}</td>
+          <td>${b.durum === 'onaylandi' ? '✓ Onaylandı' + (b.onay_has ? ' · ' + gbHas(b.onay_has) + ' has' : '') + (b.onay_usd ? ' · ' + gbUsd(b.onay_usd) : '') + (b.onay_kur ? ' (kur ' + Number(b.onay_kur).toLocaleString('tr-TR') + ')' : '') : b.durum === 'reddedildi' ? '✕ Reddedildi' + (b.red_neden ? ' — ' + esc(b.red_neden) : '') : 'Bayi geri çekti'}</td></tr>`).join('')}</table>` : ''}`;
+  }
+  window.b2OdemeHesap = id => {
+    const b = B2.odemeler.find(x => x.id === id); if (!b) return;
+    const usdMi = document.getElementById('obUsd' + id) && document.getElementById('obUsd' + id).checked;
+    const kurEl = document.getElementById('obKur' + id), hasEl = document.getElementById('obHas' + id);
+    if (kurEl) kurEl.disabled = usdMi; hasEl.disabled = usdMi;
+    if (usdMi) { hasEl.value = ''; return; }
+    const kur = parseFloat(kurEl && kurEl.value); if (kur > 0) hasEl.value = (b.tutar / kur).toFixed(3);
+  };
+  window.b2OdemeOnayla = async id => {
+    const b = B2.odemeler.find(x => x.id === id); if (!b) return;
+    const usdMi = !!(document.getElementById('obUsd' + id) && document.getElementById('obUsd' + id).checked);
+    const kur = parseFloat((document.getElementById('obKur' + id) || {}).value) || null;
+    const has = usdMi ? 0 : parseFloat(document.getElementById('obHas' + id).value) || 0, usd = usdMi ? Number(b.tutar) : 0;
+    const tarih = document.getElementById('obTarih' + id).value || bugunTarihStr();
+    if (!usdMi && !(has > 0)) { alert('Has karşılığını girin (ya da kuru yazın).'); return; }
+    const aciklama = ['Ödeme', tutarYaz(b.tutar, b.birim), !usdMi && kur ? 'kur ' + kur.toLocaleString('tr-TR') : '', b.aciklama].filter(Boolean).join(' · ');
+    if (!confirm(`${platAd()} — ${tutarYaz(b.tutar, b.birim)}\n\n${usdMi ? gbUsd(usd) + ' dolar borcundan' : gbHas(has) + ' gr has, has borcundan'} düşülecek. Onaylıyor musunuz?`)) return;
+    try {
+      await api('rpc/bayi2_odeme_onayla', 'POST', { p_id: id, p_has: has, p_usd: usd, p_kur: usdMi ? null : kur, p_tarih: tarih, p_aciklama: aciklama });
+      showToast('✓ Ödeme onaylandı, borçtan düşüldü');
+      if (typeof gbOnbellekTemizle === 'function') gbOnbellekTemizle();
+      try { await loadGrupBData(); } catch (e) {}
+      await b2Sekme('odeme');
+    } catch (e) { alert('Onaylanamadı: ' + e.message); }
+  };
+  window.b2OdemeReddet = async id => {
+    const neden = prompt('Neden reddediliyor? (bayi görür — isteğe bağlı)', 'Ödeme bize ulaşmadı');
+    if (neden === null) return;
+    try { await api('rpc/bayi2_odeme_reddet', 'POST', { p_id: id, p_neden: neden }); showToast('Bildirim reddedildi'); await b2Sekme('odeme'); }
+    catch (e) { alert(e.message); }
+  };
+  // Bekleyen bildirim rozetini "Bayi paneli v2" düğmesinde göster
+  async function b2OdemeRozet() {
+    const btn = document.getElementById('b2Btn'); if (!btn || !menuAdminMi()) return;
+    try {
+      const r = await api('bayi_odeme_bildirimleri?durum=eq.bekliyor&select=platform') || [];
+      B2.odemeSayi = {}; r.forEach(x => { B2.odemeSayi[x.platform] = (B2.odemeSayi[x.platform] || 0) + 1; });
+      const n = B2.odemeSayi[plat()] || 0, top = r.length;
+      btn.innerHTML = '🧪 Bayi paneli v2' + (top ? ` <span style="background:#DC2626;color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;margin-left:4px" title="Onay bekleyen ödeme bildirimi">💸 ${n || top}</span>` : '');
+    } catch (e) {}
+  }
+  window.b2OdemeRozet = b2OdemeRozet;
 
   // ================= 🆕 YENİ & İŞLEM =================
   function etsyAdi() { return String(B2.ayar.etsy_magazalar[plat()] || '').trim(); }
