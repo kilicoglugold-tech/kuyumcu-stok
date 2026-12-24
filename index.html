@@ -1,4 +1,4 @@
-<!-- SURUM-V208-BAYI-ODEME-URUN-MAGAZA --><!DOCTYPE html>
+<!-- SURUM-V209-OTO-FATURA-ESSOS --><!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -4861,6 +4861,11 @@ ciz();
       <div id="ftListe" class="ft-liste"><div class="hk-bos">Yükleniyor…</div></div>
     </div>
   </div>
+  <div class="card" id="ofKart" style="margin-top:16px;display:none">
+    <div class="ft-baslik" style="margin-top:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap">🤖 Otomatik fatura — Essos Etsy <span id="ofRozet" class="ft-rozet"></span><span style="flex:1"></span>
+      <button class="btn btn-sm" onclick="ofYukle()">↻ Yenile</button></div>
+    <div id="ofIcerik" style="font-size:13.5px"><div class="hk-bos">Yükleniyor…</div></div>
+  </div>
 </div>
 
 <!-- RAMAT -->
@@ -8703,7 +8708,7 @@ function renderPlatTablo() {
         <td><input type="checkbox" ${s.fatura_kesildi ? 'checked' : ''} onchange="platFaturaKesil('${s.id}',this.checked)" style="width:16px;height:16px;cursor:pointer;accent-color:var(--gold);"></td>
       ` : ''}
       <td>
-        ${platEssosGibi(aktifPlatform) ? `<button class="btn btn-sm ft-siparis-btn" title="${s.fatura_no ? 'Fatura: ' + s.fatura_no : 'Bu siparişe fatura kes'}" onclick="ftSiparistenAc(platSiparisler.find(x => x.id === '${s.id}'), 'essos', '${(ozelMagazaBul(aktifPlatform) || {}).sirket || ''}')">${s.fatura_no ? '🧾✓' : '🧾'}</button>` : ''}
+        ${platEssosGibi(aktifPlatform) ? `<button class="btn btn-sm ft-siparis-btn" title="${s.fatura_no ? 'Fatura: ' + s.fatura_no : s.oto_fatura_durum === 'hata' ? 'Otomatik fatura hatası: ' + gelenEsc(s.oto_fatura_hata || '') + ' — Fatura sayfasından bakın' : 'Bu siparişe fatura kes'}" onclick="ftSiparistenAc(platSiparisler.find(x => x.id === '${s.id}'), 'essos', '${(ozelMagazaBul(aktifPlatform) || {}).sirket || ''}')">${s.fatura_no ? '🧾✓' : s.oto_fatura_durum === 'hata' || s.oto_fatura_durum === 'kesiliyor' ? '🧾⚠️' : '🧾'}</button>` : ''}
         <button class="btn btn-sm" onclick="editPlatSiparis('${s.id}')" style="margin-right:4px">Düz</button>
         <button class="btn btn-sm btn-danger" onclick="deletePlatSiparis('${s.id}')">Sil</button>
       </td>
@@ -13591,7 +13596,115 @@ async function ftIstek(veri) {
   if (!r.ok) throw new Error((j && j.hata) || ('Hata ' + r.status));
   return j;
 }
+// ===== 🤖 OTOMATİK FATURA (Essos Etsy, her akşam Cloudflare Worker) =====
+let OF = { ayar: null, son: null, anahtar: null, bekleyen: [], sorunlu: [], tablo: true };
+const ofTL = v => (Number(v) || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+async function ofYukle() {
+  const kart = ftEl('ofKart'); if (!kart) return;
+  if (!isAdmin()) { kart.style.display = 'none'; return; }
+  kart.style.display = '';
+  try {
+    const r = await api('genel_ayarlar?anahtar=in.(oto_fatura,oto_fatura_son)&select=anahtar,deger') || [];
+    OF.ayar = (r.find(x => x.anahtar === 'oto_fatura') || {}).deger || null;
+    OF.son = (r.find(x => x.anahtar === 'oto_fatura_son') || {}).deger || null;
+    OF.anahtar = await api('rpc/oto_fatura_anahtar_var', 'POST', {});
+    OF.bekleyen = await api('rpc/oto_fatura_onizle', 'POST', {}) || [];
+    OF.sorunlu = await api('platform_siparisler?platform=eq.essos_etsy&oto_fatura_durum=in.(hata,kesiliyor)&select=id,tarih,urun_adi,musteri_adi,oto_fatura_durum,oto_fatura_hata,oto_fatura_zaman&order=tarih.desc') || [];
+    OF.tablo = !!OF.ayar;
+  } catch (e) { OF.tablo = false; }
+  ofCiz();
+}
+function ofRaporHtml(r) {
+  if (!r) return '<span style="color:var(--text3)">Henüz çalışmadı.</span>';
+  const z = r.zaman ? new Date(r.zaman).toLocaleString('tr-TR', { day: '2-digit', month: 'long', hour: '2-digit', minute: '2-digit' }) : '';
+  const k = r.kesilen || [], a = r.atlanan || [], h = r.hatali || [];
+  const bas = r.durum === 'hata' ? `<b style="color:#F87171">Çalışma başarısız</b> · ${ftEsc(r.mesaj || '')}`
+    : r.durum === 'kapali' ? 'Kapalıydı, bir şey yapılmadı' : r.durum === 'bos' ? 'Kesilecek sipariş yoktu'
+    : `<b style="color:${h.length ? '#F87171' : 'var(--green)'}">${k.length} fatura kesildi</b>${a.length ? ' · ' + a.length + ' atlandı' : ''}${h.length ? ' · <b style="color:#F87171">' + h.length + ' hata</b>' : ''}${r.kalan ? ' · ' + r.kalan + ' sipariş sonraki çalıştırmaya kaldı' : ''}${r.canli === false ? ' · <b>TEST</b>' : ''}`;
+  const satir = (x, ek) => `<div style="padding:3px 0;border-bottom:1px solid var(--border)">${ftEsc(x.sira ? x.sira + '. ' : '')}${ftEsc(x.urun || '')} <span style="color:var(--text3)">· ${ftEsc(x.tarih || '')}</span> ${ek}</div>`;
+  return `<div>${z} · ${{ zamanli: 'akşam otomatik', elle: 'elle çalıştırıldı' }[r.mod] || ''} — ${bas}</div>
+    ${k.length ? '<details style="margin-top:6px"><summary>Kesilenler</summary>' + k.map(x => satir(x, `· <b>${ftEsc(x.numara || '')}</b> · ${x.ayar}K ${Number(x.gram).toLocaleString('tr-TR')} gr · ${ofTL(x.toplam)}`)).join('') + '</details>' : ''}
+    ${a.length ? '<details style="margin-top:6px" open><summary>Atlananlar (sonraki akşam tekrar bakılır)</summary>' + a.map(x => satir(x, '· <span style="color:#FBBF24">' + ftEsc(x.neden) + '</span>')).join('') + '</details>' : ''}
+    ${h.length ? '<details style="margin-top:6px" open><summary>Hatalar</summary>' + h.map(x => satir(x, '· <span style="color:#F87171">' + ftEsc(x.neden) + '</span>')).join('') + '</details>' : ''}`;
+}
+function ofCiz() {
+  const el = ftEl('ofIcerik'), roz = ftEl('ofRozet'); if (!el) return;
+  if (!OF.tablo) { el.innerHTML = '<div class="hk-bos">Kurulum için Supabase\'de <b>oto-fatura.sql</b> dosyasını çalıştırın.</div>'; roz.textContent = ''; return; }
+  const a = OF.ayar || {}, anahtarVar = OF.anahtar && OF.anahtar.anahtar_var;
+  roz.textContent = a.aktif ? '● Açık — her akşam' : '○ Kapalı'; roz.className = 'ft-rozet ' + (a.aktif ? 'efatura' : '');
+  el.innerHTML = `
+    <p style="color:var(--text3);margin:0 0 10px">Her akşam, faturası kesilmemiş (✓ işaretsiz) Essos Etsy siparişlerine ETSY IRELAND UC adına e-Arşiv fatura kesilir. Tutar = satış $ × siparişteki <b>fatura kuru</b>; has fiyatı o anki Sağlamoğlu has satış; hesap bu sayfadakiyle aynıdır. Kesilen sipariş ✓ işaretlenir ve fatura numarası yazılır; bir sipariş iki kez faturalanamaz.</p>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end">
+      <label style="display:flex;gap:8px;align-items:center;font-weight:600;cursor:pointer"><input type="checkbox" id="ofAktif" ${a.aktif ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--gold)"> Her akşam otomatik kes</label>
+      <label class="mg-lbl" style="margin:0">Bu tarihten itibaren<input type="date" id="ofBaslangic" class="form-control" value="${ftEsc(a.baslangic || bugunTarihStr())}" style="width:160px"></label>
+      <label class="mg-lbl" style="margin:0">Fatura başına üst sınır (₺)<input type="number" id="ofLimit" class="form-control" value="${Number(a.limit_tl) || 300000}" style="width:150px"></label>
+      <button class="btn btn-primary" onclick="ofKaydet()">Kaydet</button>
+      <button class="btn" onclick="ofAnahtar(${anahtarVar ? 'true' : 'false'})">🔑 ${anahtarVar ? 'Anahtarı yenile' : 'Anahtar oluştur'}</button></div>
+    ${!anahtarVar ? '<div class="vk-not" style="margin-top:10px">Kurulum: <b>🔑 Anahtar oluştur</b> → çıkan anahtarı Cloudflare Worker\'a <code>OTO_FATURA_SIRRI</code> adıyla Secret olarak ekleyin, sonra Worker › Settings › Triggers › <b>Cron Triggers</b>\'a <code>7 18 * * *</code> (her akşam 21:07) ekleyin.</div>' : ''}
+    <div style="margin-top:14px"><b>Son çalıştırma:</b> ${ofRaporHtml(OF.son)}</div>
+    <div style="margin-top:14px"><b>Sıradaki akşam kesilecekler (${OF.bekleyen.length}${OF.bekleyen.length >= 100 ? '+' : ''}):</b>
+      ${OF.bekleyen.length ? '<div style="max-height:220px;overflow:auto;margin-top:4px">' + OF.bekleyen.map(x => `<div style="padding:3px 0;border-bottom:1px solid var(--border)">${ftEsc(x.musteri_adi ? x.musteri_adi + '. ' : '')}${ftEsc(x.urun_adi || '')} <span style="color:var(--text3)">· ${ftEsc(x.tarih)} · ${ftEsc(x.ayar || '?')} · $${Number(x.satis_fiyati_usd || 0).toLocaleString('tr-TR')} × ${x.fatura_kur ? Number(x.fatura_kur).toLocaleString('tr-TR') : '<b style="color:#FBBF24">kur yok</b>'}${x.fatura_tl || x.fatura_kur ? ' = ' + ofTL(x.fatura_tl || Math.round((x.satis_fiyati_usd || 0) * x.fatura_kur)) : ''}</span></div>`).join('') + '</div>' : ' <span style="color:var(--text3)">yok</span>'}
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn btn-sm" onclick="ofCalistir(true)" ${anahtarVar ? '' : 'disabled'}>🔍 Önizle (hesapla, kesme)</button>
+        <button class="btn btn-sm btn-primary" onclick="ofCalistir(false)" ${anahtarVar && OF.bekleyen.length ? '' : 'disabled'}>⚡ Şimdi kes</button></div>
+      <div id="ofOnizSonuc" style="margin-top:8px"></div></div>
+    ${OF.sorunlu.length ? `<div style="margin-top:14px"><b style="color:#F87171">Bakılması gerekenler (${OF.sorunlu.length})</b> <span style="color:var(--text3)">— otomatik tekrar denenmez. Uyumsoft portalında bu siparişe fatura kesilmediğinden emin olup "Tekrar dene" deyin.</span>
+      ${OF.sorunlu.map(x => `<div style="padding:5px 0;border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>${ftEsc(x.musteri_adi ? x.musteri_adi + '. ' : '')}${ftEsc(x.urun_adi || '')} · ${ftEsc(x.tarih)}</span>
+        <span style="color:#F87171">${x.oto_fatura_durum === 'kesiliyor' ? 'Kesilirken yarıda kaldı' : ftEsc(x.oto_fatura_hata || 'Hata')}</span><span style="flex:1"></span>
+        <button class="btn btn-sm" onclick="ofTekrar('${ftEsc(x.id)}')">↻ Tekrar dene</button></div>`).join('')}</div>` : ''}`;
+}
+async function ofKaydet() {
+  const yeni = { aktif: ftEl('ofAktif').checked, baslangic: ftEl('ofBaslangic').value || bugunTarihStr(), limit_tl: Math.max(1000, parseFloat(ftEl('ofLimit').value) || 300000) };
+  if (yeni.aktif && !(OF.ayar || {}).aktif && !confirm(`Otomatik fatura AÇILACAK.\n\nHer akşam ${yeni.baslangic.split('-').reverse().join('.')} ve sonrasındaki, faturası kesilmemiş tüm Essos Etsy siparişlerine GERÇEK fatura kesilecek (şu an ${OF.bekleyen.length} sipariş sırada).\n\nDaha önce başka yerden faturası kesilmiş siparişlerin ✓ işaretli olduğundan emin olun. Devam edilsin mi?`)) { ftEl('ofAktif').checked = false; return; }
+  try {
+    await api('genel_ayarlar?anahtar=eq.oto_fatura', 'PATCH', { deger: yeni });
+    showToast('✓ Otomatik fatura ayarı kaydedildi'); ofYukle();
+  } catch (e) { alert('Kaydedilemedi: ' + e.message); }
+}
+async function ofAnahtar(varMi) {
+  if (varMi && !confirm('Yeni anahtar oluşturulunca eskisi geçersiz olur; Cloudflare\'deki OTO_FATURA_SIRRI değerini de yenisiyle değiştirmeniz gerekir. Devam edilsin mi?')) return;
+  const b = new Uint8Array(36); crypto.getRandomValues(b);
+  const sir = btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  try { await api('rpc/oto_fatura_sir_ayarla', 'POST', { p_sir: sir }); } catch (e) { alert('Kaydedilemedi: ' + e.message); return; }
+  const m = vkModal('ofAnahtarModal');
+  m.innerHTML = `<div class="modal-header"><div class="modal-title">🔑 Otomatik fatura anahtarı</div><button class="modal-close" onclick="vkModalKapat('ofAnahtarModal')">×</button></div>
+    <div class="modal-body" style="font-size:14px;line-height:1.55">
+      <p>Bu anahtar <b>sadece şimdi</b> gösterilir; hiçbir yerde saklanmaz.</p>
+      <div style="display:flex;gap:8px;margin:10px 0"><input class="form-control" id="ofSir" readonly value="${sir}" style="font-family:monospace"><button class="btn btn-primary" onclick="navigator.clipboard.writeText(document.getElementById('ofSir').value).then(()=>showToast('✓ Kopyalandı'))">Kopyala</button></div>
+      <ol style="padding-left:20px;margin:0">
+        <li>Cloudflare › Workers › <b>kilicoglu-stl</b> › <b>Settings</b> › <b>Variables and Secrets</b> › <b>Add</b></li>
+        <li>Type: <b>Secret</b> · Name: <code>OTO_FATURA_SIRRI</code> · Value: yukarıdaki anahtar → <b>Deploy</b></li>
+        <li>Aynı Worker › <b>Settings</b> › <b>Triggers</b> › <b>Cron Triggers</b> › <b>Add</b> → <code>7 18 * * *</code> (her akşam 21:07 Türkiye saati)</li></ol>
+      <p style="margin-top:10px;color:var(--text3)">Bu anahtar sadece Essos siparişlerini okuyup kesilen faturayı kaydetmeye yarar; başka veriye erişemez.</p></div>`;
+  ofYukle();
+}
+async function ofCalistir(onizleme) {
+  const el = ftEl('ofOnizSonuc');
+  if (!onizleme) {
+    const g = ftGiris.furkan;
+    if (!confirm(`${g && g.canli === false ? 'TEST ortamı' : 'GERÇEK fatura'}: sıradaki ${OF.bekleyen.length} Essos siparişi (en fazla 20) şimdi faturalanacak. Devam edilsin mi?`)) return;
+  }
+  el.innerHTML = '<span class="hk-bos">' + (onizleme ? 'Hesaplanıyor…' : 'Faturalar kesiliyor…') + '</span>';
+  try {
+    const r = await ftIstek({ islem: 'oto', sirket: 'furkan', onizleme, kesen: currentUser?.ad_soyad || '' });
+    if (onizleme) {
+      const hz = r.hazir || [], at = r.atlanan || [];
+      el.innerHTML = `<div style="color:var(--text3)">Has ${ofTL(r.has)} ile (${r.canli ? 'CANLI' : 'TEST'}):</div>`
+        + hz.map(x => `<div>✓ ${ftEsc(x.sira ? x.sira + '. ' : '')}${ftEsc(x.urun || '')} · ${x.ayar} ayar ${Number(x.gram).toLocaleString('tr-TR')} gr · <b>${ofTL(x.toplam)}</b></div>`).join('')
+        + at.map(x => `<div style="color:#FBBF24">– ${ftEsc(x.sira ? x.sira + '. ' : '')}${ftEsc(x.urun || '')} · ${ftEsc(x.neden)}</div>`).join('')
+        + (r.kalan ? `<div>+${r.kalan} sipariş sonraki çalıştırmada</div>` : '') + (!hz.length && !at.length ? '<div>Kesilecek sipariş yok.</div>' : '');
+    } else {
+      el.innerHTML = ''; showToast(`🧾 ${(r.kesilen || []).length} fatura kesildi${(r.hatali || []).length ? ', ' + r.hatali.length + ' hata' : ''}`);
+      ftListeYukle(); ofYukle();
+    }
+  } catch (e) { el.innerHTML = '<span style="color:#F87171">⚠️ ' + ftEsc(e.message) + '</span>'; }
+}
+async function ofTekrar(id) {
+  if (!confirm('Uyumsoft portalında bu sipariş için fatura KESİLMEDİĞİNDEN emin misiniz?\n\nEvet derseniz sipariş tekrar sıraya alınır ve bir sonraki çalıştırmada faturalanır.')) return;
+  try { await api('rpc/oto_fatura_tekrar', 'POST', { p_id: String(id) }); showToast('Sıraya alındı'); ofYukle(); } catch (e) { alert(e.message); }
+}
+
 async function faturaInit() {
+  ofYukle();
   if (!ftEl('ftTarih').value) ftEl('ftTarih').value = bugunTarihStr();
   if (!ftHazir) { ftHazir = true; ftSirketDegisti(); ftKaynakDegisti(); }
   ftHasYukle(false); ftOzetCiz();
