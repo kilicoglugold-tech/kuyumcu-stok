@@ -30,6 +30,10 @@ jobs:
           B2_BUCKET: ${{ secrets.B2_BUCKET }}
           B2_ENDPOINT: ${{ secrets.B2_ENDPOINT }}
         run: |
+          # Kurulum bitmeden (Secrets girilmeden) hata maili gelmesin: eksikse uyarı yazıp sessizce geç
+          for ad in YEDEK_SIRRI B2_KEY_ID B2_APP_KEY B2_BUCKET B2_ENDPOINT; do
+            if [ -z "${!ad}" ]; then echo "::warning::Bulut yedek kurulumu tamamlanmadı: GitHub Secrets içinde $ad yok. Yedek alınmadı."; exit 0; fi
+          done
           cat > "$RUNNER_TEMP/bulut-yedek.mjs" <<'KILICOGLU_JS'
           // Kılıçoğlu — gece otomatik yedek → Backblaze B2 (S3 uyumlu API)
           // GitHub Actions çalıştırır. Gizli bilgiler SADECE GitHub "Secrets" içinden gelir; bu dosyada yoktur.
