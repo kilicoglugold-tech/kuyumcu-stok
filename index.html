@@ -13681,6 +13681,7 @@ async function ofCalistir(onizleme) {
   const el = ftEl('ofOnizSonuc');
   if (!onizleme) {
     const g = ftGiris.furkan;
+    if (g && g.canli === false) { alert('Uyumsoft TEST ortamında: otomatik fatura sadece CANLI bağlantıda çalışır. Önce Uyumsoft entegrasyon bilgilerini Worker\'a girin.'); return; }
     if (!confirm(`${g && g.canli === false ? 'TEST ortamı' : 'GERÇEK fatura'}: sıradaki ${OF.bekleyen.length} Essos siparişi (en fazla 20) şimdi faturalanacak. Devam edilsin mi?`)) return;
   }
   el.innerHTML = '<span class="hk-bos">' + (onizleme ? 'Hesaplanıyor…' : 'Faturalar kesiliyor…') + '</span>';
@@ -13909,7 +13910,7 @@ async function ftKes() {
     const s = await ftIstek(v.istek);
     ftEl('ftOnayModal').style.display = 'none';
     ftMusteriOtoKaydet(v.alici, v.adTam).then(ftMusterilerYukle);
-    if (v.istek.platform_siparis_id) {
+    if (v.istek.platform_siparis_id && !s.test) {   // TEST faturası gerçek siparişi "faturalandı" diye işaretlemez
       try { await api('platform_siparisler?id=eq.' + v.istek.platform_siparis_id, 'PATCH', { fatura_kesildi: true, fatura_no: s.numara }); }
       catch (e) { try { await api('platform_siparisler?id=eq.' + v.istek.platform_siparis_id, 'PATCH', { fatura_kesildi: true }); } catch (_) {} }
     }
