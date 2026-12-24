@@ -76,7 +76,22 @@ header{display:flex;align-items:center;gap:14px;padding:6px 0 16px;border-bottom
 .guven{background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.3);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.55;margin-top:10px}
 .guven b{color:var(--yesil)}
 /* ürünler */
-.urunler{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.urunler{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;align-items:start}
+.ur{cursor:pointer;transition:box-shadow .15s}.ur:hover{box-shadow:0 4px 14px rgba(90,70,20,.14)}
+.ur .ukod{font-weight:800;font-size:15px;color:#8A6A1C;letter-spacing:.03em;text-transform:uppercase}
+.ur .uad{font-weight:600;font-size:13.5px;margin-top:-2px}
+.ur .ucu{display:flex;align-items:stretch;gap:6px;margin-top:6px}
+.ur .ucu .g{flex:1;background:var(--kart2);border-radius:10px;padding:6px 8px;line-height:1.25}
+.ur .ucu .g small{display:block;font-size:11px;color:var(--soluk);font-weight:700}
+.ur .ucu .g b{font-size:15px}
+.ur .ok{width:34px;border:1px solid var(--cizgi);background:#fff;border-radius:10px;font-size:15px;color:#8A6A1C;display:flex;align-items:center;justify-content:center;transition:transform .2s}
+.ur.acik .ok{transform:rotate(180deg)}
+.ur .detay{display:none;margin-top:8px;border-top:1px dashed var(--cizgi);padding-top:8px}
+.ur.acik .detay{display:block}
+.ur table{width:100%;border-collapse:collapse;font-size:13px}
+.ur th{font-size:11px;color:var(--soluk);text-align:left;font-weight:800;padding:3px 4px;border-bottom:1px solid var(--cizgi)}
+.ur td{padding:4px;border-bottom:1px solid rgba(150,112,30,.1)}.ur td.s,.ur th.s{text-align:right;white-space:nowrap}
+.ur .olcu{margin-top:6px}
 .ur{background:var(--kart);border:1px solid var(--cizgi);border-radius:16px;overflow:hidden}
 .ur .foto{aspect-ratio:1;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .ur .foto img{width:100%;height:100%;object-fit:contain;cursor:zoom-in}
@@ -435,16 +450,43 @@ function haberCiz() {
       <div class="metin">${esc(h.metin)}</div></article>`).join('') || '<div class="kart bos">Henüz duyuru yok.</div>';
   if (H.length) localStorage.setItem('b2_haber_' + TOKEN.slice(0, 8), String(Math.max(...H.map(h => new Date(h.zaman).getTime()))));
 }
-// ---------- Ürünlerimiz (foto, gram, ölçü, taş özellikleri — taş ağırlığı yok) ----------
+// ---------- Ürünlerimiz (kod, ad, foto, kolye ucu gramı; tıklayınca ölçü/gram tablosu, ürün ölçüsü, taş ölçüleri — taş ağırlığı yok) ----------
+const grF = g => Number(g).toLocaleString('tr-TR', { maximumFractionDigits: 3 });
+const ayarAd = a => a === '925' ? '925 Gümüş' : String(a).replace(/K$/i, '') + 'K';
+function tipAd(t) {
+  t = String(t || '');
+  if (/pendant/i.test(t)) return 'Kolye ucu';
+  const d = t.indexOf(' - ');
+  return d === -1 ? t : (/^Kolye/i.test(t) ? t.slice(d + 3) + ' zincirli' : t.slice(d + 3) + ' ' + t.slice(0, d).toLocaleLowerCase('tr-TR'));
+}
+function tipSira(t) {
+  t = String(t || '');
+  if (/pendant/i.test(t)) return -1;
+  const m = t.match(/([\d.]+)\s*inç/i); return m ? parseFloat(m[1]) : 999;
+}
+function urKartAc(el) { el.classList.toggle('acik'); }
 function urunCiz() {
   const U = V.urunler || [];
   $('icerik').innerHTML = U.length ? `<div class="urunler">${U.map(u => {
+      const G = (u.gramlar || []).filter(g => g.gram);
+      const ayarlar = [...new Set(G.map(g => String(g.ayar)))].sort((a, b) => (parseFloat(a) || 0) - (parseFloat(b) || 0));
+      // kapalıyken: her ayar için kolye ucu (yoksa ilk varyant) gramı
+      const ozet = ayarlar.map(a => {
+        const L = G.filter(g => String(g.ayar) === a).sort((x, y) => tipSira(x.tip) - tipSira(y.tip));
+        const p = L.find(g => /pendant/i.test(g.tip || '')) || L[0];
+        return p ? `<div class="g"><small>${esc(ayarAd(a))} ${esc(tipAd(p.tip) || '')}</small><b>${grF(p.gram)} gr</b></div>` : '';
+      }).join('');
+      // açıkken: ölçü × ayar tablosu
+      const tipler = [...new Set(G.map(g => g.tip || ''))].sort((x, y) => tipSira(x) - tipSira(y) || x.localeCompare(y, 'tr'));
+      const tablo = tipler.length ? `<table><tr><th>Ölçü</th>${ayarlar.map(a => `<th class="s">${esc(ayarAd(a))}</th>`).join('')}</tr>
+        ${tipler.map(t => `<tr><td>${esc(tipAd(t) || '—')}</td>${ayarlar.map(a => { const g = G.find(x => String(x.ayar) === a && (x.tip || '') === t); return `<td class="s">${g ? grF(g.gram) + ' gr' : '—'}</td>`; }).join('')}</tr>`).join('')}</table>` : '';
       const o = u.olcu || {}, y = o.yukseklik || o.boy;
       const olcu = [o.en ? 'En ' + o.en + ' mm' : '', y ? 'Boy ' + y + ' mm' : '', o.kalinlik ? 'Kalınlık ' + o.kalinlik + ' mm' : ''].filter(Boolean).join(' · ');
-      return `<div class="ur"><div class="foto">${u.foto ? `<img src="${esc(u.foto)}" alt="" loading="lazy" onclick="buyut(this.src)">` : '💍'}</div>
-        <div class="ic"><div class="gr">${(u.gramlar || []).filter(g => g.gram).map(g => `<span>${esc(g.ayar)} · ${Number(g.gram).toLocaleString('tr-TR')} gr</span>`).join('') || '<span>Gram bilgisi yok</span>'}</div>
-        ${olcu ? `<div class="olcu">📏 ${esc(olcu)}</div>` : ''}
-        ${u.tas ? (u.tas.tassiz ? '<div class="olcu">💎 Taşsız</div>' : u.tas.olculer ? `<div class="olcu">💎 Taş: ${esc(u.tas.olculer)}</div>` : '') : ''}</div></div>`; }).join('')}</div>`
+      const tas = u.tas ? (u.tas.tassiz ? '💎 Taşsız' : u.tas.olculer ? '💎 Taş ölçüleri: ' + u.tas.olculer : '') : '';
+      return `<div class="ur" onclick="urKartAc(this)" title="Ölçü ve gramları görmek için tıklayın"><div class="foto">${u.foto ? `<img src="${esc(u.foto)}" alt="" loading="lazy" onclick="event.stopPropagation();buyut(this.src)">` : '💍'}</div>
+        <div class="ic">${u.kod ? `<div class="ukod">${esc(u.kod)}</div>` : ''}${u.ad ? `<div class="uad">${esc(u.ad)}</div>` : ''}
+          <div class="ucu">${ozet || '<div class="g"><small>Gram</small><b>—</b></div>'}${tipler.length > 1 || olcu || tas ? '<span class="ok">▾</span>' : ''}</div>
+          <div class="detay">${tablo}${olcu ? `<div class="olcu">📏 ${esc(olcu)}</div>` : ''}${tas ? `<div class="olcu">${esc(tas)}</div>` : ''}</div></div></div>`; }).join('')}</div>`
     : '<div class="kart bos">Size tanımlı ürün henüz yok.</div>';
 }
 // ---------- Başlat ----------
