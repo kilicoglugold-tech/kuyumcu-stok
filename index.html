@@ -1,9 +1,16 @@
-<!-- SURUM-V209-OTO-FATURA-ESSOS --><!DOCTYPE html>
+<!-- SURUM-V210-BILDIRIM-UYGULAMA --><!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kuyumcu Stok Sistemi</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kılıçoğlu">
+<meta name="theme-color" content="#0B0A09">
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAVa0lEQVR42u16eZRdVZX3b59z7huqXtWrOQOVgaQgoYokQCEECKlEMY0hDKL3ySQgLYkNgtIa7Ub01hMcaAQCJmiC3XSjoLzXKPDhJzSRSoKASEpIhVTmOakhVZUa33TvPWd/f1RVCBgyKLLW932113rrrXffWWcPZw+/vc8FRmiERmiERmiERmiERuj/T6KPkpkDiHoHqAcEVgE1FWC7GpyssckuPzAoy5wKRn2SKQ7z/5SlHQfiRNYzfzSHoz4KJokEZCwGfc3ZwUkLF4y/evOe1Km723O6vCiUvmhG2S9VJK+2siIyTXt+Wp5UnevZ1fwEUcO6hA0ZS0L/PWUTH8XJx2LQidvHzaoeF3l1d3v2jMqK0PVg84UxoyLRqVPK/ztaNubjrsGC6Enh2/3e9hkm1/XMuiVT74glodn5+8p4JA+ghA2xoRo8/CAeBydsCNiADXvwoZ00RINr2HEGhaxpHnTbDdUMxJGssSkWSxp+fubFr63rfnZfhxvYsi87qbTQerFqQnTg0tmTZyrpjo6OGvWpnk7xy2xHz+mdrTv7x5QGJ+ayeODpO8Yxxfc+9K4RnPfyqAeAOA/JQZywBQAkkRwU0R7MI/X1g+FU0wyykzCEd3X7u8fZfdeNyp8xqeCRgZQOvrmx158wJi80pTL0n8UlJWeNHx09l9xMv1VZHdq/t6WfUq2PS9bXFETD0f0dKX9/S29xfy53+9UPtW38KDyAALBzebSIGZ8WkioVxEuVo4NeyJILRhUH2qMRtXtMWXhaJqvH51z/sdO+sqlxT2Jm2MuVXjJq8pQav6eVTdeuxkC0tHXLzs4C8rHt+3/8Y1vj73qbIkF5T9CSfRNHBQM1k6IFW1tNwJI0TUuhCUTMpicUynPHRNX8THBUZnJlSUSKta/2tB7sZHbE+p/8/syxZZGMZdKTPQqV5500dUZXZ0ej296xavKilXveub+6JBDEP+flKSuVcde0dbnlXT36pN60v6m1O7fe980luay2yDfP3vNi/2YGiAB+T3zZNiR0nquZLnF9rrGCdEYmZ1aAEDAGZUKIu33NM0hQiDyzmxnUh6CE8XusYPA3OtV/ANpcY3xdXxQJXt81kDkncUsd/erN7P2hoHpISVQ0704VHezLfqwsqtpJUKkgVOTlWeXKCrals3oGqUBFIXomCHCLLiy/ZfYPtnWsvvu5KQr6IiJ+hIArOZeapIRIuKnMDrYQZAahDwNSiG4Cj/c1OUrQOYKQZmNuiwTpn1yXAyC6mUMqjUHl/8IDOJmEAVrTAD777cuin3Y9jA0quVISnUaScky8VTM9cvKiplcBAF8HgNUDAFYCL2LtQmysmju7j1lfT4LSitS23754oLauDo1Lf9/7LzfPjogD3bnFB7q96JQJxh/Imq6IoJJM1uf+geyO3s7UlZMri5BKZda2bFs//8yv/KHjvxefdkrO04VCyn5mlkJaOziT+lng/CWthyS/CQCaXQD373yserQUuNMwjWegQAjq9jx+Qyka06u6pz+YROZoSZCHQ+Hu53p/AwCPLRwzlQhPszFlBOwQFnZxAhIbcAisMIOwqk7S3NVe9uLAWx7jQjB2ktDLPXDizgunnzxloOnpFWsGvnHz7IjV3pX96oTR7sSiCK3Pt6y6DGjXpi37wlXlqqClI/2n4nFF80+NPdO15Ibxn+g+mCkrnhC8Lef6LwtBb1pSbq9Y1NjKyxdaWLjCx+BxDiXjOoWJ6Ny4vkMJ4vNBbATRN772y85fHaYgHZ4Ej1Riho0Apw7qCytaN/kw1zDECiVJkW/iFIMGnHeTB4Fp7mqfHUeErly5MatpSSio3P6Ut6q31z3bUuBrP3PWrQ0/qi17dM3AHVvbcj9r6cxcEJR6O0jSQH9f4559nXPaerJv/3lL2/zoJ5/pcq6ouG6gP1NkBcUFvq/fCkjZqz392+Cn/+dJdiBo0QqPCMMVAA1OnaL4ar9lV/cNQYtmacb/EqAbr//J/scTNuS7or6r/NFwAANAfDX8hA151YP7142m4N2e5m0BKT7W/h8151M8bhqcuvd6UP2gN+SHrNF7W/queHNj+6kZVxe1dA7sCyrx6eKANR8A3flU+829KZ1sP9A92ffN1pdffjvSN5Br2dylP3nlDzd1fePiksqs639bKtmhJEmjMRGEeUyYxgyqf7+wDsScmtXc+sj0CilEzNUmEwjR/Zf/aPcLDQ7UYWCKTxgIxZLQDQ7U6fFmN2Thfp/Zyvjii7y81pobX+0fDlSI4iYZg8i77PnVT/xu0xo2VGa0XhVQcp7WnJWSNgJgTtiyrCN6rW/0mv6BgVc7unq272vPfurrK7Z0Og6E13Owi0HrlaKr2PBWZYkBz9PuqKtWLiEC18ffqwjFYSgGPcDmc1qbSZaQT8xcvK15UEb4fzMSnBuHzw7E+lGb32LgFQHMbRpI/eIPd1fNozhMImEPuxiSQ3EWCFpNzBjbn/PWKCV7haS0MpwdXnP2ikZv0qK361vbeuoXTFSL/+vNdFvChozHYfwiGGL0WEJkelL+GkuKkK95l2EQOxDDbjxs/FecSePX3jv1YSL+EhgHwtI8wwxCS+MxYfRxAyEeWtv2+PS8TFrfMpA2tu9zeTrF9qz45rWJhC1jsaQehr/xOMwD14z9UmlRaIlSEpmsdjQyP164vDVDBH5/Mhr+zQDVOyDz55JPlETDP6ksz5tYWBhO/EO86RrHgaiPgwlgZhAR0OBU5weV/1woJE4pLlBPq4BaNu6mt7cO/c8fWi8wLOyY65tSk7604T4iftLX5gWGVgBwuPL19eDmZefPu+DMk+aURkM/7+rNLGnrStmNjVlrGLYeOsXBru/Q73oHFI/DWEp9jg2alBL3hJQINS097/aaGpto2FiD+7AfNEEGv02gX/SkcveNu+ntrYkE5PEof8LNEA3FLy+vtaDlNs8zYRXOu3134sof9jT8YxUA2LAVEZhJTNaag56nX7CEWCuIgkUVdA4AJOzD88agIofCOQ7zlbpokTaYCsIGz9cNPnMrgWtisaRmZxDEcMMNodbnrl1cFil6kA0qDXNHRaSwu8GpU7HY8XeQJ95pxZKGFjV6FOK1QslfS0lvub4WhgNTEglbZsfu4KGNq6Wi7pzms6QS39Vs9hC4bbCP+cDTYQYoU5DnMpsNSorLPc1fFqB9YDFlT2JmGPVgZiAbLKkEySgxdkPyU4BZedKixvSc+tUn1D6fsAGGXfX0Lze3nXfn5uekUvlhC7UqEArFYkldi9pBTQgzgpbcmst4rxPRXmZSGpgGAM3NR849zlCCy89mJzPRaCGwjw2aQ2H5MhNOl14w/xDuCOZbBHOKtOS0WXdt+3XtN7Y0HW/cfyjzgEQCkh0IIrzKoCpivTj10o2X06IVHifsgCVpazrjXVlQEDjN9zUrJVaB1MuOAzEIuf+S4nEYBqjQUzsFiUcNI58EZTIZ/U0CtoctK48IfODXV5zK2f7vMfjjQoh1yxdCNTh16kSV/5sMEItBUxzmrK82vpTOuZdDyHYv1f1vbctOn06xpAsyPzfAGCKaB6ANzGqciXbHjzHrqwcovrpjgIijxpi9IKoBMJvZPFMSW7ln7UJYKtv3IGBOBlm3VC9aU79oBbwTdf2/2QDDM7u3Hzr7zABTkbACLzMjKwOBmenfXnqBYFFDjC3MyGONH2vDMzqsrqohV//A8hsH2LYhCbjMdc3jQYsOam3apKRQ3zPzZ1fNOneOYVPAoDe05+9f95PZc/mvPP2/2gDMoGTMFg3OhKJczr/DSBU3bnYayUBChcNz4PnLWcgzQNBKiGUs8VklqVX2FW4fyvR8lBEaJZPQBngpGJRf9DW/KIg2aR9VMPxtEcj7AZF4FoArJb4F7d31B7NvBjsQh2H+jyAEkkk90KfzLUuWQHuPUqBgmZ/qhiHxMpP4adUXV92sPXO/MRwKKnpDa+5xI70fs22Iox1VPA6z+KLSsTA8EQbPgkUxBD/39NOv3xBQ8mEI+qnxciXQ5qlgOO8HzKYfSo2lOMxRqsuHZ4ChxMdr7526oKwsvIxY54Kh4GdMtne+CgR9AHXEumTL8gvnSUlfJEn9vsYCIbBAGzpvGOwcdXQu/CkafJGQdJPneWlB8hOXXnHuF4zhfGa+WCjLaDZnZjKZ24S0lBB845/vnXJnPA5zouP3E5vVA0RxmD33V4aVonopxJ96eqPXGlCfYb4kOuHCnypBTxrGJSBcZwXEH1NZn4TAPK3RFA6YFckkdP0HhMBwFbjvf3obiPE8QBMNaI6UlFSC5npa3yik2lYy5dTvShWYEslXY0iprwnhxUF0+7ZHptXG4zAnEgon5gEMJBK21KI0KAU2+b45L7+g9xXf808Vysr1t731OTb+xUz0lGHxz1nXTMsPyst8n1ulRHU6a0YdC2bUO6A75hWWKEGV2uhQ0BIR3zO3up5/n1DWvxnfG9+1afO1IBqdy2nPeO6vfF/+QAha53kmyA6Ebf+dPIAIHIsl9cl3rOsxBtsEsTCGx4IoTcbEC0zqF9Etr91RcMXvHggFaAYRhZmQERKPa4MSEtb5AJC0j8zXGeoDkEOJMXQRQD8HaI9mI/PyAzO6t3W8Hr1q1TW51EDCNfJfXE9vZ8ZoQcJiRpeW3DTcGn/oBuChVnT/YzOu3fvotIeJcKrW5kWl1AtG+35kVtEauuz5dD2AnY/VhVzPfEIQlfueDo8qtJ7TGgeUpPBxCSWEx+CCnM//fuih5gVUESxlBq1oacwWzfrRdu1mW5RSO4zxnwAjFRJiyf7/mP6vux+ZVswA8XF0u8dlgIQNiXrQltKaaVrjNs18JhEMXPMsiGq19jdgA1TCtuUc1ImTv7A6C/AegEmSsNp6/YVCcNYYbjxaLzBcHjtNTzsRNYYU3QrwKEHCAqi9Mj3QDgJqamxiZiKSrxttznB9WguBrdpwDTM+owVsOKDG5bXqQzGAnYShOAxD9hE4LxC0FvqeeYXC1r2+67qczX6fTo97G6qTPKemggHAaDNOCMrPZnLfliR2CUEuGfQfO8uAdgE+iPukQLq3231YKryjmWswrlwQwLadNPVENP6ziRc9L/dEMKCWM7hAEGJEdABicGB79qJG72+6HCUABqBnF0+J/D7Pn+bp3DwSwc3ZjPed/LDan3G9kmz/wD9O/WZTJzsQFIep5yQRAOO7DxjDp4XzA/X9uewkIvqvnHIPHAsIAeCKCjA88QuSdEu0wJrKjHzteg7NfyGXsG1JlNQMoMa25Y7XkreeNO2Uxy2yyojwfSLud3N+7ev3nLqvvTez7vL79rYe3sSdkAc8NQhJGSYz22i+E0RVYBJCEATRHgEsm3PPjvXOkPLDidIwKCCVBJtOIvFJ30AHLGx44PmBziEYzEcrtckkdMCiN3yf+wJSnAXDEcsSPexAxJJJM6yQXZ3kWBIuwPdKhXcI1AWDIBEVMZkbLBL/RAB/UNI9lgEoloRZvrA46mr+OhH3pbL+UmXh12CUVn35nYdn3rXlWR4afx1SIGFLIrAHeZUQspiIrzXsP+h5eHLxPxRMOR6wYlcjoH1+0vf5oFbyEiZ+g0l+FfUOmN87DGWALvjOtreqv9K8DIJ7GegeyPA3NbDHM3zFE7eOPS+WhP4gnuIomFwCYItC3/J8DhTmi6VBS/yr6/K1IPabHplWzA4EPsidiQMghDyP51pSLTCGN5JUpceutODxJ42yfGM6LUnlXs6/jo0oloBFFDfvb3oI4AanTjU4dQqMYgYm5IVoRUDibdczT2mDR4duiI8/BBI2JFYB3//82FJf41xB5o2sx1MAyhCghJSPTr9lffeRYmvVhgPEjiOY6ZL8kHox7eqtQopzjeFeIQaHmfVHb4aEFrrQAD0kaJz29dhI2HqIiWb3P/nxUYmELd//9sgcrDZz46t9YrGMiA6CkHY9jLeUOOAbDv348xXnxWIQy2thHZcBYkno+Gr4VdmWHsCkpZAX+B7nEThDhN2C2AeAZM1f1FmaG1/tUzxuhISbcfU5lkTOGNMkBXW7LkWIwLFjACHX9QNkuB9Ee0iKDWnXnQOAej3yh4ev7xsi8KD7iBwJ6tLGHJTExIw6KWA0IZVMQi9qhHfUKuAAotkGVWWicwRR9Q4hioqZLMMspRLjjYElJC89OKA3swNBMWgGCAwkk7aIxZK6Nzn3fCGtsw4czP3Rc/VN4YDVf7DPLSZBTZEwTfquXTrlO8muzcPTY6JBrxjyZ867rLSgDzTPAFsBPouYR7PBpYZNQ36evLI/cVEKyeKn2Klm1Md5OPEyQCj1Wloy4e8JYCFInAKwIFDW9/SN37m0eKsGp9OhSKKwel9uOG+J916wwFTnTbCIcBOYP2eY5klJEd+YpcVleT8EocX39M7Tv9w8cMjqGFQiFktqXl5rwdefYqb5ICpmYLthPltKelAbDvs+Xx0keaE9dAEyHM/Dd3wEcEE0WEWMq8GYBR/3SiVLtGFfStHLoDlgc8Xe3r1Rig/mg0N7AEyxZnfs9Y17fcPdAYXHUh7drZkHSIhaJr6OwddEMn2nx+Mw9lDDpA5HILdfjKDX1fs1Ap0D4Hki5BtjfnXd0vaXV8XzPlmYL6q0SqWHMioDwKbldWWCEDrlY3MGujb+4fPkZgoCYVEqCDXMaCdBzTAcIaAs57FXmK+mX1188pXf/VnghQOtXGZ81eHDqyiPhNv7M97EHa39N7udZr+lqJwsigrQNmaeTqBZRCgnNom8oLqT//y9e3et+5OX8w4WT134yk5mUDIJQQTdtISKPIO6dG7PvUJXXs/s3SEE+rXGfAO6/Vvzi+76XrJnDwOkDk1j4zB3qugCgOcDeE0IbmctsoC4/pe3jTtPaw4Q8PiuXbv9wSTmEBDnrHZHh/IL56WzqTOC0ZIdXsfuAxLiQV9zj2XJcb7WikGLCbxSCH4lndHjS09WM/Mp/PFIILtlb1//U0UFoVmlJeIU7qYJ2ZxpCkq4BsIzhr+e8/xVgUD4R27O12TJXj9naqVS2Wyua6kqznsr3XpwI4CdyaQtNmxIMgAoid/4vrlsdOH4L3X2+TMliUYYCgBYyeBzWPAix8Fd9P5kfKTm4fHrRuUnbimPHG0NsyMOvrQwSnR8N20NTp3avrw2evjyd5ZWR167vzL8QVdyf/H8nVsiOxtuCB2Nz/++rSr489tKCv+aK0FK2JCHM3cciCOBifeXJE7YkhO2TAx9H87MtiGPsAe9X+GhgQa9O4If3OvQ57D/jvRC5WF74Bi8j/cu5MN/s/MIJ0sndFl7/Pw+0teBR2iERmiERmiERmiERuj/Fvo/ssz2M6sHOYQAAAAASUVORK5CYII=">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
 <style>
@@ -7869,6 +7876,24 @@ async function showMainApp() {
     bozAlarmYukle().then(bozAlarmBaslat);
   }
   if (typeof yedekHatirlatmaKontrol === 'function') yedekHatirlatmaKontrol();
+  // Bildirime tıklayıp gelindiyse ilgili sayfayı aç (?sayfa=platformlar)
+  try { const q = new URLSearchParams(location.search); if (q.get('sayfa')) { bildirimHedefAc(location.href); history.replaceState(null, '', location.pathname); } } catch (e) {}
+}
+// Bildirime tıklanınca: ilgili sayfa, mağaza ve (ödemede) onay ekranı — kuru oradan girip onaylarsınız
+async function bildirimHedefAc(adres) {
+  let q; try { q = new URL(adres, location.href).searchParams; } catch (e) { return; }
+  const sy = q.get('sayfa'), pl = q.get('plat'), b2 = q.get('b2');
+  if (!sy || !document.getElementById('page-' + sy)) return;
+  showPage(sy);
+  if (sy === 'platformlar' && pl && /^[a-z0-9_]+$/.test(pl)) {
+    await new Promise(r => setTimeout(r, 400));
+    const btn = document.querySelector(`[onclick*="secPlatformAll('${pl}'"]`);
+    if (btn) btn.click();
+    if (b2 === 'odeme' && typeof menuAdminMi === 'function' && menuAdminMi() && window.b2Ac) {
+      await new Promise(r => setTimeout(r, 600));
+      await window.b2Ac(); if (window.b2Sekme) await window.b2Sekme('odeme');
+    }
+  }
 }
 
 function checkOtomatikGiris() {
@@ -7977,7 +8002,7 @@ function applyRol() {
   userChip.style.cssText = 'font-size:12px;color:var(--text2);display:flex;align-items:center;gap:8px;';
   const kkAd = currentUser.ad_soyad || currentUser.kullanici_adi || '';
   const kkBas = String(kkAd).trim().split(/\s+/).slice(0, 2).map(x => x[0] || '').join('').toLocaleUpperCase('tr-TR');
-  userChip.innerHTML = `<span class="kk-avatar">${kkBas}</span><span class="kk-ad">${kkAd}</span><button class="kk-cikis" onclick="logout()">Çıkış</button>`;
+  userChip.innerHTML = `<span class="kk-avatar">${kkBas}</span><span class="kk-ad">${kkAd}</span><button class="kk-cikis" title="Telefon bildirimleri" onclick="bildirimPencere()" style="margin-right:4px">🔔</button><button class="kk-cikis" onclick="logout()">Çıkış</button>`;
   navRight.appendChild(userChip);
   menuAyarYukle();
   ozelMagazalarYukle();
@@ -13704,6 +13729,127 @@ async function ofTekrar(id) {
   try { await api('rpc/oto_fatura_tekrar', 'POST', { p_id: String(id) }); showToast('Sıraya alındı'); ofYukle(); } catch (e) { alert(e.message); }
 }
 
+// ===== 📱 TELEFON BİLDİRİMLERİ (Web Push; iPhone'da "Ana Ekrana Ekle" ile açılan uygulamada çalışır) =====
+const BD = { reg: null, abone: null, durum: null, vapid: null };
+const bdIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const bdUygulamaMi = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const bdDestek = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+function bdB64(s) { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+const bdB64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function bdKayit() {
+  if (!('serviceWorker' in navigator)) return null;
+  if (!BD.reg) { try { BD.reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; } catch (e) { BD.reg = null; } }
+  return BD.reg;
+}
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => { bdKayit(); });
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.tur === 'bildirim' && currentUser) bildirimHedefAc(e.data.url); });
+}
+function bildirimPencere() {
+  const m = vkModal('bdModal');
+  m.innerHTML = `<div class="modal-header"><div class="modal-title">📱 Telefon bildirimleri</div><button class="modal-close" onclick="vkModalKapat('bdModal')">×</button></div>
+    <div class="modal-body"><div style="font-size:12.5px;color:var(--text3);margin-bottom:12px">Bayiden yeni sipariş / fiş ya da ödeme bildirimi gelince telefonunuza bildirim düşer. Her cihaz için ayrı açılır.</div>
+    <div id="bdIcerik" style="font-size:13.5px">Yükleniyor…</div></div>`;
+  bildirimPanelYukle();
+}
+async function bildirimPanelYukle() {
+  const el = document.getElementById('bdIcerik'); if (!el) return;
+  try { BD.durum = await api('rpc/bildirim_durum', 'POST', {}); } catch (e) { BD.durum = null; }
+  try { const r = await api('genel_ayarlar?anahtar=eq.push_vapid_public&select=deger'); BD.vapid = r && r[0] ? r[0].deger : null; } catch (e) { BD.vapid = null; }
+  BD.abone = null;
+  if (bdDestek() && (location.protocol === 'https:' || location.hostname === 'localhost')) { const reg = await bdKayit(); if (reg) { try { BD.abone = await reg.pushManager.getSubscription(); } catch (e) {} } }
+  let kayitli = [];
+  try { kayitli = await api('push_abonelik?select=id,endpoint,cihaz,olaylar,zaman&order=zaman.desc') || []; } catch (e) {}
+  bdCiz(kayitli);
+}
+function bdCiz(kayitli) {
+  const el = document.getElementById('bdIcerik'); if (!el) return;
+  if (!BD.durum) { el.innerHTML = '<span style="color:var(--text3)">Kurulum için Supabase\'de <b>bildirim.sql</b> dosyasını çalıştırın.</span>'; return; }
+  const admin = isAdmin(), kurulu = BD.durum.kurulu && BD.vapid;
+  const buCihaz = BD.abone && kayitli.find(k => k.endpoint === BD.abone.endpoint);
+  let cihaz = '';
+  if (!kurulu) cihaz = `<div class="vk-not">Bildirimler henüz kurulmadı.${admin ? ' Aşağıdan <b>🔧 Bildirimleri kur</b> deyin.' : ' Yöneticinin kurması gerekiyor.'}</div>`;
+  else if (bdIos() && !bdUygulamaMi()) cihaz = `<div class="vk-not" style="line-height:1.6">📲 iPhone'da bildirim için önce uygulama olarak ekleyin:<br>1) Bu sayfayı <b>Safari</b>'de açın · 2) Alttaki <b>Paylaş</b> (□↑) düğmesi → <b>Ana Ekrana Ekle</b> · 3) Ana ekrandaki <b>Kılıçoğlu</b> simgesinden açıp giriş yapın · 4) Sağ üstteki <b>🔔</b> düğmesine basıp <b>Bildirimleri aç</b> deyin.</div>`;
+  else if (!bdDestek()) cihaz = '<div class="vk-not">Bu tarayıcı bildirimleri desteklemiyor. iPhone\'da iOS 16.4 ya da üstü gerekir.</div>';
+  else if (Notification.permission === 'denied') cihaz = '<div class="vk-not">Bu cihazda bildirim izni <b>kapatılmış</b>. iPhone: Ayarlar › Bildirimler › Kılıçoğlu › İzin Ver. Sonra sayfayı yenileyin.</div>';
+  else if (buCihaz) {
+    const o = buCihaz.olaylar || [];
+    cihaz = `<div><b style="color:var(--green)">✓ Bu cihazda açık</b> <span style="color:var(--text3)">· ${ftEsc(buCihaz.cihaz || '')}</span></div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;margin:10px 0"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="bdOlSiparis" ${o.includes('siparis') ? 'checked' : ''} onchange="bdOlaylarKaydet(${buCihaz.id})"> 🧾 Bayiden yeni sipariş / fiş</label>
+        <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="bdOlOdeme" ${o.includes('odeme') ? 'checked' : ''} onchange="bdOlaylarKaydet(${buCihaz.id})"> 💸 Ödeme bildirimi</label></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm btn-primary" onclick="bdDene()">🔔 Deneme bildirimi gönder</button><button class="btn btn-sm" onclick="bdKapat(${buCihaz.id})">Bu cihazda kapat</button></div>`;
+  } else cihaz = `<button class="btn btn-primary" onclick="bdAc()">🔔 Bu cihazda bildirimleri aç</button>`;
+  const digerleri = kayitli.filter(k => !buCihaz || k.id !== buCihaz.id);
+  el.innerHTML = cihaz
+    + (digerleri.length ? `<div style="margin-top:12px;color:var(--text3)">Diğer cihazlarınız: ${digerleri.map(k => `<span style="display:inline-flex;gap:4px;align-items:center;margin-right:10px">${ftEsc(k.cihaz || 'Cihaz')} <button class="btn btn-sm" style="padding:0 6px" title="Kaldır" onclick="bdSil(${k.id})">×</button></span>`).join('')}</div>` : '')
+    + (admin ? `<div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--border);display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="color:var(--text3)">Kurulum: ${kurulu ? '<b style="color:var(--green)">hazır</b>' : '<b style="color:#FBBF24">yapılmadı</b>'}${BD.durum.pg_net ? '' : ' · <b style="color:#F87171">Supabase\'de pg_net eklentisi kapalı</b> (Database › Extensions › pg_net)'}</span><span style="flex:1"></span><button class="btn btn-sm" onclick="bdKur(${kurulu ? 'true' : 'false'})">🔧 ${kurulu ? 'Anahtarları yenile' : 'Bildirimleri kur'}</button></div>` : '');
+}
+function bdCihazAd() {
+  const u = navigator.userAgent;
+  const c = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : 'Cihaz';
+  return c + ' · ' + (currentUser?.ad_soyad || currentUser?.kullanici_adi || '') + ' · ' + new Date().toLocaleDateString('tr-TR');
+}
+async function bdAc() {
+  try {
+    const izin = await Notification.requestPermission();
+    if (izin !== 'granted') { alert('Bildirim izni verilmedi.'); bildirimPanelYukle(); return; }
+    const reg = await bdKayit(); if (!reg) throw new Error('Servis çalışanı kurulamadı (sw.js GitHub\'a yüklendi mi?)');
+    let ab = await reg.pushManager.getSubscription();
+    if (!ab) ab = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bdB64(BD.vapid) });
+    const j = ab.toJSON();
+    try { await api('push_abonelik?endpoint=eq.' + encodeURIComponent(j.endpoint), 'DELETE'); } catch (e) {}
+    await api('push_abonelik', 'POST', { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, cihaz: bdCihazAd(), olaylar: ['siparis', 'odeme'] });
+    showToast('✓ Bildirimler bu cihazda açıldı'); await bildirimPanelYukle(); bdDene();
+  } catch (e) { alert('Açılamadı: ' + e.message); }
+}
+async function bdOlaylarKaydet(id) {
+  const o = []; if (document.getElementById('bdOlSiparis').checked) o.push('siparis'); if (document.getElementById('bdOlOdeme').checked) o.push('odeme');
+  try { await api('push_abonelik?id=eq.' + id, 'PATCH', { olaylar: o }); showToast('✓ Kaydedildi'); } catch (e) { alert(e.message); }
+}
+async function bdDene() {
+  try {
+    const reg = await bdKayit(), ab = reg && await reg.pushManager.getSubscription(); if (!ab) throw new Error('Bu cihazda abonelik yok');
+    const j = ab.toJSON(), ses = await ensureValidSession();
+    const r = await fetch(STL_URL + '/bildirim-dene', { method: 'POST', headers: { Authorization: 'Bearer ' + ses.access_token, 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }) });
+    let v = {}; try { v = await r.json(); } catch (_) {}
+    if (r.status === 404 || /Bilinmeyen/.test(v.hata || '')) throw new Error('Cloudflare Worker güncellenmemiş (yeni stl-worker.js kodunu yapıştırıp Deploy edin).');
+    if (!r.ok) throw new Error(v.hata || ('Gönderilemedi (' + (v.durum || r.status) + ')'));
+    showToast('🔔 Deneme bildirimi gönderildi');
+  } catch (e) { alert('Deneme gönderilemedi: ' + e.message); }
+}
+async function bdKapat(id) {
+  try { const reg = await bdKayit(), ab = reg && await reg.pushManager.getSubscription(); if (ab) await ab.unsubscribe(); } catch (e) {}
+  try { await api('push_abonelik?id=eq.' + id, 'DELETE'); } catch (e) {}
+  showToast('Bu cihazda bildirimler kapatıldı'); bildirimPanelYukle();
+}
+async function bdSil(id) { if (!confirm('Bu cihaz bildirim listesinden kaldırılsın mı?')) return; try { await api('push_abonelik?id=eq.' + id, 'DELETE'); bildirimPanelYukle(); } catch (e) { alert(e.message); } }
+async function bdKur(varMi) {
+  if (!isAdmin()) return;
+  if (varMi && !confirm('Anahtarlar yenilenirse tüm cihazlarda bildirimleri yeniden açmak ve Cloudflare\'deki iki Secret\'ı değiştirmek gerekir. Devam edilsin mi?')) return;
+  try {
+    const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    const jwk = await crypto.subtle.exportKey('jwk', kp.privateKey);
+    const acik = bdB64u(await crypto.subtle.exportKey('raw', kp.publicKey));
+    const b = new Uint8Array(36); crypto.getRandomValues(b);
+    const sir = btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    await api('rpc/bildirim_kur', 'POST', { p_worker_url: STL_URL, p_sir: sir });
+    const r = await api('genel_ayarlar?anahtar=eq.push_vapid_public&select=anahtar');
+    if (r && r.length) await api('genel_ayarlar?anahtar=eq.push_vapid_public', 'PATCH', { deger: acik });
+    else await api('genel_ayarlar', 'POST', { anahtar: 'push_vapid_public', deger: acik });
+    if (varMi) { try { const k = await api('push_abonelik?select=id') || []; for (const x of k) await api('push_abonelik?id=eq.' + x.id, 'DELETE'); } catch (e) {} }
+    const ozel = JSON.stringify({ kty: 'EC', crv: 'P-256', d: jwk.d, x: jwk.x, y: jwk.y });
+    const m = vkModal('bdKurModal');
+    m.innerHTML = `<div class="modal-header"><div class="modal-title">🔧 Bildirim anahtarları</div><button class="modal-close" onclick="vkModalKapat('bdKurModal')">×</button></div>
+      <div class="modal-body" style="font-size:14px;line-height:1.55">
+        <p>Bu iki değer <b>sadece şimdi</b> gösterilir. Cloudflare › Workers › <b>kilicoglu-stl</b> › <b>Settings › Variables and Secrets</b> › <b>Add</b> → Type: <b>Secret</b> olarak ekleyip <b>Deploy</b> deyin:</p>
+        <div style="margin:8px 0 4px"><code>BILDIRIM_SIRRI</code></div>
+        <div style="display:flex;gap:8px"><input class="form-control" id="bdSir1" readonly value="${sir}" style="font-family:monospace"><button class="btn btn-primary" onclick="navigator.clipboard.writeText(document.getElementById('bdSir1').value).then(()=>showToast('✓ Kopyalandı'))">Kopyala</button></div>
+        <div style="margin:12px 0 4px"><code>VAPID_PRIVATE</code></div>
+        <div style="display:flex;gap:8px"><input class="form-control" id="bdSir2" readonly value='${ozel}' style="font-family:monospace"><button class="btn btn-primary" onclick="navigator.clipboard.writeText(document.getElementById('bdSir2').value).then(()=>showToast('✓ Kopyalandı'))">Kopyala</button></div>
+        <p style="margin-top:12px;color:var(--text3)">Sonra her telefonda: uygulamayı açın › sağ üstteki <b>🔔</b> › <b>Bu cihazda bildirimleri aç</b>.</p></div>`;
+  } catch (e) { alert('Kurulamadı: ' + e.message); }
+}
+
 async function faturaInit() {
   ofYukle();
   if (!ftEl('ftTarih').value) ftEl('ftTarih').value = bugunTarihStr();
@@ -13721,7 +13867,10 @@ async function ftSirketDegisti() {
     const g = ftGiris[s] || (ftGiris[s] = await ftIstek({ islem: 'giris', sirket: s }));
     rozet.className = 'ft-mod ' + (g.canli ? 'canli' : 'test');
     rozet.textContent = g.canli ? '● CANLI — gerçek fatura' : '● TEST — gerçek fatura kesilmez';
-    el.innerHTML = 'Satıcı: <b>' + ftEsc(g.satici.unvan || '') + '</b> · VKN ' + ftEsc(g.satici.vkn_tckn || '') + (g.seri ? ' · Seri ' + ftEsc(g.seri) : '');
+    el.innerHTML = 'Satıcı: <b>' + ftEsc(g.satici.unvan || '') + '</b> · VKN ' + ftEsc(g.satici.vkn_tckn || '') + (g.seri ? ' · Seri ' + ftEsc(g.seri) : '')
+      + (g.satici.adres || g.satici.il ? ' · ' + ftEsc([g.satici.adres, g.satici.ilce, g.satici.il].filter(Boolean).join(' ')) : '')
+      + (g.satici.eksik && g.satici.eksik.length ? ' <b style="color:#F87171">· ⚠️ Uyumsoft firma bilgilerinde eksik: ' + ftEsc(g.satici.eksik.join(', ')) + ' — portaldan tamamlayın</b>' : '')
+      + (g.satici.unvan_tamamlandi ? ' <span style="color:#FBBF24">· (Uyumsoft\'ta ad tek kelime; faturaya ad-soyad olarak yazılıyor)</span>' : '');
   } catch (e) { delete ftGiris[s]; el.innerHTML = '<span style="color:#F87171">⚠️ ' + ftEsc(e.message) + '</span>'; rozet.className = 'ft-mod'; rozet.textContent = ''; }
 }
 function ftKaynakDegisti() {
