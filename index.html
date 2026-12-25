@@ -1,4 +1,4 @@
-<!-- SURUM-V210-BILDIRIM-UYGULAMA --><!DOCTYPE html>
+<!-- SURUM-V211-HIZLI-FATURA --><!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -8730,10 +8730,10 @@ function renderPlatTablo() {
       ${isEssosA ? `
         <td style="max-width:140px;"><span style="font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;max-width:100px;vertical-align:middle;">${(s.adres||'').slice(0,28)}${(s.adres||'').length>28?'…':''}</span>${s.adres ? ` <button onclick="navigator.clipboard.writeText(this.dataset.v);this.textContent='✓';setTimeout(()=>this.textContent='📋',1500)" data-v="${(s.adres||'').replace(/"/g,'')}" style="background:none;border:none;cursor:pointer;font-size:12px;padding:0 2px;vertical-align:middle;">📋</button>` : ''}</td>
         <td style="font-size:12px;white-space:nowrap;">${(() => { const k = s.fatura_kur || platToolbarKur; if (!k) return "—"; const tl = fmtPara((parseFloat(s.satis_fiyati_usd)||0) * k); const v = Math.round((parseFloat(s.satis_fiyati_usd)||0)*k); return "₺" + tl + " <button onclick=\"navigator.clipboard.writeText(this.dataset.v);this.textContent=\x27✓\x27;setTimeout(()=>this.textContent=\x27📋\x27,1500)\" data-v=\"" + v + "\" style=\"background:none;border:none;cursor:pointer;font-size:11px;padding:0 2px;vertical-align:middle;\">📋</button>"; })()}</td>
-        <td><input type="checkbox" ${s.fatura_kesildi ? 'checked' : ''} onchange="platFaturaKesil('${s.id}',this.checked)" style="width:16px;height:16px;cursor:pointer;accent-color:var(--gold);"></td>
+        <td style="white-space:nowrap"><input type="checkbox" ${s.fatura_kesildi ? 'checked' : ''} onchange="platFaturaKesil('${s.id}',this.checked)" style="width:16px;height:16px;cursor:pointer;accent-color:var(--gold);vertical-align:middle">${s.oto_fatura_durum === 'kesildi' ? `<span title="Otomatik kesildi${s.fatura_no ? ': ' + s.fatura_no : ''}" style="margin-left:4px;font-size:11px;font-weight:700;color:var(--green);vertical-align:middle">🤖 oto</span>` : s.fatura_no ? `<span title="Fatura: ${s.fatura_no}" style="margin-left:4px;font-size:11px;color:var(--text3);vertical-align:middle">${s.fatura_no.slice(-6)}</span>` : ''}</td>
       ` : ''}
       <td>
-        ${platEssosGibi(aktifPlatform) ? `<button class="btn btn-sm ft-siparis-btn" title="${s.fatura_no ? 'Fatura: ' + s.fatura_no : s.oto_fatura_durum === 'hata' ? 'Otomatik fatura hatası: ' + gelenEsc(s.oto_fatura_hata || '') + ' — Fatura sayfasından bakın' : 'Bu siparişe fatura kes'}" onclick="ftSiparistenAc(platSiparisler.find(x => x.id === '${s.id}'), 'essos', '${(ozelMagazaBul(aktifPlatform) || {}).sirket || ''}')">${s.fatura_no ? '🧾✓' : s.oto_fatura_durum === 'hata' || s.oto_fatura_durum === 'kesiliyor' ? '🧾⚠️' : '🧾'}</button>` : ''}
+        ${platEssosGibi(aktifPlatform) ? `<button class="btn btn-sm ft-siparis-btn" title="${s.fatura_no ? 'Fatura: ' + s.fatura_no : s.oto_fatura_durum === 'hata' ? 'Otomatik fatura hatası: ' + gelenEsc(s.oto_fatura_hata || '') + ' — Fatura sayfasından bakın' : 'Bu siparişe fatura kes'}" onclick="ftHizliAc('${s.id}', '${(ozelMagazaBul(aktifPlatform) || {}).sirket || 'furkan'}')">${s.fatura_no ? '🧾✓' : s.oto_fatura_durum === 'hata' || s.oto_fatura_durum === 'kesiliyor' ? '🧾⚠️' : '🧾'}</button>` : ''}
         <button class="btn btn-sm" onclick="editPlatSiparis('${s.id}')" style="margin-right:4px">Düz</button>
         <button class="btn btn-sm btn-danger" onclick="deletePlatSiparis('${s.id}')">Sil</button>
       </td>
@@ -14104,6 +14104,101 @@ async function ftDurum(id) {
     alert((f.numara || '') + '\nDurum: ' + ad + (d.Message ? '\n' + d.Message : ''));
   } catch (e) { alert('Durum alınamadı: ' + e.message); }
 }
+// Essos faturasının açıklaması: sevkiyat bilgileri + satış dolar tutarı (ör. "280 USD")
+function ftEssosNotlar(s) {
+  const L = String(s.adres || '').split('\n').map(x => x.trim()).filter(x => x && !/^[\d.,]+\s*USD$/i.test(x))
+    .map(x => x.replace(/^Sevkiyat Bilgileri\s*:/i, 'SEVKIYAT BILGILERI :').toLocaleUpperCase('en-US'));
+  const usd = parseFloat(s.satis_fiyati_usd) || 0;
+  if (usd > 0) L.push((Math.round(usd * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' USD');
+  return L.slice(0, 20);
+}
+function ftHesapDeger(toplam, has, ayar, isc) {
+  const milyem = FT_MILYEM[ayar] || 0.585;
+  const birimAltin = Math.round(has * milyem * 1000) / 1000;
+  const gram = toplam && birimAltin ? Math.round(toplam / (birimAltin + isc * 1.2) * 1000) / 1000 : 0;
+  const iscT = ftR2(gram * isc), iscK = ftR2(iscT * 0.20), altin = ftR2(toplam - iscT - iscK);
+  const birim = gram ? Math.round(altin / gram * 1e6) / 1e6 : 0;
+  return { ayar, milyem, has, birimAltin, gram, isc, toplam, iscT, iscK, altin, birim };
+}
+const ftAyarBul = a => /22/.test(a || '') ? '22' : /24/.test(a || '') ? '24' : /18/.test(a || '') ? '18' : /10/.test(a || '') ? '10' : '14';
+// ⚡ Platformlar'dan hızlı fatura (Essos → ETSY IRELAND UC): sayfa değiştirmeden pencerede kes
+let ftHz = null;
+async function ftHizliAc(sid, sirket) {
+  const s = (platSiparisler || []).find(x => String(x.id) === String(sid)); if (!s) return;
+  sirket = sirket || 'furkan';
+  if (s.fatura_no) { if (!confirm('Bu siparişin faturası zaten kesilmiş: ' + s.fatura_no + '\n\nYine de yeni fatura kesmek için Fatura sayfası açılsın mı?')) return; ftSiparistenAc(s, 'essos', sirket); return; }
+  let ov = document.getElementById('ftHizliModal');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'ftHizliModal'; ov.className = 'modal-overlay'; ov.innerHTML = '<div class="modal" style="max-width:640px"></div>'; ov.addEventListener('click', e => { if (e.target === ov) ov.classList.remove('open'); }); document.body.appendChild(ov); }
+  ov.classList.add('open');
+  const m = ov.querySelector('.modal');
+  m.innerHTML = '<div class="modal-body"><div class="hk-bos">Uyumsoft\'a bağlanılıyor…</div></div>';
+  const kur = parseFloat(s.fatura_kur) || (typeof platToolbarKur !== 'undefined' ? parseFloat(platToolbarKur) : 0) || 0;
+  ftHz = { s, sirket, kur, toplam: parseFloat(s.fatura_tl) || Math.round((parseFloat(s.satis_fiyati_usd) || 0) * kur), has: 0, isc: FT_SIRKET[sirket].iscilik, ayar: ftAyarBul(s.ayar), notlar: ftEssosNotlar(s), g: null, hata: '' };
+  try { ftHz.g = ftGiris[sirket] || (ftGiris[sirket] = await ftIstek({ islem: 'giris', sirket })); } catch (e) { ftHz.hata = e.message; }
+  try { const c = await haremCanliBekle(8000); ftHz.has = Math.round(((c.ALTIN && (c.ALTIN.satis || c.ALTIN.alis)) || 0) * 100) / 100; } catch (e) {}
+  ftHizliCiz();
+}
+function ftHizliCiz() {
+  const z = ftHz, m = document.querySelector('#ftHizliModal .modal'); if (!z || !m) return;
+  const h = ftHesapDeger(z.toplam, z.has, z.ayar, z.isc), g = z.g;
+  const gF = v => Number(v || 0).toLocaleString('tr-TR', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  const tamam = g && h.has && h.toplam > 0 && h.gram > 0 && h.altin > 0;
+  m.innerHTML = `<div class="modal-header"><div class="modal-title">🧾 Hızlı fatura — ${ftEsc(z.s.musteri_adi ? z.s.musteri_adi + '. ' : '')}${ftEsc(z.s.urun_adi || '')}</div><button class="modal-close" onclick="document.getElementById('ftHizliModal').classList.remove('open')">×</button></div>
+    <div class="modal-body" style="font-size:13.5px">
+      ${z.hata ? `<div style="color:#F87171;margin-bottom:8px">⚠️ ${ftEsc(z.hata)}</div>` : ''}
+      ${g ? `<div style="margin-bottom:10px"><span class="ft-mod ${g.canli ? 'canli' : 'test'}">${g.canli ? '● CANLI — gerçek fatura' : '● TEST — gerçek fatura kesilmez'}</span> <span style="color:var(--text3)">Satıcı: ${ftEsc(g.satici.unvan || '')} · Seri ${ftEsc(g.seri || '')}</span></div>` : ''}
+      <div style="color:var(--text3);margin-bottom:10px">Alıcı: <b style="color:var(--text)">ETSY IRELAND UC</b> · e-Arşiv · kâğıt</div>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+        <label class="mg-lbl" style="margin:0">Ayar<select class="form-control" onchange="ftHz.ayar=this.value;ftHizliCiz()">${['10', '14', '18', '22', '24'].map(a => `<option ${a === z.ayar ? 'selected' : ''}>${a}</option>`).join('')}</select></label>
+        <label class="mg-lbl" style="margin:0">Fatura tutarı (₺)<input type="number" step="0.01" class="form-control" value="${z.toplam || ''}" onchange="ftHz.toplam=parseFloat(this.value)||0;ftHizliCiz()"></label>
+        <label class="mg-lbl" style="margin:0">Has (₺/gr)<input type="number" step="0.01" class="form-control" value="${z.has || ''}" onchange="ftHz.has=parseFloat(this.value)||0;ftHizliCiz()"></label>
+        <label class="mg-lbl" style="margin:0">İşçilik (₺/gr)<input type="number" step="0.01" class="form-control" value="${z.isc}" onchange="ftHz.isc=parseFloat(this.value)||0;ftHizliCiz()"></label></div>
+      <div style="color:var(--text3);font-size:12px;margin-top:4px">$${Number(z.s.satis_fiyati_usd || 0).toLocaleString('tr-TR')} × ${z.kur ? Number(z.kur).toLocaleString('tr-TR') : '<b style="color:#FBBF24">fatura kuru yok</b>'}${z.s.fatura_tl ? ' (siparişteki fatura TL kullanıldı)' : ''} · has: ${ftEsc(KUR_KAYNAK)} satış</div>
+      ${h.gram > 0 ? `<table class="ft-tablo" style="margin-top:10px"><tr><th>Ürün</th><th>Miktar</th><th>KDV</th><th>Toplam</th></tr>
+        <tr><td>${h.ayar} Ayar Altın</td><td>${gF(h.gram)} GR</td><td>%0 (805)</td><td>${ftTL(h.altin)}</td></tr>
+        <tr><td>${h.ayar} Ayar İşçilik</td><td>${gF(h.gram)} GR</td><td>%20 · ${ftTL(h.iscK)}</td><td>${ftTL(h.iscT + h.iscK)}</td></tr>
+        <tr class="ft-top"><td colspan="3">Ödenecek</td><td>${ftTL(h.altin + h.iscT + h.iscK)}</td></tr></table>` : ''}
+      <label class="mg-lbl" style="margin:10px 0 0">Açıklama (faturada not olarak)<textarea class="form-control" rows="5" onchange="ftHz.notlar=this.value.split('\n').map(x=>x.trim()).filter(Boolean)">${ftEsc(z.notlar.join('\n'))}</textarea></label>
+      <div class="ft-butonlar" style="margin-top:12px"><button class="btn" onclick="document.getElementById('ftHizliModal').classList.remove('open');ftSiparistenAc(ftHz.s,'essos',ftHz.sirket)">Fatura sayfasında aç</button><span style="flex:1"></span>
+        <button class="btn btn-primary" id="ftHizliBtn" ${tamam ? '' : 'disabled'} onclick="ftHizliKes()">🧾 ${g && g.canli ? 'Faturayı kes (gerçek)' : 'Test faturası kes'}</button></div></div>`;
+}
+async function ftHizliKes() {
+  const z = ftHz; if (!z) return;
+  const h = ftHesapDeger(z.toplam, z.has, z.ayar, z.isc);
+  if (!confirm(`${z.g && z.g.canli ? 'GERÇEK fatura' : 'TEST faturası'} kesilecek:\n\nETSY IRELAND UC · ${h.ayar} ayar ${h.gram.toLocaleString('tr-TR', { maximumFractionDigits: 3 })} gr\nÖdenecek: ${ftTL(h.altin + h.iscT + h.iscK)}\n\nDevam edilsin mi?`)) return;
+  const btn = document.getElementById('ftHizliBtn'); btn.disabled = true; btn.textContent = 'Kesiliyor…';
+  const alici = { vkn_tckn: FT_ETSY.vkn, adres: FT_ETSY.adres, ilce: FT_ETSY.ilce, il: FT_ETSY.il, ulke: FT_ETSY.ulke, vergi_dairesi: FT_ETSY.vd, telefon: '', eposta: '' };
+  const parca = FT_ETSY.ad.split(/\s+/); if (FT_ETSY.vkn.length === 11) { alici.soyad = parca.length > 1 ? parca.pop() : ''; alici.ad = parca.join(' '); alici.unvan = ''; } else alici.unvan = FT_ETSY.ad;
+  try {
+    const r = await ftIstek({
+      islem: 'gonder', sirket: z.sirket, kaynak: 'essos', tarih: bugunTarihStr(), notlar: z.notlar, earsiv_gonderim: 'Paper', eposta_gonder: false,
+      alici, gram: h.gram, platform_siparis_id: z.s.id, kesen: currentUser?.ad_soyad || currentUser?.kullanici_adi || '',
+      kalemler: [
+        { ad: h.ayar + ' Ayar Altın', miktar: h.gram, birim: 'GRM', birim_fiyat: h.birim, tutar: h.altin, kdv: 0, kdv_muafiyet_kodu: '805', has_kur: h.has, milyem: h.milyem },
+        { ad: h.ayar + ' Ayar İşçilik', miktar: h.gram, birim: 'GRM', birim_fiyat: h.isc, kdv: 20 }
+      ]
+    });
+    if (!r.test) {
+      try { await api('platform_siparisler?id=eq.' + z.s.id, 'PATCH', { fatura_kesildi: true, fatura_no: r.numara }); z.s.fatura_kesildi = true; z.s.fatura_no = r.numara; }
+      catch (e) { try { await api('platform_siparisler?id=eq.' + z.s.id, 'PATCH', { fatura_kesildi: true }); z.s.fatura_kesildi = true; } catch (_) {} }
+    }
+    const m = document.querySelector('#ftHizliModal .modal');
+    m.innerHTML = `<div class="modal-header"><div class="modal-title">✓ Fatura kesildi</div><button class="modal-close" onclick="document.getElementById('ftHizliModal').classList.remove('open')">×</button></div>
+      <div class="modal-body" style="font-size:14px"><p><b>${ftEsc(r.numara || r.id)}</b>${r.test ? ' <span class="ft-test">TEST</span>' : ''} · ${ftTL(h.altin + h.iscT + h.iscK)}</p>
+      <div class="ft-butonlar"><button class="btn" onclick="ftHizliPdf('${ftEsc(r.id)}','${ftEsc(z.sirket)}')">📄 PDF</button><span style="flex:1"></span><button class="btn btn-primary" onclick="document.getElementById('ftHizliModal').classList.remove('open')">Tamam</button></div></div>`;
+    showToast('✓ ' + (r.test ? 'TEST ' : '') + 'fatura kesildi: ' + (r.numara || r.id));
+    if (typeof loadPlatformData === 'function') loadPlatformData();
+  } catch (e) { alert('Fatura kesilemedi: ' + e.message); btn.disabled = false; btn.textContent = '🧾 Faturayı kes'; }
+}
+async function ftHizliPdf(uid, sirket) {
+  const pencere = window.open('', '_blank');
+  try {
+    const r = await ftIstek({ islem: 'pdf', sirket, id: uid });
+    const bin = atob(r.pdf), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([u], { type: 'application/pdf' }));
+    if (pencere) pencere.location.href = url; else window.open(url, '_blank');
+  } catch (e) { if (pencere) pencere.close(); alert('PDF alınamadı: ' + e.message); }
+}
 // Siparişten fatura: Essos (Furkan) ve Trendyol / kilicoglugold.com (Burak)
 function ftSiparistenAc(s, kaynak, sirket) {
   showPage('fatura');
@@ -14119,8 +14214,7 @@ function ftSiparistenAc(s, kaynak, sirket) {
       const k = s.fatura_kur || (typeof platToolbarKur !== 'undefined' ? platToolbarKur : 0);
       const tl = parseFloat(s.fatura_tl) || Math.round((parseFloat(s.satis_fiyati_usd) || 0) * (parseFloat(k) || 0));
       ftEl('ftToplam').value = tl || '';
-      const satirlar = String(s.adres || '').split('\n').map(x => x.trim()).filter(x => x && !/^[\d.,]+\s*USD$/i.test(x));
-      ftEl('ftNotlar').value = satirlar.map(x => x.replace(/^Sevkiyat Bilgileri\s*:/i, 'SEVKIYAT BILGILERI :').toLocaleUpperCase('en-US')).join('\n');
+      ftEl('ftNotlar').value = ftEssosNotlar(s).join('\n');
     } else {
       ftEl('ftToplam').value = parseFloat(s.satis_try) || '';
     }
