@@ -1,4 +1,4 @@
-<!-- SURUM-V213-TCMB-KUR --><!DOCTYPE html>
+<!-- SURUM-V214-KATALOG --><!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -871,6 +871,17 @@ tr.gb-secili td{background:rgba(212,175,55,.10) !important}
 .tp-tablo tr.satis td{background:rgba(212,175,55,.05)}
 .tp-in{width:78px;text-align:right;background:var(--bg2);color:var(--text);border:1px solid var(--border2);border-radius:6px;padding:4px 6px;font:inherit}
 .tp-in.varsayilan{color:var(--text3);font-style:italic}
+.kt-ayar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.kt-ayar label{display:flex;flex-direction:column;font-size:12px;color:var(--text3);gap:3px;font-weight:600}
+.kt-ayar label.kt-cb{flex-direction:row;align-items:center;gap:5px;color:var(--text);font-size:13px;cursor:pointer}
+.kt-et{font-size:12px;color:var(--text3);font-weight:700;align-self:center}
+.kt-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px;max-height:58vh;overflow:auto;padding:2px}
+.kt-urun{position:relative;border:2px solid var(--gold);border-radius:10px;background:var(--bg2);cursor:pointer;overflow:hidden;transition:opacity .15s}
+.kt-urun.disi{border-color:var(--border);opacity:.38}
+.kt-tik{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#1a1405;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:13px;z-index:1}
+.kt-urun.disi .kt-tik{background:rgba(255,255,255,.15)}
+.kt-foto{aspect-ratio:1;background:#fff;display:flex;align-items:center;justify-content:center;font-size:34px}.kt-foto img{width:100%;height:100%;object-fit:contain}
+.kt-ad{font-size:12.5px;padding:6px 8px 0;line-height:1.25}.kt-gr{font-size:11.5px;color:var(--text3);padding:2px 8px 8px}
 #ftHizliModal .modal{max-width:920px!important;width:96vw!important}
 .ft-hz-ust{display:grid;grid-template-columns:1.6fr 1fr .8fr .8fr 1fr .6fr;gap:8px;align-items:stretch}
 @media(max-width:760px){.ft-hz-ust{grid-template-columns:1fr 1fr}}
@@ -1756,6 +1767,7 @@ body.gizli-mod .gizle-rakam { filter: blur(7px); user-select: none; transition: 
   <div class="page-header">
     <div><div class="page-title">Ürün Kartları</div><div class="page-sub" id="urunSayac">Yükleniyor...</div></div>
     <button class="btn btn-primary" id="yeniUrunBtn" onclick="openUrunModal()">+ Yeni Ürün</button>
+    <button class="btn" onclick="katalogAc()" title="Müşterilere gönderilecek ürün kataloğu (PDF)">📖 Katalog</button>
     <button class="btn" id="stokBtn" onclick="stokModalAc()" style="display:none;" title="Ürün stokları (ürün + ayar)">📦 Stok <span id="stokBtnSay" class="stok-rozet" style="display:none" title="Stoğu biten ürün"></span></button>
     <button class="btn" id="topluDuzenBtn" onclick="topluDuzenAc()" style="display:none;">📝 Toplu düzenle</button>
     <button class="btn" id="secModBtn" onclick="toggleSecimModu()" style="display:none;">☑ Seç</button>
@@ -5932,6 +5944,153 @@ const KATEGORI_PREFIXLER = [
   { prefix: 'S',   kat: 'S'   },
   { prefix: 'T',   kat: 'T'   },
 ];
+
+// ===== 📖 KATALOG: Kılıçoğlu Kuyumculuk ürün kataloğu (seç/çıkar → A4 PDF) =====
+const KT = { ayar: null, ara: '', kat: '' };
+const KT_VARSAYILAN = { baslik: 'Kılıçoğlu Kuyumculuk', alt: 'Ürün Kataloğu', yil: String(new Date().getFullYear()), iletisim: '', ayarlar: ['10', '14'], gram: true, olcu: true, tas: true, kod: true, haric: [], sutun: 3 };
+function ktUrunKat(u) { const k = String(u.kod || '').toUpperCase(); const p = kategoriPrefixleri().find(x => k.startsWith(x)); return p || ''; }
+function ktKatAd(p) { const k = urunKategorileri.find(x => x.kod.toUpperCase() === p); return k ? k.ad : 'Diğer'; }
+function ktGramlar(u) {
+  const V = (allVaryantlar || []).filter(v => String(v.urun_id) === String(u.id) && Number(v.gram) > 0);
+  const ayarNo = a => String(a || '').replace(/[^0-9]/g, '');
+  return KT.ayar.ayarlar.map(a => {
+    const L = V.filter(v => ayarNo(v.ayar) === a);
+    const p = L.find(v => /pendant/i.test(v.urun_tipi || '')) || L.sort((x, y) => Number(x.gram) - Number(y.gram))[0];
+    return p ? { ayar: a, gram: Number(p.gram), ucu: /pendant/i.test(p.urun_tipi || '') } : null;
+  }).filter(Boolean);
+}
+async function katalogAc() {
+  if (!KT.ayar) {
+    KT.ayar = Object.assign({}, KT_VARSAYILAN);
+    try { const r = await api('genel_ayarlar?anahtar=eq.katalog_ayar&select=deger'); if (r && r[0] && r[0].deger) Object.assign(KT.ayar, r[0].deger); } catch (e) {}
+  }
+  let ov = document.getElementById('ktModal');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'ktModal'; ov.className = 'modal-overlay'; ov.innerHTML = '<div class="modal" style="max-width:1200px;width:96vw"></div>'; ov.addEventListener('click', e => { if (e.target === ov) ov.classList.remove('open'); }); document.body.appendChild(ov); }
+  ov.classList.add('open'); ktCiz();
+}
+let _ktKayitZaman = null;
+function ktKaydet() {
+  clearTimeout(_ktKayitZaman);
+  _ktKayitZaman = setTimeout(async () => {
+    try {
+      const r = await api('genel_ayarlar?anahtar=eq.katalog_ayar&select=anahtar');
+      if (r && r.length) await api('genel_ayarlar?anahtar=eq.katalog_ayar', 'PATCH', { deger: KT.ayar });
+      else await api('genel_ayarlar', 'POST', { anahtar: 'katalog_ayar', deger: KT.ayar });
+    } catch (e) {}
+  }, 600);
+}
+function ktUrunler() { return (allUrunler || []).slice().sort((a, b) => String(a.kod || '').localeCompare(String(b.kod || ''), 'tr', { numeric: true })); }
+function ktCiz() {
+  const m = document.querySelector('#ktModal .modal'); if (!m) return;
+  const A = KT.ayar, haric = new Set((A.haric || []).map(String));
+  const U = ktUrunler(), q = KT.ara.toLocaleLowerCase('tr-TR');
+  const gorunen = U.filter(u => (!KT.kat || ktUrunKat(u) === KT.kat) && (!q || (String(u.kod || '') + ' ' + String(u.ad || '')).toLocaleLowerCase('tr-TR').includes(q)));
+  const secili = U.filter(u => !haric.has(String(u.id))).length;
+  const katlar = [...new Set(U.map(ktUrunKat))];
+  m.innerHTML = `<div class="modal-header"><div class="modal-title">📖 Katalog — ${ftEsc(A.baslik)}</div><button class="modal-close" onclick="document.getElementById('ktModal').classList.remove('open')">×</button></div>
+    <div class="modal-body">
+      <div class="kt-ayar">
+        <label>Firma adı<input class="form-control" value="${ftEsc(A.baslik)}" onchange="KT.ayar.baslik=this.value;ktKaydet();ktCiz()"></label>
+        <label>Başlık<input class="form-control" value="${ftEsc(A.alt)}" onchange="KT.ayar.alt=this.value;ktKaydet()"></label>
+        <label>Yıl / sezon<input class="form-control" value="${ftEsc(A.yil)}" onchange="KT.ayar.yil=this.value;ktKaydet()" style="width:110px"></label>
+        <label style="flex:1;min-width:240px">İletişim (kapak ve sayfa altı)<input class="form-control" placeholder="ör. +90 5xx xxx xx xx · kilicoglu…@… · İstanbul" value="${ftEsc(A.iletisim)}" onchange="KT.ayar.iletisim=this.value;ktKaydet()"></label>
+      </div>
+      <div class="kt-ayar" style="margin-top:8px">
+        <span class="kt-et">Ayar:</span>${['10', '14', '18', '22'].map(a => `<label class="kt-cb"><input type="checkbox" ${A.ayarlar.includes(a) ? 'checked' : ''} onchange="KT.ayar.ayarlar=[...document.querySelectorAll('.kt-ayar-cb:checked')].map(x=>x.value).sort((x,y)=>x-y);ktKaydet();ktCiz()" class="kt-ayar-cb" value="${a}"> ${a}K</label>`).join('')}
+        <span class="kt-et" style="margin-left:10px">Göster:</span>
+        ${[['kod', 'Ürün kodu'], ['gram', 'Gram'], ['olcu', 'Ölçü'], ['tas', 'Taş ölçüsü']].map(([k, t]) => `<label class="kt-cb"><input type="checkbox" ${A[k] ? 'checked' : ''} onchange="KT.ayar.${k}=this.checked;ktKaydet()"> ${t}</label>`).join('')}
+        <span class="kt-et" style="margin-left:10px">Sayfada:</span><select class="form-control" style="width:auto" onchange="KT.ayar.sutun=+this.value;ktKaydet()">${[[2, '2×3 (büyük)'], [3, '3×3'], [4, '4×4 (küçük)']].map(([v, t]) => `<option value="${v}" ${A.sutun === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
+      </div>
+      <div class="kt-ayar" style="margin-top:10px">
+        <input class="form-control" placeholder="🔍 Kod ya da ad ara…" value="${ftEsc(KT.ara)}" oninput="KT.ara=this.value;clearTimeout(window._ktAra);window._ktAra=setTimeout(()=>{ktCiz();const e=document.getElementById('ktAra');e&&(e.focus(),e.setSelectionRange(e.value.length,e.value.length))},250)" id="ktAra" style="width:220px">
+        <select class="form-control" style="width:auto" onchange="KT.kat=this.value;ktCiz()"><option value="">Tüm kategoriler</option>${katlar.map(k => `<option value="${ftEsc(k)}" ${KT.kat === k ? 'selected' : ''}>${ftEsc(ktKatAd(k))}</option>`).join('')}</select>
+        <button class="btn btn-sm" onclick="ktTopluSec(true)">✓ Görünenleri ekle</button><button class="btn btn-sm" onclick="ktTopluSec(false)">✕ Görünenleri çıkar</button>
+        <span style="flex:1"></span><b style="font-size:14px">${secili} / ${U.length} ürün katalogda</b>
+        <button class="btn btn-primary" onclick="katalogYazdir()" ${secili ? '' : 'disabled'}>📄 Kataloğu oluştur (PDF)</button>
+      </div>
+      <div class="kt-izgara">${gorunen.map(u => { const ic = !haric.has(String(u.id)), G = ktGramlar(u);
+        return `<div class="kt-urun${ic ? '' : ' disi'}" onclick="ktDegistir('${u.id}')"><span class="kt-tik">${ic ? '✓' : ''}</span>
+          <div class="kt-foto">${u.fotograf_url ? `<img src="${ftEsc(u.fotograf_url)}" loading="lazy" alt="">` : '💍'}</div>
+          <div class="kt-ad"><b>${ftEsc(u.kod || '')}</b> ${ftEsc(u.ad || '')}</div>
+          <div class="kt-gr">${G.map(g => `${g.ayar}K ${g.gram.toLocaleString('tr-TR')} gr`).join(' · ') || '<span style="opacity:.5">gram yok</span>'}</div></div>`; }).join('') || '<div class="hk-bos">Ürün bulunamadı.</div>'}</div>
+      <div style="color:var(--text3);font-size:12px;margin-top:8px">Ürüne tıklayarak kataloğa ekleyin ya da çıkarın. Seçimler kaydedilir. "Kataloğu oluştur" açılan pencerede <b>Yazdır → Hedef: PDF olarak kaydet</b> ile PDF'e dönüşür. Fiyat ve maliyet katalogda yer almaz.</div>
+    </div>`;
+}
+function ktDegistir(id) {
+  const h = new Set((KT.ayar.haric || []).map(String)); id = String(id);
+  h.has(id) ? h.delete(id) : h.add(id); KT.ayar.haric = [...h]; ktKaydet(); ktCiz();
+}
+function ktTopluSec(ekle) {
+  const q = KT.ara.toLocaleLowerCase('tr-TR'), h = new Set((KT.ayar.haric || []).map(String));
+  ktUrunler().filter(u => (!KT.kat || ktUrunKat(u) === KT.kat) && (!q || (String(u.kod || '') + ' ' + String(u.ad || '')).toLocaleLowerCase('tr-TR').includes(q)))
+    .forEach(u => ekle ? h.delete(String(u.id)) : h.add(String(u.id)));
+  KT.ayar.haric = [...h]; ktKaydet(); ktCiz();
+}
+function katalogYazdir() {
+  const A = KT.ayar, haric = new Set((A.haric || []).map(String));
+  const U = ktUrunler().filter(u => !haric.has(String(u.id)));
+  const logo = (document.querySelector('.nav-brand img') || {}).src || '';
+  const e = ftEsc, sutun = A.sutun || 3, satir = sutun === 2 ? 3 : sutun, sayfaBasi = sutun * satir;
+  // kategoriye göre grupla (kod sırasıyla)
+  const gruplar = [];
+  U.forEach(u => { const k = ktUrunKat(u); let g = gruplar.find(x => x.k === k); if (!g) gruplar.push(g = { k, ad: ktKatAd(k), L: [] }); g.L.push(u); });
+  const kart = u => {
+    const G = A.gram ? ktGramlar(u) : [], meta = getUrunMeta(u.id) || {}, o = meta.olcu || {}, y = o.yukseklik || o.boy, t = meta.tas || {};
+    const olcu = A.olcu ? [o.en ? 'En ' + o.en + ' mm' : '', y ? 'Boy ' + y + ' mm' : '', o.kalinlik ? 'Kalınlık ' + o.kalinlik + ' mm' : ''].filter(Boolean).join(' · ') : '';
+    const tas = A.tas && !t.tasSiz && t.olculer ? 'Taş: ' + t.olculer : '';
+    let foto = ''; try { foto = u.fotograf_url ? new URL(u.fotograf_url, location.href).href : ''; } catch (_) { foto = u.fotograf_url || ''; }
+    return `<div class="k"><div class="f">${foto ? `<img src="${e(foto)}">` : ''}</div>
+      <div class="b">${A.kod && u.kod ? `<div class="kod">${e(u.kod)}</div>` : ''}<div class="ad">${e(u.ad || '')}</div>
+      ${G.length ? `<div class="gr">${G.map(g => `<span><i>${g.ayar}K</i>${g.gram.toLocaleString('tr-TR')} gr</span>`).join('')}</div>` : ''}
+      ${olcu ? `<div class="o">${e(olcu)}</div>` : ''}${tas ? `<div class="o">${e(tas)}</div>` : ''}</div></div>`;
+  };
+  let sayfalar = [], no = 1;
+  gruplar.forEach(g => { for (let i = 0; i < g.L.length; i += sayfaBasi) sayfalar.push({ ad: g.ad, L: g.L.slice(i, i + sayfaBasi) }); });
+  const html = `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>${e(A.baslik)} — ${e(A.alt)} ${e(A.yil)}</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:0}*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Jost',sans-serif;color:#2a241a;background:#e9e4da;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.s{width:210mm;height:297mm;background:#fffdf8;margin:0 auto 8mm;position:relative;overflow:hidden;page-break-after:always;break-after:page}
+@media print{body{background:none}.s{margin:0}.arac{display:none}}
+.kapak{background:#0d0b08;color:#e9d8a6;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.kapak::before{content:'';position:absolute;inset:12mm;border:1px solid rgba(212,175,55,.55)}
+.kapak::after{content:'';position:absolute;inset:14.5mm;border:1px solid rgba(212,175,55,.25)}
+.kapak img{width:120mm;margin-bottom:16mm;filter:drop-shadow(0 0 20px rgba(212,175,55,.15))}
+.kapak h1{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:40pt;letter-spacing:.06em;color:#e7c873}
+.kapak .cizgi{width:46mm;height:1px;background:linear-gradient(90deg,transparent,#d4af37,transparent);margin:9mm auto}
+.kapak h2{font-weight:300;font-size:15pt;letter-spacing:.45em;text-transform:uppercase;color:#cdbb8a}
+.kapak .yil{font-family:'Cormorant Garamond',serif;font-size:22pt;margin-top:6mm;color:#d4af37}
+.kapak .il{position:absolute;bottom:24mm;left:0;right:0;font-size:9.5pt;letter-spacing:.12em;color:#a8996f}
+.ust{height:22mm;padding:0 14mm;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e3d6b4}
+.ust .m{font-family:'Cormorant Garamond',serif;font-size:15pt;font-weight:700;letter-spacing:.08em;color:#8a6a1c}
+.ust .kat{font-size:9pt;letter-spacing:.35em;text-transform:uppercase;color:#9b8a63}
+.izg{position:absolute;top:28mm;left:12mm;right:12mm;bottom:20mm;display:grid;gap:5mm}
+.k{border:1px solid #eadfc3;border-radius:3mm;background:#fff;display:flex;flex-direction:column;overflow:hidden}
+.k .f{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#fff;padding:3mm}
+.k .f img{max-width:100%;max-height:100%;object-fit:contain}
+.k .b{border-top:1px solid #f0e7d0;padding:2.6mm 3.4mm 3mm;background:#fdfaf2}
+.k .kod{font-size:7.5pt;font-weight:600;letter-spacing:.22em;color:#a07d24}
+.k .ad{font-family:'Cormorant Garamond',serif;font-size:13pt;font-weight:600;line-height:1.15;margin-top:.6mm;color:#241e14}
+.k .gr{display:flex;gap:2mm;flex-wrap:wrap;margin-top:1.6mm}
+.k .gr span{font-size:8pt;font-weight:500;border:1px solid #e3d3a5;border-radius:10mm;padding:.5mm 2.4mm;color:#5a4a26;background:#fff}
+.k .gr i{font-style:normal;font-weight:600;color:#a07d24;margin-right:1.2mm}
+.k .o{font-size:7.3pt;color:#7d7058;margin-top:1mm}
+.alt{position:absolute;bottom:0;left:0;right:0;height:14mm;padding:0 14mm;display:flex;align-items:center;justify-content:space-between;font-size:8pt;color:#9b8a63;letter-spacing:.06em;border-top:1px solid #efe5cb}
+.alt b{color:#8a6a1c;font-weight:600}
+.arac{position:fixed;top:12px;right:12px;z-index:9;display:flex;gap:8px}
+.arac button{font:600 14px 'Jost',sans-serif;padding:10px 18px;border-radius:8px;border:none;background:#8a6a1c;color:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+</style></head><body>
+<div class="arac"><button onclick="print()">🖨 Yazdır / PDF olarak kaydet</button></div>
+<section class="s kapak">${logo ? `<img src="${logo}">` : ''}<h1>${e(A.baslik)}</h1><div class="cizgi"></div><h2>${e(A.alt)}</h2><div class="yil">${e(A.yil)}</div>${A.iletisim ? `<div class="il">${e(A.iletisim)}</div>` : ''}</section>
+${sayfalar.map(sy => `<section class="s"><div class="ust"><div class="m">${e(A.baslik)}</div><div class="kat">${e(sy.ad)}</div></div>
+  <div class="izg" style="grid-template-columns:repeat(${sutun},1fr);grid-template-rows:repeat(${satir},1fr)">${sy.L.map(kart).join('')}</div>
+  <div class="alt"><span>${e(A.iletisim || A.baslik)}</span><span><b>${++no - 1}</b></span></div></section>`).join('')}
+</body></html>`;
+  const w = window.open('', '_blank');
+  if (!w) { alert('Açılır pencere engellendi; tarayıcıda bu siteye açılır pencere izni verin.'); return; }
+  w.document.open(); w.document.write(html); w.document.close();
+}
 
 // ===== ÜRÜN KATEGORİLERİ (urun_kategorileri tablosu; yoksa varsayılan liste) =====
 const VARSAYILAN_KATEGORILER = [
