@@ -1,4 +1,4 @@
-<!-- SURUM-V212-TOPTAN --><!DOCTYPE html>
+<!-- SURUM-V213-TCMB-KUR --><!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -1948,6 +1948,7 @@ body.gizli-mod .gizle-rakam { filter: blur(7px); user-select: none; transition: 
           <div id="essosFaturaKurDiv" style="display:none;align-items:center;gap:6px;">
             <span style="font-size:12px;color:var(--text2);white-space:nowrap;">📋 Fatura Kur:</span>
             <input type="number" id="essosFaturaKur" step="0.01" placeholder="₺/$" style="width:70px;padding:4px 8px;border:1px solid var(--border);border-radius:6px;font-size:12px;font-family:inherit;" onkeydown="if(event.key==='Enter'){event.preventDefault();essosFaturaUygula()}" oninput="localStorage.setItem('essosFaturaKur', this.value)">
+            <button onclick="essosTcmbDoldur()" title="Bugünkü faturalarda geçerli TCMB USD döviz alış kuru" style="padding:4px 10px;background:var(--bg2);color:var(--text);border:1px solid var(--border2);border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;">🏦 TCMB</button>
             <button onclick="essosFaturaUygula()" style="padding:4px 10px;background:var(--gold-dark);color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;">Uygula</button>
           </div>
           <button class="btn btn-sm" onclick="openPlatReklamModal()">Reklam Gir</button>
@@ -13810,17 +13811,18 @@ function ofCiz() {
   const a = OF.ayar || {}, anahtarVar = OF.anahtar && OF.anahtar.anahtar_var, yon = isAdmin(), kapali = yon ? '' : 'disabled';
   roz.textContent = a.aktif ? '● Açık — her akşam' : '○ Kapalı'; roz.className = 'ft-rozet ' + (a.aktif ? 'efatura' : '');
   el.innerHTML = `
-    <p style="color:var(--text3);margin:0 0 10px">Her akşam, faturası kesilmemiş (✓ işaretsiz) Essos Etsy siparişlerine ETSY IRELAND UC adına e-Arşiv fatura kesilir. Tutar = satış $ × siparişteki <b>fatura kuru</b>; has fiyatı o anki Sağlamoğlu has satış; hesap bu sayfadakiyle aynıdır. Kesilen sipariş ✓ işaretlenir ve fatura numarası yazılır; bir sipariş iki kez faturalanamaz.</p>
+    <p style="color:var(--text3);margin:0 0 10px">Her akşam, faturası kesilmemiş (✓ işaretsiz) Essos Etsy siparişlerine ETSY IRELAND UC adına e-Arşiv fatura kesilir. Tutar = satış $ × <b>${a.kur_kaynak === 'siparis' ? 'siparişteki fatura kuru' : 'TCMB USD döviz alış kuru (fatura gününde geçerli)'}</b>; has fiyatı o anki Sağlamoğlu has satış; hesap bu sayfadakiyle aynıdır. Kesilen sipariş ✓ işaretlenir ve fatura numarası yazılır; bir sipariş iki kez faturalanamaz.</p>
     <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end">
       <label style="display:flex;gap:8px;align-items:center;font-weight:600;cursor:pointer"><input type="checkbox" id="ofAktif" ${a.aktif ? 'checked' : ''} ${kapali} style="width:18px;height:18px;accent-color:var(--gold)"> Her akşam otomatik kes</label>
       <label class="mg-lbl" style="margin:0">Bu tarihten itibaren<input type="date" id="ofBaslangic" class="form-control" value="${ftEsc(a.baslangic || bugunTarihStr())}" ${kapali} style="width:160px"></label>
       <label class="mg-lbl" style="margin:0">Fatura başına üst sınır (₺)<input type="number" id="ofLimit" class="form-control" value="${Number(a.limit_tl) || 300000}" ${kapali} style="width:150px"></label>
+      <label class="mg-lbl" style="margin:0">Dolar kuru<select id="ofKur" class="form-control" ${kapali} style="width:230px"><option value="tcmb" ${a.kur_kaynak !== 'siparis' ? 'selected' : ''}>🏦 TCMB döviz alış (fatura günü)</option><option value="siparis" ${a.kur_kaynak === 'siparis' ? 'selected' : ''}>Siparişteki fatura kuru</option></select></label>
       ${yon ? `<button class="btn btn-primary" onclick="ofKaydet()">Kaydet</button>
       <button class="btn" onclick="ofAnahtar(${anahtarVar ? 'true' : 'false'})">🔑 ${anahtarVar ? 'Anahtarı yenile' : 'Anahtar oluştur'}</button>` : '<span style="color:var(--text3);font-size:12px">Açma/kapama ve tarih ayarını yönetici yapar.</span>'}</div>
     ${!anahtarVar && yon ? '<div class="vk-not" style="margin-top:10px">Kurulum: <b>🔑 Anahtar oluştur</b> → çıkan anahtarı Cloudflare Worker\'a <code>OTO_FATURA_SIRRI</code> adıyla Secret olarak ekleyin, sonra Worker › Settings › Triggers › <b>Cron Triggers</b>\'a <code>7 18 * * *</code> (her akşam 21:07) ekleyin.</div>' : ''}
     <div style="margin-top:14px"><b>Son çalıştırma:</b> ${ofRaporHtml(OF.son)}</div>
     <div style="margin-top:14px"><b>Sıradaki akşam kesilecekler (${OF.bekleyen.length}${OF.bekleyen.length >= 100 ? '+' : ''}):</b>
-      ${OF.bekleyen.length ? '<div style="max-height:220px;overflow:auto;margin-top:4px">' + OF.bekleyen.map(x => `<div style="padding:3px 0;border-bottom:1px solid var(--border)">${ftEsc(x.musteri_adi ? x.musteri_adi + '. ' : '')}${ftEsc(x.urun_adi || '')} <span style="color:var(--text3)">· ${ftEsc(x.tarih)} · ${ftEsc(x.ayar || '?')} · $${Number(x.satis_fiyati_usd || 0).toLocaleString('tr-TR')} × ${x.fatura_kur ? Number(x.fatura_kur).toLocaleString('tr-TR') : '<b style="color:#FBBF24">kur yok</b>'}${x.fatura_tl || x.fatura_kur ? ' = ' + ofTL(x.fatura_tl || Math.round((x.satis_fiyati_usd || 0) * x.fatura_kur)) : ''}</span></div>`).join('') + '</div>' : ' <span style="color:var(--text3)">yok</span>'}
+      ${OF.bekleyen.length ? '<div style="max-height:220px;overflow:auto;margin-top:4px">' + OF.bekleyen.map(x => `<div style="padding:3px 0;border-bottom:1px solid var(--border)">${ftEsc(x.musteri_adi ? x.musteri_adi + '. ' : '')}${ftEsc(x.urun_adi || '')} <span style="color:var(--text3)">· ${ftEsc(x.tarih)} · ${ftEsc(x.ayar || '?')} · $${Number(x.satis_fiyati_usd || 0).toLocaleString('tr-TR')} ${a.kur_kaynak === 'siparis' ? '× ' + (x.fatura_kur ? Number(x.fatura_kur).toLocaleString('tr-TR') : '<b style="color:#FBBF24">kur yok</b>') + (x.fatura_tl || x.fatura_kur ? ' = ' + ofTL(x.fatura_tl || Math.round((x.satis_fiyati_usd || 0) * x.fatura_kur)) : '') : '× TCMB'}</span></div>`).join('') + '</div>' : ' <span style="color:var(--text3)">yok</span>'}
       <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn btn-sm" onclick="ofCalistir(true)" ${anahtarVar ? '' : 'disabled'}>🔍 Önizle (hesapla, kesme)</button>
         <button class="btn btn-sm btn-primary" onclick="ofCalistir(false)" ${anahtarVar && OF.bekleyen.length ? '' : 'disabled'}>⚡ Şimdi kes</button></div>
       <div id="ofOnizSonuc" style="margin-top:8px"></div></div>
@@ -13830,7 +13832,7 @@ function ofCiz() {
         <button class="btn btn-sm" onclick="ofTekrar('${ftEsc(x.id)}')">↻ Tekrar dene</button></div>`).join('')}</div>` : ''}`;
 }
 async function ofKaydet() {
-  const yeni = { aktif: ftEl('ofAktif').checked, baslangic: ftEl('ofBaslangic').value || bugunTarihStr(), limit_tl: Math.max(1000, parseFloat(ftEl('ofLimit').value) || 300000) };
+  const yeni = { aktif: ftEl('ofAktif').checked, baslangic: ftEl('ofBaslangic').value || bugunTarihStr(), limit_tl: Math.max(1000, parseFloat(ftEl('ofLimit').value) || 300000), kur_kaynak: ftEl('ofKur').value === 'siparis' ? 'siparis' : 'tcmb' };
   if (yeni.aktif && !(OF.ayar || {}).aktif && !confirm(`Otomatik fatura AÇILACAK.\n\nHer akşam ${yeni.baslangic.split('-').reverse().join('.')} ve sonrasındaki, faturası kesilmemiş tüm Essos Etsy siparişlerine GERÇEK fatura kesilecek (şu an ${OF.bekleyen.length} sipariş sırada).\n\nDaha önce başka yerden faturası kesilmiş siparişlerin ✓ işaretli olduğundan emin olun. Devam edilsin mi?`)) { ftEl('ofAktif').checked = false; return; }
   try {
     await api('genel_ayarlar?anahtar=eq.oto_fatura', 'PATCH', { deger: yeni });
@@ -13866,7 +13868,7 @@ async function ofCalistir(onizleme) {
     const r = await ftIstek({ islem: 'oto', sirket: 'furkan', onizleme, kesen: currentUser?.ad_soyad || '' });
     if (onizleme) {
       const hz = r.hazir || [], at = r.atlanan || [];
-      el.innerHTML = `<div style="color:var(--text3)">Has ${ofTL(r.has)} ile (${r.canli ? 'CANLI' : 'TEST'}):</div>`
+      el.innerHTML = `<div style="color:var(--text3)">Has ${ofTL(r.has)}${r.tcmb ? ' · 🏦 TCMB USD ' + Number(r.tcmb.alis).toLocaleString('tr-TR', { maximumFractionDigits: 4 }) + ' (' + String(r.tcmb.ilan_tarihi).split('-').reverse().join('.') + ' ilanı)' : ''} ile (${r.canli ? 'CANLI' : 'TEST'}):</div>`
         + hz.map(x => `<div>✓ ${ftEsc(x.sira ? x.sira + '. ' : '')}${ftEsc(x.urun || '')} · ${x.ayar} ayar ${Number(x.gram).toLocaleString('tr-TR')} gr · <b>${ofTL(x.toplam)}</b></div>`).join('')
         + at.map(x => `<div style="color:#FBBF24">– ${ftEsc(x.sira ? x.sira + '. ' : '')}${ftEsc(x.urun || '')} · ${ftEsc(x.neden)}</div>`).join('')
         + (r.kalan ? `<div>+${r.kalan} sipariş sonraki çalıştırmada</div>` : '') + (!hz.length && !at.length ? '<div>Kesilecek sipariş yok.</div>' : '');
@@ -14273,6 +14275,26 @@ function ftHesapDeger(toplam, has, ayar, isc) {
   return { ayar, milyem, has, birimAltin, gram, isc, toplam, iscT, iscK, altin, birim };
 }
 const ftAyarBul = a => /22/.test(a || '') ? '22' : /24/.test(a || '') ? '24' : /18/.test(a || '') ? '18' : /10/.test(a || '') ? '10' : '14';
+// 🏦 TCMB USD döviz alış kuru (fatura tarihinde geçerli: önceki iş günü 15:30 ilanı) — Worker üzerinden
+const _tcmbOnbellek = {};
+async function tcmbKurAl(tarih) {
+  tarih = tarih || bugunTarihStr();
+  if (_tcmbOnbellek[tarih]) return _tcmbOnbellek[tarih];
+  const ses = await ensureValidSession(); if (!ses) throw new Error('Oturum bulunamadı');
+  const r = await fetch(STL_URL + '/tcmb-kur?tarih=' + encodeURIComponent(tarih), { headers: { Authorization: 'Bearer ' + ses.access_token } });
+  let j = null; try { j = await r.json(); } catch (_) {}
+  if (r.status === 404 && j && /Bilinmeyen/.test(j.hata || '')) throw new Error('Cloudflare Worker güncellenmemiş (yeni stl-worker.js kodunu Deploy edin).');
+  if (!r.ok || !j || !(j.alis > 0)) throw new Error((j && j.hata) || ('TCMB kuru alınamadı (' + r.status + ')'));
+  return (_tcmbOnbellek[tarih] = j);
+}
+const tcmbEtiket = t => t ? 'TCMB döviz alış · ' + String(t.ilan_tarihi || '').split('-').reverse().join('.') + ' ilanı' : '';
+async function essosTcmbDoldur() {
+  try {
+    const t = await tcmbKurAl(bugunTarihStr()), el = document.getElementById('essosFaturaKur');
+    el.value = t.alis.toFixed(4); localStorage.setItem('essosFaturaKur', el.value);
+    showToast('🏦 ' + tcmbEtiket(t) + ': ' + t.alis.toLocaleString('tr-TR', { maximumFractionDigits: 4 }) + ' — "Uygula" ile siparişlere yazın');
+  } catch (e) { alert('TCMB kuru alınamadı: ' + e.message); }
+}
 // ⚡ Platformlar'dan hızlı fatura (Essos → ETSY IRELAND UC): sayfa değiştirmeden pencerede kes
 let ftHz = null;
 async function ftHizliAc(sid, sirket) {
@@ -14299,6 +14321,8 @@ async function ftHizliAc(sid, sirket) {
   ftHz = { s, sirket, kur, toplam: parseFloat(s.fatura_tl) || Math.round((parseFloat(s.satis_fiyati_usd) || 0) * kur), has: 0, isc: FT_SIRKET[sirket].iscilik, ayar: ftAyarBul(s.ayar), notlar: ftEssosNotlar(s), tarih: bugunTarihStr(), satirlar: null, elle: false, g: null, hata: '' };
   try { ftHz.g = ftGiris[sirket] || (ftGiris[sirket] = await ftIstek({ islem: 'giris', sirket })); } catch (e) { ftHz.hata = e.message; }
   try { const c = await haremCanliBekle(8000); ftHz.has = Math.round(((c.ALTIN && (c.ALTIN.satis || c.ALTIN.alis)) || 0) * 100) / 100; } catch (e) {}
+  ftHz.siparisKur = kur; ftHz.kurKaynak = 'siparis';
+  try { await ftHzTcmbUygula(); } catch (e) { ftHz.kurHata = e.message; }
   ftHizliCiz();
   setTimeout(() => { const b = document.getElementById('ftHizliBtn'); if (b && !b.disabled) b.focus(); }, 30);
 }
@@ -14310,6 +14334,21 @@ function ftHizliSatirKur() {
     { ad: h.ayar + ' Ayar İşçilik', miktar: h.gram, birim_fiyat: h.isc, kdv: 20 }
   ] : [];
   z.elle = false;
+}
+// Kur değişince tutarı ve satırları yeniden kur
+function ftHzKurUygula(kur, kaynak) {
+  const z = ftHz; z.kur = kur; z.kurKaynak = kaynak;
+  z.toplam = ftR2((parseFloat(z.s.satis_fiyati_usd) || 0) * (kur || 0));
+  ftHizliSatirKur();
+}
+async function ftHzTcmbUygula() {
+  const t = await tcmbKurAl(ftHz.tarih); ftHz.tcmb = t; ftHz.kurHata = '';
+  ftHzKurUygula(Math.round(t.alis * 10000) / 10000, 'tcmb');
+}
+async function ftHzTarihAyarla(t) {
+  ftHz.tarih = t || bugunTarihStr();
+  if (ftHz.kurKaynak === 'tcmb') { try { await ftHzTcmbUygula(); } catch (e) { ftHz.kurHata = e.message; } }
+  ftHizliCiz();
 }
 const ftHzSatirHesap = r => { const haric = ftR2((Number(r.miktar) || 0) * (Number(r.birim_fiyat) || 0)), kdv = ftR2(haric * (Number(r.kdv) || 0) / 100); return { haric, kdv, toplam: ftR2(haric + kdv) }; };
 function ftHzToplamlar() {
@@ -14337,13 +14376,13 @@ function ftHizliCiz() {
       ${z.hata ? `<div style="color:#F87171;margin-bottom:8px">⚠️ ${ftEsc(z.hata)}</div>` : ''}
       <div class="ft-hz-ust">
         <div class="ft-hz-alici"><b>ETSY IRELAND UC</b><span>${g ? (g.canli ? '<span class="ft-hz-canli">● CANLI</span>' : '<span class="ft-hz-test">● TEST</span>') + ' · ' + ftEsc(g.satici.unvan || '') : ''}</span></div>
-        <input type="date" style="${kutu};font-weight:700;text-align:center" value="${ftEsc(z.tarih)}" max="${bugunTarihStr()}" onchange="ftHz.tarih=this.value||bugunTarihStr();ftHizliCiz()">
+        <input type="date" style="${kutu};font-weight:700;text-align:center" value="${ftEsc(z.tarih)}" max="${bugunTarihStr()}" onchange="ftHzTarihAyarla(this.value)">
         <div class="ft-hz-hap" style="background:#FAD4D4">E Arşiv</div><div class="ft-hz-hap" style="background:#FFF7B0">Kağıt</div>
         <div class="ft-hz-hap">Özel Matrah</div><div class="ft-hz-hap">TRY</div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 2px">
-        ${z.s.tarih && String(z.s.tarih).slice(0, 10) !== z.tarih ? `<button class="btn btn-sm" onclick="ftHz.tarih='${ftEsc(String(z.s.tarih).slice(0, 10))}';ftHizliCiz()">📅 Sipariş tarihi (${ftEsc(String(z.s.tarih).slice(0, 10).split('-').reverse().join('.'))})</button>` : ''}
-        ${z.tarih !== bugunTarihStr() ? `<button class="btn btn-sm" onclick="ftHz.tarih=bugunTarihStr();ftHizliCiz()">Bugün</button>` : ''}
+        ${z.s.tarih && String(z.s.tarih).slice(0, 10) !== z.tarih ? `<button class="btn btn-sm" onclick="ftHzTarihAyarla('${ftEsc(String(z.s.tarih).slice(0, 10))}')">📅 Sipariş tarihi (${ftEsc(String(z.s.tarih).slice(0, 10).split('-').reverse().join('.'))})</button>` : ''}
+        ${z.tarih !== bugunTarihStr() ? `<button class="btn btn-sm" onclick="ftHzTarihAyarla(bugunTarihStr())">Bugün</button>` : ''}
         ${z.tarih > bugunTarihStr() ? '<span style="color:#F87171">İleri tarihli fatura kesilemez.</span>' : eski ? '<span style="color:#FBBF24">⚠️ 7 günden eski tarih — Uyumsoft/GİB kabul etmeyebilir.</span>' : ''}</div>
       <div class="ft-hz-om"><span>Özel matrah</span><b>${n2(T.om)}</b><span>Kod</span><b>805</b></div>
       <div class="ft-hz-tablo-kap"><table class="ft-hz-tablo"><tr><th>Ürün</th><th>Miktar</th><th>Br</th><th>Birim fiyat</th><th>KDV %</th><th>KDV</th><th>KDV hariç</th><th>Toplam</th></tr>
@@ -14355,11 +14394,16 @@ function ftHizliCiz() {
           <td class="s">${n2(r.kdv)}</td><td class="s">${n2(t.kdv)}</td><td class="s">${n2(t.haric)}</td><td class="s"><b>${n3(t.toplam)}</b></td></tr>`; }).join('')}
         <tr class="ft-hz-alt"><td colspan="5">${z.satirlar.length}</td><td class="s">${n2(T.kdv)}</td><td class="s">${n2(T.haric)}</td><td class="s"><b>${n3(T.toplam)}</b></td></tr></table></div>
       <div class="ft-hz-hesap">
+        <label>USD kuru<input type="number" step="0.0001" value="${z.kur || ''}" onchange="ftHzKurUygula(parseFloat(this.value)||0,'elle');ftHizliCiz()"></label>
         <label>Fatura tutarı (₺)<input type="number" step="0.01" value="${z.toplam || ''}" onchange="ftHz.toplam=parseFloat(this.value)||0;ftHizliSatirKur();ftHizliCiz()"></label>
         <label>ALTIN KUR<input type="number" step="0.01" value="${z.has || ''}" onchange="ftHz.has=parseFloat(this.value)||0;ftHizliSatirKur();ftHizliCiz()"></label>
         <label>Ayar<select onchange="ftHz.ayar=this.value;ftHizliSatirKur();ftHizliCiz()">${['10', '14', '18', '22', '24'].map(a => `<option ${a === z.ayar ? 'selected' : ''}>${a}</option>`).join('')}</select></label>
         <label>İşçilik (₺/gr)<input type="number" step="0.01" value="${z.isc}" onchange="ftHz.isc=parseFloat(this.value)||0;ftHizliSatirKur();ftHizliCiz()"></label>
-        <span class="ft-hz-not">$${Number(z.s.satis_fiyati_usd || 0).toLocaleString('tr-TR')} × ${z.kur ? Number(z.kur).toLocaleString('tr-TR') : '<b style="color:#FBBF24">kur yok</b>'}${z.elle ? ' · <b style="color:#FBBF24">satırlar elle değiştirildi</b> <a href="#" onclick="ftHizliSatirKur();ftHizliCiz();return false">↺ tutara göre yeniden hesapla</a>' : ''}</span></div>
+        <span class="ft-hz-not">$${Number(z.s.satis_fiyati_usd || 0).toLocaleString('tr-TR')} × ${z.kur ? Number(z.kur).toLocaleString('tr-TR', { maximumFractionDigits: 4 }) : '<b style="color:#FBBF24">kur yok</b>'}
+          · <b>${z.kurKaynak === 'tcmb' ? '🏦 ' + ftEsc(tcmbEtiket(z.tcmb)) : z.kurKaynak === 'elle' ? 'elle girilen kur' : 'siparişteki kur'}</b>
+          ${z.kurKaynak !== 'tcmb' ? ` <a href="#" onclick="ftHzTcmbUygula().then(ftHizliCiz).catch(e=>alert(e.message));return false">🏦 TCMB kuru</a>` : ''}
+          ${z.kurKaynak !== 'siparis' && z.siparisKur ? ` · <a href="#" onclick="ftHzKurUygula(${Number(z.siparisKur)},'siparis');ftHizliCiz();return false">siparişteki kur (${Number(z.siparisKur).toLocaleString('tr-TR')})</a>` : ''}
+          ${z.kurHata ? ` · <b style="color:#F87171">TCMB: ${ftEsc(z.kurHata)}</b>` : ''}${z.elle ? ' · <b style="color:#FBBF24">satırlar elle değiştirildi</b> <a href="#" onclick="ftHizliSatirKur();ftHizliCiz();return false">↺ tutara göre yeniden hesapla</a>' : ''}</span></div>
       <label class="mg-lbl" style="margin:10px 0 0">Açıklama (faturada not olarak)<textarea class="form-control" rows="4" onchange="ftHz.notlar=this.value.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean)">${ftEsc(z.notlar.join('\n'))}</textarea></label>
       <div class="ft-butonlar" style="margin-top:12px"><button class="btn" onclick="document.getElementById('ftHizliModal').classList.remove('open');ftSiparistenAc(ftHz.s,'essos',ftHz.sirket)">Fatura sayfasında aç</button><span style="flex:1"></span>
         <button class="btn btn-primary ft-hz-kaydet" id="ftHizliBtn" ${tamam ? '' : 'disabled'} onclick="ftHizliKes()">💾 ${g && g.canli ? 'Kaydet — faturayı kes' : 'Test faturası kes'}</button></div></div>`;
@@ -14378,7 +14422,7 @@ async function ftHizliKes() {
     const r = await ftIstek({ islem: 'gonder', sirket: z.sirket, kaynak: 'essos', tarih: z.tarih || bugunTarihStr(), notlar: z.notlar, earsiv_gonderim: 'Paper', eposta_gonder: false,
       alici, gram: alt.miktar, platform_siparis_id: z.s.id, kesen: currentUser?.ad_soyad || currentUser?.kullanici_adi || '', kalemler });
     if (!r.test) {
-      try { await api('platform_siparisler?id=eq.' + z.s.id, 'PATCH', { fatura_kesildi: true, fatura_no: r.numara }); z.s.fatura_kesildi = true; z.s.fatura_no = r.numara; }
+      try { await api('platform_siparisler?id=eq.' + z.s.id, 'PATCH', { fatura_kesildi: true, fatura_no: r.numara, ...(z.kur > 0 ? { fatura_kur: z.kur, fatura_tl: ftR2(T.toplam) } : {}) }); z.s.fatura_kesildi = true; z.s.fatura_no = r.numara; }
       catch (e) { try { await api('platform_siparisler?id=eq.' + z.s.id, 'PATCH', { fatura_kesildi: true }); z.s.fatura_kesildi = true; } catch (_) {} }
     }
     const m = document.querySelector('#ftHizliModal .modal');
