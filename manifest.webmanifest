@@ -1,0 +1,16 @@
+{
+  "name": "Kılıçoğlu Stok Sistemi",
+  "short_name": "Kılıçoğlu",
+  "id": "/kuyumcu-stok/",
+  "start_url": "/kuyumcu-stok/",
+  "scope": "/kuyumcu-stok/",
+  "display": "standalone",
+  "background_color": "#0B0A09",
+  "theme_color": "#0B0A09",
+  "lang": "tr",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
