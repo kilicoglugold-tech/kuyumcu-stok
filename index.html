@@ -1,4 +1,4 @@
-<!-- SURUM-V216-KATALOG --><!DOCTYPE html>
+<!-- SURUM-V217-KATALOG --><!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -880,6 +880,9 @@ tr.gb-secili td{background:rgba(212,175,55,.10) !important}
 .kt-urun.disi{border-color:var(--border);opacity:.38}
 .kt-tik{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#1a1405;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:13px;z-index:1}
 .kt-urun.disi .kt-tik{background:rgba(255,255,255,.15)}
+.kt-kirp{position:absolute;top:6px;left:6px;width:24px;height:24px;border-radius:50%;border:1px solid #bbb;background:rgba(255,255,255,.9);color:#666;font-size:13px;cursor:pointer;z-index:1;display:flex;align-items:center;justify-content:center;padding:0}
+.kt-kirp.ac{background:#c0392b;border-color:#c0392b;color:#fff}
+.kt-foto{overflow:hidden}
 .kt-foto{aspect-ratio:1;background:#fff;display:flex;align-items:center;justify-content:center;font-size:34px}.kt-foto img{width:100%;height:100%;object-fit:contain}
 .kt-ad{font-size:12.5px;padding:6px 8px 0;line-height:1.25}.kt-gr{font-size:11.5px;color:var(--text3);padding:2px 8px 8px}
 #ftHizliModal .modal{max-width:920px!important;width:96vw!important}
@@ -5947,7 +5950,7 @@ const KATEGORI_PREFIXLER = [
 
 // ===== 📖 KATALOG: Kılıçoğlu Kuyumculuk ürün kataloğu (seç/çıkar → A4 PDF) =====
 const KT = { ayar: null, ara: '', kat: '', durum: '' };
-const KT_VARSAYILAN = { baslik: 'Kılıçoğlu Kuyumculuk', alt: 'Ürün Kataloğu', yil: String(new Date().getFullYear()), iletisim: '', ayarlar: ['10', '14'], gram: true, olcu: true, tas: true, kod: true, haric: [], sutun: 3 };
+const KT_VARSAYILAN = { baslik: 'Kılıçoğlu Kuyumculuk', alt: 'Ürün Kataloğu', yil: String(new Date().getFullYear()), iletisim: '', ayarlar: ['10', '14'], gram: true, olcu: true, tas: true, kod: true, haric: [], sutun: 3, kirp: [], kirpOran: 30 };
 function ktUrunKat(u) { const k = String(u.kod || '').toUpperCase(); const p = kategoriPrefixleri().find(x => k.startsWith(x)); return p || ''; }
 function ktKatAd(p) { const k = urunKategorileri.find(x => x.kod.toUpperCase() === p); return k ? k.ad : 'Diğer'; }
 function ktGramlar(u) {
@@ -6008,18 +6011,55 @@ function ktCiz() {
         <select class="form-control" style="width:auto" onchange="KT.kat=this.value;ktCiz()"><option value="">Tüm kategoriler</option>${katlar.map(k => `<option value="${ftEsc(k)}" ${KT.kat === k ? 'selected' : ''}>${ftEsc(ktKatAd(k))}</option>`).join('')}</select>
         <select class="form-control" style="width:auto" onchange="KT.durum=this.value;ktCiz()">${[['', 'Hepsi'], ['ic', 'Katalogdakiler'], ['dis', 'Çıkarılanlar']].map(([v, t]) => `<option value="${v}" ${(KT.durum || '') === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
         <button class="btn btn-sm" onclick="ktTopluSec(true)">✓ Görünenleri ekle</button><button class="btn btn-sm" onclick="ktTopluSec(false)">✕ Görünenleri çıkar</button>
+        <button class="btn btn-sm" id="ktYaziBtn" onclick="ktYaziBul()" title="Fotoğrafların altında kırmızı yazı (KÜÇÜK, BÜYÜK…) olanları bulup kırpar">🔍 Yazılı fotoğrafları bul</button>
+        <label class="kt-cb" title="✂ işaretli fotoğrafların altından ne kadar kırpılsın">✂ Kırp %<input type="number" min="5" max="50" value="${+A.kirpOran || 30}" style="width:68px" class="form-control" onchange="KT.ayar.kirpOran=+this.value||30;ktKaydet();ktCiz()"></label>
         <span style="flex:1"></span><b style="font-size:14px" id="ktSayac">${secili} / ${U.length} ürün katalogda</b>
         <button class="btn btn-primary" id="ktOlustur" onclick="katalogYazdir()" ${secili ? '' : 'disabled'}>📄 Kataloğu oluştur (PDF)</button>
       </div>
       <div class="kt-izgara">${gorunen2.map(u => { const ic = !haric.has(String(u.id)), G = ktGramlar(u);
-        return `<div class="kt-urun${ic ? '' : ' disi'}" data-id="${ftEsc(String(u.id))}" onclick="ktDegistir('${u.id}', this)"><span class="kt-tik">${ic ? '✓' : ''}</span>
-          <div class="kt-foto">${u.fotograf_url ? `<img src="${ftEsc(u.fotograf_url)}" loading="lazy" alt="">` : '💍'}</div>
+        return `<div class="kt-urun${ic ? '' : ' disi'}" data-id="${ftEsc(String(u.id))}" onclick="ktDegistir('${u.id}', this)"><span class="kt-tik">${ic ? '✓' : ''}</span>${u.fotograf_url ? `<button class="kt-kirp${(A.kirp || []).map(String).includes(String(u.id)) ? ' ac' : ''}" title="Fotoğrafın altındaki yazıyı kırp" onclick="ktKirpDegistir('${u.id}', event)">✂</button>` : ''}
+          <div class="kt-foto">${u.fotograf_url ? `<img src="${ftEsc(u.fotograf_url)}" loading="lazy" alt="" style="${ktKirpStil(u.id)}">` : '💍'}</div>
           <div class="kt-ad"><b>${ftEsc(u.kod || '')}</b> ${ftEsc(u.ad || '')}</div>
           <div class="kt-gr">${G.map(g => `${g.ayar}K ${g.gram.toLocaleString('tr-TR')} gr`).join(' · ') || '<span style="opacity:.5">gram yok</span>'}</div></div>`; }).join('') || '<div class="hk-bos">Ürün bulunamadı.</div>'}</div>
       <div style="color:var(--text3);font-size:12px;margin-top:8px">Ürüne tıklayarak kataloğa ekleyin ya da çıkarın. Seçimler kaydedilir. "Kataloğu oluştur" açılan pencerede <b>Yazdır → Hedef: PDF olarak kaydet</b> ile PDF'e dönüşür. Fiyat ve maliyet katalogda yer almaz.</div>
     </div>`;
   const iz2 = m.querySelector('.kt-izgara'), gv2 = m.querySelector('.modal-body');
   if (iz2) iz2.scrollTop = _kay[0]; if (gv2) gv2.scrollTop = _kay[1];
+}
+function ktKirpStil(id) {
+  const A = KT.ayar; if (!(A.kirp || []).map(String).includes(String(id))) return '';
+  const k = Math.max(5, Math.min(50, +A.kirpOran || 30));
+  return `clip-path:inset(0 0 ${k}% 0);transform:translateY(${k / 2}%)`;
+}
+function ktKirpDegistir(id, ev) {
+  if (ev) ev.stopPropagation(); id = String(id);
+  const k = new Set((KT.ayar.kirp || []).map(String)); k.has(id) ? k.delete(id) : k.add(id);
+  KT.ayar.kirp = [...k]; ktKaydet();
+  const el = document.querySelector(`#ktModal .kt-urun[data-id="${CSS.escape(id)}"]`);
+  if (el) { const img = el.querySelector('.kt-foto img'); if (img) img.style.cssText = ktKirpStil(id); el.querySelector('.kt-kirp').classList.toggle('ac', k.has(id)); }
+}
+async function ktYaziBul() {
+  const U = ktUrunler().filter(u => u.fotograf_url && !(KT.ayar.haric || []).map(String).includes(String(u.id)));
+  const btn = document.getElementById('ktYaziBtn'); let bulunan = 0, hata = 0, i = 0;
+  const k = new Set((KT.ayar.kirp || []).map(String));
+  const kontrol = u => new Promise(res => {
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = () => { try {
+      const W = 80, H = Math.round(80 * im.naturalHeight / im.naturalWidth) || 80, c = document.createElement('canvas'); c.width = W; c.height = H;
+      const x = c.getContext('2d'); x.drawImage(im, 0, 0, W, H);
+      const y0 = Math.floor(H * 0.62), d = x.getImageData(0, y0, W, H - y0).data; let kir = 0;
+      for (let j = 0; j < d.length; j += 4) if (d[j] > 170 && d[j + 1] < 90 && d[j + 2] < 90) kir++;
+      res(kir / (d.length / 4) > 0.012);
+    } catch (_) { hata++; res(false); } };
+    im.onerror = () => { hata++; res(false); };
+    im.src = new URL(u.fotograf_url, location.href).href;
+  });
+  for (const u of U) {
+    i++; if (btn) btn.textContent = `🔍 Taranıyor ${i}/${U.length}…`;
+    if (await kontrol(u)) { if (!k.has(String(u.id))) bulunan++; k.add(String(u.id)); }
+  }
+  KT.ayar.kirp = [...k]; ktKaydet(); ktCiz();
+  showToast(hata === U.length && U.length ? 'Fotoğraflar taranamadı. Yazılı olanlardaki ✂ düğmesine tek tek basın.' : `${bulunan} fotoğrafta yazı bulundu ve alt kısmı kırpıldı. Kontrol edin; yanlış olanın ✂ düğmesine basıp geri alın.`);
 }
 function ktDegistir(id, el) {
   const h = new Set((KT.ayar.haric || []).map(String)); id = String(id);
@@ -6051,7 +6091,7 @@ function katalogYazdir() {
     const olcu = A.olcu ? [o.en ? 'En ' + o.en + ' mm' : '', y ? 'Boy ' + y + ' mm' : '', o.kalinlik ? 'Kalınlık ' + o.kalinlik + ' mm' : ''].filter(Boolean).join(' · ') : '';
     const tas = A.tas && !t.tasSiz && t.olculer ? 'Taş: ' + t.olculer : '';
     let foto = ''; try { foto = u.fotograf_url ? new URL(u.fotograf_url, location.href).href : ''; } catch (_) { foto = u.fotograf_url || ''; }
-    return `<div class="k"><div class="f">${foto ? `<img src="${e(foto)}">` : ''}</div>
+    return `<div class="k"><div class="f">${foto ? `<img src="${e(foto)}" style="${ktKirpStil(u.id)}">` : ''}</div>
       <div class="b">${A.kod && u.kod ? `<div class="kod">${e(u.kod)}</div>` : ''}<div class="ad">${e(u.ad || '')}</div>
       ${G.length ? `<div class="gr">${G.map(g => `<span><i>${g.ayar}K</i>${g.gram.toLocaleString('tr-TR')} gr</span>`).join('')}</div>` : ''}
       ${olcu ? `<div class="o">${e(olcu)}</div>` : ''}${tas ? `<div class="o">${e(tas)}</div>` : ''}</div></div>`;
@@ -6079,7 +6119,7 @@ body{font-family:'Jost',sans-serif;color:#2a241a;background:#e9e4da;-webkit-prin
 .ust .kat{font-size:9pt;letter-spacing:.35em;text-transform:uppercase;color:#9b8a63}
 .izg{position:absolute;top:28mm;left:12mm;right:12mm;bottom:20mm;display:grid;gap:5mm}
 .k{border:1px solid #eadfc3;border-radius:3mm;background:#fff;display:flex;flex-direction:column;overflow:hidden}
-.k .f{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#fff;padding:3mm}
+.k .f{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#fff;padding:3mm;overflow:hidden}
 .k .f img{max-width:100%;max-height:100%;object-fit:contain}
 .k .b{border-top:1px solid #f0e7d0;padding:2.6mm 3.4mm 3mm;background:#fdfaf2}
 .k .kod{font-size:7.5pt;font-weight:600;letter-spacing:.22em;color:#a07d24}
