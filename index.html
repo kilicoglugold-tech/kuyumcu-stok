@@ -1,4 +1,4 @@
-<!-- SURUM-V217-KATALOG --><!DOCTYPE html>
+<!-- SURUM-V218-KATALOG --><!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -6012,31 +6012,55 @@ function ktCiz() {
         <select class="form-control" style="width:auto" onchange="KT.durum=this.value;ktCiz()">${[['', 'Hepsi'], ['ic', 'Katalogdakiler'], ['dis', 'Çıkarılanlar']].map(([v, t]) => `<option value="${v}" ${(KT.durum || '') === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
         <button class="btn btn-sm" onclick="ktTopluSec(true)">✓ Görünenleri ekle</button><button class="btn btn-sm" onclick="ktTopluSec(false)">✕ Görünenleri çıkar</button>
         <button class="btn btn-sm" id="ktYaziBtn" onclick="ktYaziBul()" title="Fotoğrafların altında kırmızı yazı (KÜÇÜK, BÜYÜK…) olanları bulup kırpar">🔍 Yazılı fotoğrafları bul</button>
-        <label class="kt-cb" title="✂ işaretli fotoğrafların altından ne kadar kırpılsın">✂ Kırp %<input type="number" min="5" max="50" value="${+A.kirpOran || 30}" style="width:68px" class="form-control" onchange="KT.ayar.kirpOran=+this.value||30;ktKaydet();ktCiz()"></label>
         <span style="flex:1"></span><b style="font-size:14px" id="ktSayac">${secili} / ${U.length} ürün katalogda</b>
         <button class="btn btn-primary" id="ktOlustur" onclick="katalogYazdir()" ${secili ? '' : 'disabled'}>📄 Kataloğu oluştur (PDF)</button>
       </div>
       <div class="kt-izgara">${gorunen2.map(u => { const ic = !haric.has(String(u.id)), G = ktGramlar(u);
-        return `<div class="kt-urun${ic ? '' : ' disi'}" data-id="${ftEsc(String(u.id))}" onclick="ktDegistir('${u.id}', this)"><span class="kt-tik">${ic ? '✓' : ''}</span>${u.fotograf_url ? `<button class="kt-kirp${(A.kirp || []).map(String).includes(String(u.id)) ? ' ac' : ''}" title="Fotoğrafın altındaki yazıyı kırp" onclick="ktKirpDegistir('${u.id}', event)">✂</button>` : ''}
-          <div class="kt-foto">${u.fotograf_url ? `<img src="${ftEsc(u.fotograf_url)}" loading="lazy" alt="" style="${ktKirpStil(u.id)}">` : '💍'}</div>
+        return `<div class="kt-urun${ic ? '' : ' disi'}" data-id="${ftEsc(String(u.id))}" onclick="ktDegistir('${u.id}', this)"><span class="kt-tik">${ic ? '✓' : ''}</span>${u.fotograf_url ? `<button class="kt-kirp${(A.kirp || []).map(String).includes(String(u.id)) ? ' ac' : ''}" title="Fotoğrafın altındaki kırmızı yazıyı sil" onclick="ktKirpDegistir('${u.id}', event)">✂</button>` : ''}
+          <div class="kt-foto">${u.fotograf_url ? `<img src="${ftEsc(u.fotograf_url)}" loading="lazy" alt="" data-kt="${ftEsc(String(u.id))}">` : '💍'}</div>
           <div class="kt-ad"><b>${ftEsc(u.kod || '')}</b> ${ftEsc(u.ad || '')}</div>
           <div class="kt-gr">${G.map(g => `${g.ayar}K ${g.gram.toLocaleString('tr-TR')} gr`).join(' · ') || '<span style="opacity:.5">gram yok</span>'}</div></div>`; }).join('') || '<div class="hk-bos">Ürün bulunamadı.</div>'}</div>
       <div style="color:var(--text3);font-size:12px;margin-top:8px">Ürüne tıklayarak kataloğa ekleyin ya da çıkarın. Seçimler kaydedilir. "Kataloğu oluştur" açılan pencerede <b>Yazdır → Hedef: PDF olarak kaydet</b> ile PDF'e dönüşür. Fiyat ve maliyet katalogda yer almaz.</div>
     </div>`;
   const iz2 = m.querySelector('.kt-izgara'), gv2 = m.querySelector('.modal-body');
   if (iz2) iz2.scrollTop = _kay[0]; if (gv2) gv2.scrollTop = _kay[1];
+  gorunen2.filter(u => ktKirpli(u.id)).forEach(u => ktOnizleTemiz(m.querySelector(`img[data-kt="${CSS.escape(String(u.id))}"]`), u));
 }
-function ktKirpStil(id) {
-  const A = KT.ayar; if (!(A.kirp || []).map(String).includes(String(id))) return '';
-  const k = Math.max(5, Math.min(50, +A.kirpOran || 30));
-  return `clip-path:inset(0 0 ${k}% 0);transform:translateY(${k / 2}%)`;
+function ktKirpli(id) { return (KT.ayar.kirp || []).map(String).includes(String(id)); }
+// Fotoğrafın alt yarısındaki kırmızı yazıyı (KÜÇÜK, BÜYÜK…) beyazla siler; ürün kırpılmaz.
+const KT_TEMIZ = {};
+function ktTemizle(url) {
+  if (KT_TEMIZ[url]) return KT_TEMIZ[url];
+  return KT_TEMIZ[url] = new Promise((res, rej) => {
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = () => { try {
+      const o = Math.min(1, 1400 / Math.max(im.naturalWidth, im.naturalHeight)), W = Math.round(im.naturalWidth * o), H = Math.round(im.naturalHeight * o);
+      const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+      x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(im, 0, 0, W, H);
+      const y0 = Math.floor(H * 0.45), id = x.getImageData(0, y0, W, H - y0), d = id.data, h = H - y0, M = new Uint8Array(W * h);
+      for (let p = 0, q = 0; q < M.length; p += 4, q++) { const r = d[p], g = d[p + 1], b = d[p + 2]; if (r > 120 && r - g > 55 && r - b > 45) M[q] = 1; }
+      const R = Math.max(2, Math.round(W / 300)); // kenar yumuşatmasını da almak için maskeyi genişlet
+      for (let y = 0; y < h; y++) for (let xx = 0; xx < W; xx++) {
+        let v = 0; for (let dy = -R; dy <= R && !v; dy++) { const yy = y + dy; if (yy < 0 || yy >= h) continue; for (let dx = -R; dx <= R; dx++) { const x2 = xx + dx; if (x2 >= 0 && x2 < W && M[yy * W + x2] === 1) { v = 1; break; } } }
+        if (v) { const p = (y * W + xx) * 4; d[p] = d[p + 1] = d[p + 2] = 255; }
+      }
+      x.putImageData(id, 0, y0); res(c.toDataURL('image/jpeg', 0.9));
+    } catch (e) { delete KT_TEMIZ[url]; rej(e); } };
+    im.onerror = () => { delete KT_TEMIZ[url]; rej(new Error('yüklenemedi')); };
+    im.src = new URL(url, location.href).href;
+  });
+}
+function ktOnizleTemiz(img, u) {
+  if (!img || !u.fotograf_url) return;
+  if (!ktKirpli(u.id)) { img.src = u.fotograf_url; return; }
+  ktTemizle(u.fotograf_url).then(src => { if (ktKirpli(u.id)) img.src = src; }).catch(() => {});
 }
 function ktKirpDegistir(id, ev) {
   if (ev) ev.stopPropagation(); id = String(id);
   const k = new Set((KT.ayar.kirp || []).map(String)); k.has(id) ? k.delete(id) : k.add(id);
   KT.ayar.kirp = [...k]; ktKaydet();
   const el = document.querySelector(`#ktModal .kt-urun[data-id="${CSS.escape(id)}"]`);
-  if (el) { const img = el.querySelector('.kt-foto img'); if (img) img.style.cssText = ktKirpStil(id); el.querySelector('.kt-kirp').classList.toggle('ac', k.has(id)); }
+  if (el) { const u = ktUrunler().find(x => String(x.id) === id); ktOnizleTemiz(el.querySelector('.kt-foto img'), u || {}); el.querySelector('.kt-kirp').classList.toggle('ac', k.has(id)); }
 }
 async function ktYaziBul() {
   const U = ktUrunler().filter(u => u.fotograf_url && !(KT.ayar.haric || []).map(String).includes(String(u.id)));
@@ -6048,8 +6072,8 @@ async function ktYaziBul() {
       const W = 80, H = Math.round(80 * im.naturalHeight / im.naturalWidth) || 80, c = document.createElement('canvas'); c.width = W; c.height = H;
       const x = c.getContext('2d'); x.drawImage(im, 0, 0, W, H);
       const y0 = Math.floor(H * 0.62), d = x.getImageData(0, y0, W, H - y0).data; let kir = 0;
-      for (let j = 0; j < d.length; j += 4) if (d[j] > 170 && d[j + 1] < 90 && d[j + 2] < 90) kir++;
-      res(kir / (d.length / 4) > 0.012);
+      for (let j = 0; j < d.length; j += 4) if (d[j] > 180 && d[j + 1] < 80 && d[j + 2] < 80) kir++;
+      res(kir / (d.length / 4) > 0.02);
     } catch (_) { hata++; res(false); } };
     im.onerror = () => { hata++; res(false); };
     im.src = new URL(u.fotograf_url, location.href).href;
@@ -6059,7 +6083,7 @@ async function ktYaziBul() {
     if (await kontrol(u)) { if (!k.has(String(u.id))) bulunan++; k.add(String(u.id)); }
   }
   KT.ayar.kirp = [...k]; ktKaydet(); ktCiz();
-  showToast(hata === U.length && U.length ? 'Fotoğraflar taranamadı. Yazılı olanlardaki ✂ düğmesine tek tek basın.' : `${bulunan} fotoğrafta yazı bulundu ve alt kısmı kırpıldı. Kontrol edin; yanlış olanın ✂ düğmesine basıp geri alın.`);
+  showToast(hata === U.length && U.length ? 'Fotoğraflar taranamadı. Yazılı olanlardaki ✂ düğmesine tek tek basın.' : `${bulunan} fotoğrafta yazı bulundu ve yazısı silindi. Kontrol edin; yanlış olanın ✂ düğmesine basıp geri alın.`);
 }
 function ktDegistir(id, el) {
   const h = new Set((KT.ayar.haric || []).map(String)); id = String(id);
@@ -6078,9 +6102,14 @@ function ktTopluSec(ekle) {
     .forEach(u => ekle ? h.delete(String(u.id)) : h.add(String(u.id)));
   KT.ayar.haric = [...h]; ktKaydet(); ktCiz();
 }
-function katalogYazdir() {
+async function katalogYazdir() {
+  const w = window.open('', '_blank');
+  if (!w) { alert('Açılır pencere engellendi; tarayıcıda bu siteye açılır pencere izni verin.'); return; }
+  w.document.write('<p style="font:16px sans-serif;padding:40px;color:#8a6d1f">Katalog hazırlanıyor…</p>');
   const A = KT.ayar, haric = new Set((A.haric || []).map(String));
   const U = ktUrunler().filter(u => !haric.has(String(u.id)));
+  const TEMIZ = {};
+  await Promise.all(U.filter(u => u.fotograf_url && ktKirpli(u.id)).map(u => ktTemizle(u.fotograf_url).then(v => { TEMIZ[u.id] = v; }).catch(() => {})));
   const logo = (document.querySelector('.nav-brand img') || {}).src || '';
   const e = ftEsc, sutun = A.sutun || 3, satir = sutun === 2 ? 3 : sutun, sayfaBasi = sutun * satir;
   // kategoriye göre grupla (kod sırasıyla)
@@ -6091,7 +6120,7 @@ function katalogYazdir() {
     const olcu = A.olcu ? [o.en ? 'En ' + o.en + ' mm' : '', y ? 'Boy ' + y + ' mm' : '', o.kalinlik ? 'Kalınlık ' + o.kalinlik + ' mm' : ''].filter(Boolean).join(' · ') : '';
     const tas = A.tas && !t.tasSiz && t.olculer ? 'Taş: ' + t.olculer : '';
     let foto = ''; try { foto = u.fotograf_url ? new URL(u.fotograf_url, location.href).href : ''; } catch (_) { foto = u.fotograf_url || ''; }
-    return `<div class="k"><div class="f">${foto ? `<img src="${e(foto)}" style="${ktKirpStil(u.id)}">` : ''}</div>
+    return `<div class="k"><div class="f">${foto ? `<img src="${e(TEMIZ[u.id] || foto)}">` : ''}</div>
       <div class="b">${A.kod && u.kod ? `<div class="kod">${e(u.kod)}</div>` : ''}<div class="ad">${e(u.ad || '')}</div>
       ${G.length ? `<div class="gr">${G.map(g => `<span><i>${g.ayar}K</i>${g.gram.toLocaleString('tr-TR')} gr</span>`).join('')}</div>` : ''}
       ${olcu ? `<div class="o">${e(olcu)}</div>` : ''}${tas ? `<div class="o">${e(tas)}</div>` : ''}</div></div>`;
@@ -6139,8 +6168,6 @@ ${sayfalar.map(sy => `<section class="s"><div class="ust"><div class="m">${e(A.b
   <div class="izg" style="grid-template-columns:repeat(${sutun},1fr);grid-template-rows:repeat(${satir},1fr)">${sy.L.map(kart).join('')}</div>
   <div class="alt"><span>${e(A.iletisim || A.baslik)}</span><span><b>${++no - 1}</b></span></div></section>`).join('')}
 </body></html>`;
-  const w = window.open('', '_blank');
-  if (!w) { alert('Açılır pencere engellendi; tarayıcıda bu siteye açılır pencere izni verin.'); return; }
   w.document.open(); w.document.write(html); w.document.close();
 }
 
