@@ -1,4 +1,4 @@
-<!-- SURUM-V214-KATALOG --><!DOCTYPE html>
+<!-- SURUM-V216-KATALOG --><!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -5946,7 +5946,7 @@ const KATEGORI_PREFIXLER = [
 ];
 
 // ===== 📖 KATALOG: Kılıçoğlu Kuyumculuk ürün kataloğu (seç/çıkar → A4 PDF) =====
-const KT = { ayar: null, ara: '', kat: '' };
+const KT = { ayar: null, ara: '', kat: '', durum: '' };
 const KT_VARSAYILAN = { baslik: 'Kılıçoğlu Kuyumculuk', alt: 'Ürün Kataloğu', yil: String(new Date().getFullYear()), iletisim: '', ayarlar: ['10', '14'], gram: true, olcu: true, tas: true, kod: true, haric: [], sutun: 3 };
 function ktUrunKat(u) { const k = String(u.kod || '').toUpperCase(); const p = kategoriPrefixleri().find(x => k.startsWith(x)); return p || ''; }
 function ktKatAd(p) { const k = urunKategorileri.find(x => x.kod.toUpperCase() === p); return k ? k.ad : 'Diğer'; }
@@ -5987,6 +5987,8 @@ function ktCiz() {
   const gorunen = U.filter(u => (!KT.kat || ktUrunKat(u) === KT.kat) && (!q || (String(u.kod || '') + ' ' + String(u.ad || '')).toLocaleLowerCase('tr-TR').includes(q)));
   const secili = U.filter(u => !haric.has(String(u.id))).length;
   const katlar = [...new Set(U.map(ktUrunKat))];
+  const _iz = m.querySelector('.kt-izgara'), _gv = m.querySelector('.modal-body'), _kay = [_iz ? _iz.scrollTop : 0, _gv ? _gv.scrollTop : 0];
+  const gorunen2 = KT.durum === 'ic' ? gorunen.filter(u => !haric.has(String(u.id))) : KT.durum === 'dis' ? gorunen.filter(u => haric.has(String(u.id))) : gorunen;
   m.innerHTML = `<div class="modal-header"><div class="modal-title">📖 Katalog — ${ftEsc(A.baslik)}</div><button class="modal-close" onclick="document.getElementById('ktModal').classList.remove('open')">×</button></div>
     <div class="modal-body">
       <div class="kt-ayar">
@@ -6004,21 +6006,31 @@ function ktCiz() {
       <div class="kt-ayar" style="margin-top:10px">
         <input class="form-control" placeholder="🔍 Kod ya da ad ara…" value="${ftEsc(KT.ara)}" oninput="KT.ara=this.value;clearTimeout(window._ktAra);window._ktAra=setTimeout(()=>{ktCiz();const e=document.getElementById('ktAra');e&&(e.focus(),e.setSelectionRange(e.value.length,e.value.length))},250)" id="ktAra" style="width:220px">
         <select class="form-control" style="width:auto" onchange="KT.kat=this.value;ktCiz()"><option value="">Tüm kategoriler</option>${katlar.map(k => `<option value="${ftEsc(k)}" ${KT.kat === k ? 'selected' : ''}>${ftEsc(ktKatAd(k))}</option>`).join('')}</select>
+        <select class="form-control" style="width:auto" onchange="KT.durum=this.value;ktCiz()">${[['', 'Hepsi'], ['ic', 'Katalogdakiler'], ['dis', 'Çıkarılanlar']].map(([v, t]) => `<option value="${v}" ${(KT.durum || '') === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
         <button class="btn btn-sm" onclick="ktTopluSec(true)">✓ Görünenleri ekle</button><button class="btn btn-sm" onclick="ktTopluSec(false)">✕ Görünenleri çıkar</button>
-        <span style="flex:1"></span><b style="font-size:14px">${secili} / ${U.length} ürün katalogda</b>
-        <button class="btn btn-primary" onclick="katalogYazdir()" ${secili ? '' : 'disabled'}>📄 Kataloğu oluştur (PDF)</button>
+        <span style="flex:1"></span><b style="font-size:14px" id="ktSayac">${secili} / ${U.length} ürün katalogda</b>
+        <button class="btn btn-primary" id="ktOlustur" onclick="katalogYazdir()" ${secili ? '' : 'disabled'}>📄 Kataloğu oluştur (PDF)</button>
       </div>
-      <div class="kt-izgara">${gorunen.map(u => { const ic = !haric.has(String(u.id)), G = ktGramlar(u);
-        return `<div class="kt-urun${ic ? '' : ' disi'}" onclick="ktDegistir('${u.id}')"><span class="kt-tik">${ic ? '✓' : ''}</span>
+      <div class="kt-izgara">${gorunen2.map(u => { const ic = !haric.has(String(u.id)), G = ktGramlar(u);
+        return `<div class="kt-urun${ic ? '' : ' disi'}" data-id="${ftEsc(String(u.id))}" onclick="ktDegistir('${u.id}', this)"><span class="kt-tik">${ic ? '✓' : ''}</span>
           <div class="kt-foto">${u.fotograf_url ? `<img src="${ftEsc(u.fotograf_url)}" loading="lazy" alt="">` : '💍'}</div>
           <div class="kt-ad"><b>${ftEsc(u.kod || '')}</b> ${ftEsc(u.ad || '')}</div>
           <div class="kt-gr">${G.map(g => `${g.ayar}K ${g.gram.toLocaleString('tr-TR')} gr`).join(' · ') || '<span style="opacity:.5">gram yok</span>'}</div></div>`; }).join('') || '<div class="hk-bos">Ürün bulunamadı.</div>'}</div>
       <div style="color:var(--text3);font-size:12px;margin-top:8px">Ürüne tıklayarak kataloğa ekleyin ya da çıkarın. Seçimler kaydedilir. "Kataloğu oluştur" açılan pencerede <b>Yazdır → Hedef: PDF olarak kaydet</b> ile PDF'e dönüşür. Fiyat ve maliyet katalogda yer almaz.</div>
     </div>`;
+  const iz2 = m.querySelector('.kt-izgara'), gv2 = m.querySelector('.modal-body');
+  if (iz2) iz2.scrollTop = _kay[0]; if (gv2) gv2.scrollTop = _kay[1];
 }
-function ktDegistir(id) {
+function ktDegistir(id, el) {
   const h = new Set((KT.ayar.haric || []).map(String)); id = String(id);
-  h.has(id) ? h.delete(id) : h.add(id); KT.ayar.haric = [...h]; ktKaydet(); ktCiz();
+  h.has(id) ? h.delete(id) : h.add(id); KT.ayar.haric = [...h]; ktKaydet();
+  if (!el || KT.durum) { ktCiz(); return; }
+  // yerinde güncelle: sayfa kaymaz, kaldığınız yerden devam edersiniz
+  const ic = !h.has(id); el.classList.toggle('disi', !ic);
+  const t = el.querySelector('.kt-tik'); if (t) t.textContent = ic ? '✓' : '';
+  const U = ktUrunler(), secili = U.filter(u => !h.has(String(u.id))).length;
+  const sy = document.getElementById('ktSayac'); if (sy) sy.textContent = `${secili} / ${U.length} ürün katalogda`;
+  const b = document.getElementById('ktOlustur'); if (b) b.disabled = !secili;
 }
 function ktTopluSec(ekle) {
   const q = KT.ara.toLocaleLowerCase('tr-TR'), h = new Set((KT.ayar.haric || []).map(String));
@@ -6082,7 +6094,7 @@ body{font-family:'Jost',sans-serif;color:#2a241a;background:#e9e4da;-webkit-prin
 .arac button{font:600 14px 'Jost',sans-serif;padding:10px 18px;border-radius:8px;border:none;background:#8a6a1c;color:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 </style></head><body>
 <div class="arac"><button onclick="print()">🖨 Yazdır / PDF olarak kaydet</button></div>
-<section class="s kapak">${logo ? `<img src="${logo}">` : ''}<h1>${e(A.baslik)}</h1><div class="cizgi"></div><h2>${e(A.alt)}</h2><div class="yil">${e(A.yil)}</div>${A.iletisim ? `<div class="il">${e(A.iletisim)}</div>` : ''}</section>
+<section class="s kapak">${logo ? `<img src="${logo}"><div class="cizgi" style="margin-top:0"></div>` : `<h1>${e(A.baslik)}</h1><div class="cizgi"></div>`}<h2>${e(A.alt)}</h2><div class="yil">${e(A.yil)}</div>${A.iletisim ? `<div class="il">${e(A.iletisim)}</div>` : ''}</section>
 ${sayfalar.map(sy => `<section class="s"><div class="ust"><div class="m">${e(A.baslik)}</div><div class="kat">${e(sy.ad)}</div></div>
   <div class="izg" style="grid-template-columns:repeat(${sutun},1fr);grid-template-rows:repeat(${satir},1fr)">${sy.L.map(kart).join('')}</div>
   <div class="alt"><span>${e(A.iletisim || A.baslik)}</span><span><b>${++no - 1}</b></span></div></section>`).join('')}
