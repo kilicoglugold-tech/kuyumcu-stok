@@ -1,4 +1,4 @@
-<!-- SURUM-V218-KATALOG --><!DOCTYPE html>
+<!-- SURUM-V219-KATALOG --><!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -6038,8 +6038,8 @@ function ktTemizle(url) {
       const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
       x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(im, 0, 0, W, H);
       const y0 = Math.floor(H * 0.45), id = x.getImageData(0, y0, W, H - y0), d = id.data, h = H - y0, M = new Uint8Array(W * h);
-      for (let p = 0, q = 0; q < M.length; p += 4, q++) { const r = d[p], g = d[p + 1], b = d[p + 2]; if (r > 120 && r - g > 55 && r - b > 45) M[q] = 1; }
-      const R = Math.max(2, Math.round(W / 300)); // kenar yumuşatmasını da almak için maskeyi genişlet
+      for (let p = 0, q = 0; q < M.length; p += 4, q++) { const r = d[p], g = d[p + 1], b = d[p + 2]; if (r - g > 14 && r - b > 14 && Math.abs(g - b) < 40 && !(r > 245 && g > 238)) M[q] = 1; }
+      const R = Math.max(3, Math.round(W / 220)); // kenar yumuşatmasını da almak için maskeyi genişlet
       for (let y = 0; y < h; y++) for (let xx = 0; xx < W; xx++) {
         let v = 0; for (let dy = -R; dy <= R && !v; dy++) { const yy = y + dy; if (yy < 0 || yy >= h) continue; for (let dx = -R; dx <= R; dx++) { const x2 = xx + dx; if (x2 >= 0 && x2 < W && M[yy * W + x2] === 1) { v = 1; break; } } }
         if (v) { const p = (y * W + xx) * 4; d[p] = d[p + 1] = d[p + 2] = 255; }
