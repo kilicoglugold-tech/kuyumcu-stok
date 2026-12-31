@@ -1,4 +1,4 @@
-<!-- SURUM-V220-KATALOG --><!DOCTYPE html>
+<!-- SURUM-V221-FOTOLISTE --><!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -1771,6 +1771,7 @@ body.gizli-mod .gizle-rakam { filter: blur(7px); user-select: none; transition: 
     <div><div class="page-title">Ürün Kartları</div><div class="page-sub" id="urunSayac">Yükleniyor...</div></div>
     <button class="btn btn-primary" id="yeniUrunBtn" onclick="openUrunModal()">+ Yeni Ürün</button>
     <button class="btn" onclick="katalogAc()" title="Müşterilere gönderilecek ürün kataloğu (PDF)">📖 Katalog</button>
+    <button class="btn" id="fotoListeBtn" onclick="fotoListeIndir()" title="Her kategori için ürün fotoğrafları + kodları (ZIP içinde JPG sayfalar)">🖼 Foto listesi</button>
     <button class="btn" id="stokBtn" onclick="stokModalAc()" style="display:none;" title="Ürün stokları (ürün + ayar)">📦 Stok <span id="stokBtnSay" class="stok-rozet" style="display:none" title="Stoğu biten ürün"></span></button>
     <button class="btn" id="topluDuzenBtn" onclick="topluDuzenAc()" style="display:none;">📝 Toplu düzenle</button>
     <button class="btn" id="secModBtn" onclick="toggleSecimModu()" style="display:none;">☑ Seç</button>
@@ -5981,6 +5982,73 @@ function ktKaydet() {
       else await api('genel_ayarlar', 'POST', { anahtar: 'katalog_ayar', deger: KT.ayar });
     } catch (e) {}
   }, 600);
+}
+// ── Foto listesi: kategori başına, kodları yazılı fotoğraf sayfaları (ZIP) ──
+function _crc32(b) { let c, t = _crc32.t; if (!t) { t = _crc32.t = new Uint32Array(256); for (let n = 0; n < 256; n++) { c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } }
+  c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = t[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function _zipYap(dosyalar) { // [{ad, veri:Uint8Array}] — sıkıştırmasız ZIP
+  const enc = new TextEncoder(), parca = [], merkez = []; let ofs = 0; const T = new Date(), dt = ((T.getHours() << 11) | (T.getMinutes() << 5) | (T.getSeconds() >> 1)), dd = (((T.getFullYear() - 1980) << 9) | ((T.getMonth() + 1) << 5) | T.getDate());
+  for (const f of dosyalar) {
+    const ad = enc.encode(f.ad), crc = _crc32(f.veri), n = f.veri.length;
+    const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(10, dt, true); h.setUint16(12, dd, true);
+    h.setUint32(14, crc, true); h.setUint32(18, n, true); h.setUint32(22, n, true); h.setUint16(26, ad.length, true);
+    parca.push(new Uint8Array(h.buffer), ad, f.veri);
+    const m = new DataView(new ArrayBuffer(46)); m.setUint32(0, 0x02014b50, true); m.setUint16(4, 20, true); m.setUint16(6, 20, true); m.setUint16(8, 0x0800, true); m.setUint16(12, dt, true); m.setUint16(14, dd, true);
+    m.setUint32(16, crc, true); m.setUint32(20, n, true); m.setUint32(24, n, true); m.setUint16(28, ad.length, true); m.setUint32(42, ofs, true);
+    merkez.push(new Uint8Array(m.buffer), ad); ofs += 30 + ad.length + n;
+  }
+  const mb = merkez.reduce((a, x) => a + x.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, dosyalar.length, true); e.setUint16(10, dosyalar.length, true); e.setUint32(12, mb, true); e.setUint32(16, ofs, true);
+  return new Blob([...parca, ...merkez, new Uint8Array(e.buffer)], { type: 'application/zip' });
+}
+function _fotoYukle(url) {
+  return new Promise(res => { if (!url) return res(null); const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = () => res(im); im.onerror = () => res(null); im.src = new URL(url, location.href).href; });
+}
+async function fotoListeIndir() {
+  const btn = document.getElementById('fotoListeBtn'), eski = btn ? btn.textContent : '';
+  const yaz = t => { if (btn) btn.textContent = t; };
+  try {
+    if (btn) btn.disabled = true;
+    const U = ktUrunler(); if (!U.length) { showToast('Ürün listesi boş.'); return; }
+    const gruplar = new Map();
+    for (const u of U) { const k = ktUrunKat(u); if (!gruplar.has(k)) gruplar.set(k, []); gruplar.get(k).push(u); }
+    const SUT = 6, SAT = 5, HUC = 300, ETK = 74, UST = 80, BOS = 12, SAYFA = SUT * SAT;
+    const W = SUT * HUC + (SUT + 1) * BOS, dosyalar = []; let bitti = 0, sira = 0;
+    const temiz = t => String(t || 'Diger').replace(/[\\/:*?"<>|]+/g, '-').trim();
+    for (const [kat, L] of gruplar) {
+      sira++; const katAd = kat ? `${ktKatAd(kat)} (${kat})` : 'Diğer', sayfaSay = Math.ceil(L.length / SAYFA);
+      for (let s0 = 0, sn = 1; s0 < L.length; s0 += SAYFA, sn++) {
+        const P = L.slice(s0, s0 + SAYFA), satir = Math.ceil(P.length / SUT), H = UST + satir * (HUC + ETK + BOS) + BOS;
+        const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+        x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+        x.fillStyle = '#111'; x.font = 'bold 40px Arial'; x.textBaseline = 'middle';
+        x.fillText(`${katAd} — ${sn}/${sayfaSay}  (${L.length} ürün)`, BOS + 4, UST / 2);
+        const resimler = [];
+        for (let i = 0; i < P.length; i += 6) { resimler.push(...await Promise.all(P.slice(i, i + 6).map(u => _fotoYukle(u.fotograf_url)))); bitti += Math.min(6, P.length - i); yaz(`🖼 ${bitti}/${U.length}…`); }
+        P.forEach((u, i) => {
+          const cx = BOS + (i % SUT) * (HUC + BOS), cy = UST + Math.floor(i / SUT) * (HUC + ETK + BOS);
+          x.strokeStyle = '#bbb'; x.lineWidth = 2; x.strokeRect(cx, cy, HUC, HUC + ETK);
+          const im = resimler[i];
+          if (im) { const o = Math.min((HUC - 8) / im.naturalWidth, (HUC - 8) / im.naturalHeight), w = im.naturalWidth * o, h = im.naturalHeight * o;
+            x.drawImage(im, cx + (HUC - w) / 2, cy + (HUC - h) / 2, w, h); }
+          else { x.fillStyle = '#999'; x.font = '26px Arial'; x.textAlign = 'center'; x.fillText('FOTO YOK', cx + HUC / 2, cy + HUC / 2); x.textAlign = 'left'; }
+          x.fillStyle = '#fff200'; x.fillRect(cx + 1, cy + HUC, HUC - 2, ETK - 1);
+          x.fillStyle = '#000'; x.font = 'bold 38px Arial'; x.textAlign = 'center';
+          x.fillText(String(u.kod || '?'), cx + HUC / 2, cy + HUC + 24);
+          x.font = '19px Arial'; let ad = String(u.ad || ''); while (ad && x.measureText(ad).width > HUC - 12) ad = ad.slice(0, -1);
+          x.fillText(ad, cx + HUC / 2, cy + HUC + 56); x.textAlign = 'left';
+        });
+        const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+        dosyalar.push({ ad: `${String(sira).padStart(2, '0')}-${temiz(katAd)}-${sn}.jpg`, veri: new Uint8Array(await blob.arrayBuffer()) });
+      }
+    }
+    const z = _zipYap(dosyalar), a = document.createElement('a');
+    a.href = URL.createObjectURL(z); a.download = `urun-foto-listesi-${new Date().toISOString().slice(0, 10)}.zip`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    showToast(`${dosyalar.length} sayfa hazır (${U.length} ürün). ZIP indirildi.`);
+  } catch (e) { console.error(e); alert('Foto listesi oluşturulamadı: ' + (e.message || e)); }
+  finally { if (btn) { btn.disabled = false; btn.textContent = eski; } }
 }
 function ktUrunler() { return (allUrunler || []).slice().sort((a, b) => String(a.kod || '').localeCompare(String(b.kod || ''), 'tr', { numeric: true })); }
 function ktCiz() {
