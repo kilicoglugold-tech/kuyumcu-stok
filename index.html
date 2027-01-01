@@ -1,4 +1,4 @@
-<!-- SURUM-V221-FOTOLISTE --><!DOCTYPE html>
+<!-- SURUM-V222-YAPISKAN --><!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -1444,6 +1444,20 @@ body.gizli-mod .gizle-rakam { filter: blur(7px); user-select: none; transition: 
 .gbd-izgara label { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--text2); }
 @media (max-width:560px) { .gbd-izgara { grid-template-columns:1fr; } }
 </style>
+<style>
+.urun-yapiskan{position:sticky;top:var(--navH,66px);z-index:50;background:#0B0A09;margin:0 -2rem 1rem;padding:10px 2rem 2px;border-bottom:1px solid rgba(212,175,55,.22);transition:box-shadow .2s}
+.urun-yapiskan.yapisti{box-shadow:0 10px 24px -12px rgba(0,0,0,.95)}
+.urun-yapiskan #ozelFiltreBar{margin-bottom:.6rem!important}
+.urun-yapiskan #kategoriTabBar{margin-bottom:.6rem!important}
+@media (max-width:700px){.urun-yapiskan{margin:0 -1rem .8rem;padding:8px 1rem 0}}
+</style>
+<script>
+(function(){
+  function ayarla(){ var n=document.getElementById('mainNav'); if(n&&n.offsetHeight) document.documentElement.style.setProperty('--navH', n.offsetHeight+'px');
+    var y=document.getElementById('urunYapiskan'); if(y){ var t=y.getBoundingClientRect().top; y.classList.toggle('yapisti', t<= (n?n.offsetHeight:66)+1 && window.scrollY>50); } }
+  window.addEventListener('resize',ayarla); window.addEventListener('scroll',ayarla,{passive:true}); document.addEventListener('DOMContentLoaded',function(){ayarla(); setInterval(ayarla,2000);});
+})();
+</script>
 </head>
 <body>
 
@@ -1779,6 +1793,7 @@ body.gizli-mod .gizle-rakam { filter: blur(7px); user-select: none; transition: 
     <button class="btn btn-danger" id="topluSilBtn" onclick="topluSilSecilenler()" style="display:none;">🗑 Seçilenleri Sil (<span id="topluSilSayi">0</span>)</button>
     <button class="btn btn-primary" id="a4YazdirBtn" onclick="openA4YazdirModal()" style="display:none;">🖨️ A4 Yazdır (<span id="a4YazdirSayi">0</span>)</button>
   </div>
+  <div id="urunYapiskan" class="urun-yapiskan">
   <div class="search-bar">
     <input class="search-input" type="text" id="urunArama" placeholder="Ürün adı veya kodu ara..." oninput="filterUrunler()">
     <button class="btn" onclick="filtrePanelToggle(this)">⚙ Filtrele</button>
@@ -1794,6 +1809,7 @@ body.gizli-mod .gizle-rakam { filter: blur(7px); user-select: none; transition: 
     <button class="ayar-tab" id="ozelFiltreGramBtn" onclick="secOzelFiltre('gram',this)">⚖️ Gramsız (0)</button>
     <button class="ayar-tab stl-filtre" id="ozelFiltreStlVarBtn" onclick="secOzelFiltre('stlvar',this)" style="display:none;">🧊 STL Yüklenenler (…)</button>
     <button class="ayar-tab stl-filtre" id="ozelFiltreStlYokBtn" onclick="secOzelFiltre('stlyok',this)" style="display:none;">🚫 STL Yüklenmeyenler (…)</button>
+  </div>
   </div>
   <div class="filtre-panel" id="filtrePanel">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
