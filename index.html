@@ -1,4 +1,4 @@
-<!-- SURUM-V222-YAPISKAN --><!DOCTYPE html>
+<!-- SURUM-V223-OTURUM --><!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -5253,21 +5253,53 @@ async function authLogout() {
 async function authSendPasswordReset(email) {
   await fetch(SUPABASE_URL + '/auth/v1/recover', { method: 'POST', headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
 }
-async function ensureValidSession() {
-  if (!authSession) authSession = readStoredSession();
-  if (!authSession) return null;
-  if (Date.now() > (authSession.expires_at - 30000)) {
-    try {
-      const wasRemembered = !!localStorage.getItem('kkgold_session');
-      const fresh = await authRefresh(authSession.refresh_token);
-      saveAuthSession(fresh, wasRemembered);
-    } catch(e) {
-      clearAuthSession();
-      return null;
-    }
-  }
+// Oturum yenileme — birden fazla sekme açıkken güvenli.
+// Supabase her yenilemede refresh token'ı değiştirir; eski token'la ikinci kez yenilemek
+// oturumu tamamen iptal eder. Bu yüzden: her seferinde en güncel kaydı okuyup,
+// sekmeler arasında kilitle (navigator.locks) tek seferde yeniliyoruz.
+let _oturumYenileniyor = null;
+function _enGuncelOturum() {
+  const k = readStoredSession();
+  if (k && (!authSession || (k.expires_at || 0) > (authSession.expires_at || 0))) authSession = k;
   return authSession;
 }
+function oturumDustu() {
+  try {
+    const ls = document.getElementById('loginScreen'); if (!ls || ls.style.display === 'flex') return;
+    ls.style.display = 'flex';
+    const e = document.getElementById('loginErr');
+    if (e) { e.textContent = 'Oturumunuzun süresi doldu, lütfen tekrar giriş yapın.'; e.style.display = 'block'; }
+  } catch (_) {}
+}
+async function ensureValidSession() {
+  if (!_enGuncelOturum()) return null;
+  if (Date.now() <= authSession.expires_at - 60000) return authSession;
+  if (!_oturumYenileniyor) _oturumYenileniyor = (async () => {
+    const calis = async () => {
+      if (!_enGuncelOturum()) return null;
+      if (Date.now() <= authSession.expires_at - 60000) return authSession; // başka sekme az önce yeniledi
+      const hatirla = !!localStorage.getItem('kkgold_session'), eski = authSession;
+      try {
+        const fresh = await authRefresh(eski.refresh_token);
+        saveAuthSession(fresh, hatirla); return fresh;
+      } catch (e) {
+        if (e && e.message === 'refresh_failed') {
+          const k = readStoredSession();
+          if (k && k.refresh_token !== eski.refresh_token && k.expires_at > Date.now()) { authSession = k; return k; }
+          clearAuthSession(); oturumDustu(); return null;
+        }
+        // internet kesintisi vb.: oturumu silme, süresi gerçekten dolmadıysa kullanmaya devam et
+        return Date.now() < eski.expires_at ? eski : null;
+      }
+    };
+    return (navigator.locks && navigator.locks.request) ? navigator.locks.request('kkgold_oturum_yenile', calis) : calis();
+  })().finally(() => { _oturumYenileniyor = null; });
+  return _oturumYenileniyor;
+}
+// Diğer sekme yenileyince hemen onu kullan; bilgisayar uykudan uyanınca / arada bir önceden yenile
+window.addEventListener('storage', ev => { if (ev.key === 'kkgold_session' && ev.newValue) { try { const k = JSON.parse(ev.newValue); if (!authSession || k.expires_at > authSession.expires_at) authSession = k; } catch (_) {} } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && authSession) ensureValidSession(); });
+setInterval(() => { if (authSession) ensureValidSession(); }, 4 * 60 * 1000);
 
 // Veritabanı bekçisinin (veri-koruma.sql) Türkçe hata mesajını okunur hâle getirir
 function korumaHataMetni(t) {
